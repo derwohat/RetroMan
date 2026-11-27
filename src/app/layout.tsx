@@ -28,6 +28,30 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs in <head>, before the first paint, so the saved colour theme and light/dark
+// choice are on <html> when the page is first drawn. Until 1.10.4 only ThemeToggle
+// (in the sidebar footer) applied them, after the profile had loaded: every page
+// flashed the dark Retro 80s look first, the login pages and a collapsed sidebar
+// never got the saved theme at all.
+// The values come from localStorage, so they are validated: only the three known
+// theme ids are accepted. The server-rendered "dark" + "retro80s" stay as the
+// fallback when nothing is saved or storage is blocked.
+// Inline on purpose (no extra request, no change to the proxy matcher). A strict
+// CSP (1.13) needs this exact text as a hash or a nonce.
+const THEME_INIT_SCRIPT = `(function () {
+  try {
+    var root = document.documentElement;
+    var stored = localStorage.getItem("theme");
+    root.classList.toggle("dark", stored ? stored === "dark" : true);
+    var colorTheme = localStorage.getItem("colorTheme");
+    if (colorTheme === "retro80s" || colorTheme === "retro90s" || colorTheme === "modern") {
+      root.setAttribute("data-theme", colorTheme);
+    }
+  } catch (err) {
+    console.warn("RetroMan: saved theme could not be read, using the default.", err);
+  }
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -40,6 +64,9 @@ export default function RootLayout({
       data-theme="retro80s"
       className={`dark ${fontVariables} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <NextAuthProvider>{children}</NextAuthProvider>
       </body>

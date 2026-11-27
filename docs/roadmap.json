@@ -374,14 +374,13 @@
       "phase": "Geplant",
       "version": "1.10.4",
       "kind": "patch",
-      "status": "open",
+      "status": "in_progress",
       "short": "Gewähltes Farbthema ohne kurzes Aufblitzen",
-      "long": "Beim Öffnen jeder Seite erscheint RetroMan kurz im dunklen Retro-80s-Look und springt erst dann in das Aussehen, das man gewählt hat. Künftig steht das gewählte Aussehen fest, bevor die Seite gezeichnet wird.",
-      "date": "",
+      "long": "Beim Öffnen jeder Seite erscheint RetroMan kurz im dunklen Retro-80s-Look und springt erst dann in das Aussehen, das man gewählt hat. Künftig steht das gewählte Aussehen fest, bevor die Seite gezeichnet wird. Umgesetzt, wartet auf die Veröffentlichung; auch die Anmeldeseiten zeigen jetzt das zuletzt gewählte Theme.",
+      "date": "2026-11-27",
       "change": {
-        "type": "moved",
-        "date": "2026-11-27",
-        "from": "1.10.3"
+        "type": "changed",
+        "date": "2026-11-27"
       },
       "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); src/app/layout.tsx data-theme fest, ThemeToggle erst nach Profil"
     },

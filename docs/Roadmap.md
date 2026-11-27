@@ -154,6 +154,15 @@ Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.20
     Profil geladen ist. Bis dahin sieht jeder den dunklen Retro-80s-Look.
   - Soll: Theme und Hell/Dunkel stehen fest, bevor die Seite gezeichnet wird.
   - Vorher klären: ob das Theme auf dem Handy überhaupt greift, solange die Seitenleiste zu ist.
+  - Geklärt <span style="color:red">(27.11.2026)</span>: Das Theme liegt nur in `localStorage` (pro Browser), nicht am
+    Konto. Auf dem Handy greift es, denn die Seitenleiste ist dort eingebaut und nur aus dem Bild geschoben. Es greift
+    **nicht**, wenn die Seitenleiste am Desktop eingeklappt ist (`!collapsed` im Fuß), und nie auf den Anmeldeseiten
+    (kein Umschalter im Baum).
+  - Umgesetzt am 27.11.2026: kleines Skript in `<head>` ([layout.tsx](../src/app/layout.tsx)), setzt Hell/Dunkel und
+    Theme vor dem ersten Zeichnen, prüft die Theme-Kennung gegen die drei bekannten, fällt bei gesperrtem Speicher auf
+    den Standard zurück (6 Fälle gegen eine Attrappe geprüft, im Browser nicht gesehen). Folge: Auch die Anmeldeseiten
+    zeigen das zuletzt gewählte Theme dieses Browsers. Für 1.13 (CSP) muss dieser Text als Hash oder mit Nonce erlaubt
+    werden.
 
 ### 1.10.5 — Korrekturversion <span style="color:red">(27.11.2026)</span>
 
@@ -198,6 +207,9 @@ Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.20
 - [ ] Soll: CSP nach dem Next-Guide (Nonce für Skripte). `img-src` muss alles erlauben, woher Cover
   tatsächlich geladen werden, das vorher prüfen. HSTS nur bei verschlüsselter Verbindung, nicht auf
   der internen HTTP-Adresse (seit 1.2 sind beide Wege erlaubt).
+- [ ] Dabei bedenken <span style="color:red">(27.11.2026)</span>: Das Skript in [layout.tsx](../src/app/layout.tsx)
+  (`THEME_INIT_SCRIPT`, seit 1.10.4) steht inline im `<head>` und braucht in der CSP eine Nonce oder einen Hash,
+  sonst stellt es das Theme nicht mehr vor dem Zeichnen ein.
 - Grundlage: `PLAN.md:343`; Codebook `security.md`.
 
 ### 1.14 — Cover und Treffer passend zur eigenen Region, MobyGames
