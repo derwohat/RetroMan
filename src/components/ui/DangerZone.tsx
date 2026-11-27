@@ -133,7 +133,7 @@ export function DangerZone({
               <p className="text-xs text-muted-foreground">{t.common.impactLoading}</p>
             )}
             {impact.state === "unavailable" && (
-              <p className="text-xs text-amber-500">{t.common.impactUnavailable}</p>
+              <p className="text-xs text-status-warn-text">{t.common.impactUnavailable}</p>
             )}
             {impact.state === "ready" && (
               impact.lines.length === 0 ? (

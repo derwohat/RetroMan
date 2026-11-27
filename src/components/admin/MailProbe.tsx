@@ -129,8 +129,8 @@ export function MailProbe() {
           ) : (
             // A switch that can never work is worse than none: no button
             // here, but what is missing.
-            <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2">
-              <p className="text-xs font-medium text-amber-500">{t.settings.mailNotConfigured}</p>
+            <div className="rounded-r-md border-l-[3px] border-status-warn bg-status-warn/8 px-3 py-2">
+              <p className="text-xs font-medium text-foreground">{t.settings.mailNotConfigured}</p>
               <p className="mt-1 text-xs text-muted-foreground">{t.settings.mailNotConfiguredHint}</p>
             </div>
           )}
@@ -172,7 +172,7 @@ export function MailProbe() {
               {feedback && (
                 <p
                   className={`mt-2 font-mono text-[11px] leading-5 break-words ${
-                    feedback.kind === "ok" ? "text-green-500" : "text-destructive"
+                    feedback.kind === "ok" ? "text-status-ok-text" : "text-destructive"
                   }`}
                 >
                   {feedback.kind === "ok" ? "✓ " : "✗ "}
@@ -203,9 +203,9 @@ export function MailProbe() {
                     <span
                       className={
                         attempt.status === "sent"
-                          ? "text-green-500"
+                          ? "text-status-ok-text"
                           : attempt.status === "notConfigured"
-                            ? "text-amber-500"
+                            ? "text-status-warn-text"
                             : "text-destructive"
                       }
                     >

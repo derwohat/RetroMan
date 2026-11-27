@@ -426,13 +426,13 @@ export default function AdminSettingsPage() {
           {/* Progress bar */}
           {(migrating || migrateSuccess !== null) && (
             <div className={`relative h-6 w-full rounded-full overflow-hidden flex items-center justify-center ${
-              migrating ? "bg-border" : migrateSuccess ? "bg-green-500/20" : "bg-destructive/20"
+              migrating ? "bg-border" : migrateSuccess ? "bg-status-ok/20" : "bg-destructive/20"
             }`}>
               {migrating && (
                 <div className="absolute inset-y-0 w-1/3 bg-primary rounded-full animate-[progress_1.5s_ease-in-out_infinite]" />
               )}
               {!migrating && migrateSuccess !== null && (
-                <span className={`relative z-10 text-[10px] font-medium ${migrateSuccess ? "text-green-500" : "text-destructive"}`}>
+                <span className={`relative z-10 text-[10px] font-medium ${migrateSuccess ? "text-status-ok-text" : "text-destructive"}`}>
                   {migrateSuccess ? t.settings.migrationSuccess : t.settings.migrationError}
                 </span>
               )}
@@ -474,7 +474,7 @@ export default function AdminSettingsPage() {
                   {src.categories.map((c) => (
                     <span key={c} className="rounded-full bg-muted border border-border px-2 py-0.5 text-[10px] text-muted-foreground">{c}</span>
                   ))}
-                  <span className="rounded-full bg-green-500/10 border border-green-500/30 px-2 py-0.5 text-[10px] text-green-500">
+                  <span className="rounded-full bg-status-ok/10 border border-status-ok/40 px-2 py-0.5 text-[10px] text-status-ok-text">
                     Aktiv
                   </span>
                 </div>
@@ -506,15 +506,15 @@ export default function AdminSettingsPage() {
                       <span key={c} className="rounded-full bg-muted border border-border px-2 py-0.5 text-[10px] text-muted-foreground">{c}</span>
                     ))}
                     {isSet ? (
-                      <span className="rounded-full bg-green-500/10 border border-green-500/30 px-2 py-0.5 text-[10px] text-green-500">
+                      <span className="rounded-full bg-status-ok/10 border border-status-ok/40 px-2 py-0.5 text-[10px] text-status-ok-text">
                         Aktiv
                       </span>
                     ) : "optional" in service && service.optional ? (
-                      <span className="rounded-full bg-green-500/10 border border-green-500/30 px-2 py-0.5 text-[10px] text-green-500">
+                      <span className="rounded-full bg-status-ok/10 border border-status-ok/40 px-2 py-0.5 text-[10px] text-status-ok-text">
                         Aktiv (kein Key)
                       </span>
                     ) : (
-                      <span className="rounded-full bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[10px] text-amber-400">
+                      <span className="rounded-full bg-status-warn/10 border border-status-warn/40 px-2 py-0.5 text-[10px] text-status-warn-text">
                         Key fehlt
                       </span>
                     )}
@@ -604,7 +604,7 @@ export default function AdminSettingsPage() {
                       role="status"
                       className={`mt-2 rounded-md border p-2 text-xs ${
                         probeResult[service.key].status === "ok"
-                          ? "border-green-500/40 bg-green-500/10 text-green-500"
+                          ? "border-status-ok/40 bg-status-ok/10 text-status-ok-text"
                           : probeResult[service.key].status === "notConfigured"
                             ? "border-border bg-muted text-muted-foreground"
                             : "border-destructive/40 bg-destructive/10 text-destructive"
@@ -732,9 +732,10 @@ export default function AdminSettingsPage() {
             </div>
             {settingErrorFor("requireMfa")}
             {/* Remove with 1.11: the switch is stored but nothing enforces it
-                yet (docs/Roadmap.md, 1.10.2 and 1.11). Amber only on the edge
-                and the fill — amber text misses 2:1 on the light cards. */}
-            <p className="rounded-r-md border-l-[3px] border-amber-500 bg-amber-500/8 px-3 py-2 text-xs text-foreground">
+                yet (docs/Roadmap.md, 1.10.2 and 1.11). The colour sits on the edge
+                and the fill, the text stays normal: the same form as every
+                warning box with running text (--status-warn, since 1.10.4). */}
+            <p className="rounded-r-md border-l-[3px] border-status-warn bg-status-warn/8 px-3 py-2 text-xs text-foreground">
               <span className="font-semibold">{t.settings.mfaNotEnforcedTitle}</span> {t.settings.mfaNotEnforcedBody}
             </p>
           </div>

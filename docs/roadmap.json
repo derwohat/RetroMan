@@ -360,16 +360,15 @@
       "phase": "Geplant",
       "version": "1.10.4",
       "kind": "patch",
-      "status": "open",
+      "status": "in_progress",
       "short": "Gelbe und grüne Hinweise überall lesbar",
-      "long": "Hinweise wie „Key fehlt“ oder „Noch nie angemeldet“ stehen in gelber oder grüner Schrift, die in den hellen Farbthemen kaum zu erkennen ist. Sie bekommen dieselbe Form wie der MFA-Hinweis aus 1.10.2: die Farbe an der Kante oder im Hintergrund, die Schrift gut lesbar.",
-      "date": "",
+      "long": "Hinweise wie „Key fehlt“ oder „Noch nie angemeldet“ standen in gelber oder grüner Schrift, die in den hellen Farbthemen kaum zu erkennen war. Kurze Zeilen und Plaketten behalten ihre Farbe, aber in einem Ton, der gut lesbar ist. Hinweisflächen mit längerem Text zeigen die Farbe an der Kante und am Symbol, die Schrift ist normal. Umgesetzt, wartet auf die Veröffentlichung.",
+      "date": "2026-11-27",
       "change": {
-        "type": "moved",
-        "date": "2026-11-27",
-        "from": "1.10.3"
+        "type": "changed",
+        "date": "2026-11-27"
       },
-      "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); text-amber-400/text-green-500 in hellen Themes 1,1–1,6:1"
+      "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); Variante C aus dem Abnahme-Artifact; 33 Stellen in 9 Dateien, globals.css (--status-ok/-warn)"
     },
     {
       "phase": "Geplant",
@@ -385,6 +384,20 @@
         "from": "1.10.3"
       },
       "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); src/app/layout.tsx data-theme fest, ThemeToggle erst nach Profil"
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.10.5",
+      "kind": "patch",
+      "status": "open",
+      "short": "Zwei weitere zu blasse Farbstellen beheben",
+      "long": "Das Protokollfeld bei der Datenbank-Umstellung und die farbigen Zustands-Schilder der Sammlung (Mint bis Schlecht) sind in den hellen Farbthemen schwer zu lesen. Sie bekommen lesbare Farben wie die Hinweise aus 1.10.4.",
+      "date": "",
+      "change": {
+        "type": "added",
+        "date": "2026-11-27"
+      },
+      "source": "docs/Roadmap.md § 1.10.5; admin/settings/page.tsx:446, views/types.ts CONDITION_COLORS"
     },
     {
       "phase": "Geplant",

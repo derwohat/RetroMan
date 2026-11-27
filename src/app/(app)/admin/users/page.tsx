@@ -207,7 +207,7 @@ export default function AdminUsersPage() {
   function loginStatus(user: User) {
     if (!user.lastLoginAt) {
       return (
-        <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-400">
+        <span className="rounded-full border border-status-warn/40 bg-status-warn/10 px-2 py-0.5 text-[10px] font-medium text-status-warn-text">
           {t.adminUsers.neverLoggedIn}
         </span>
       );
@@ -219,7 +219,7 @@ export default function AdminUsersPage() {
       // glance - that is what the column is for.
       return (
         <span className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full border border-orange-500/40 bg-orange-500/10 px-2 py-0.5 text-[10px] font-medium text-orange-400">
+          <span className="rounded-full border border-status-warn/40 bg-status-warn/10 px-2 py-0.5 text-[10px] font-medium text-status-warn-text">
             {t.adminUsers.firstLoginPending}
           </span>
           <span className="text-[10px] text-muted-foreground tabular-nums">{formatDate(user.lastLoginAt)}</span>
@@ -250,9 +250,9 @@ export default function AdminUsersPage() {
 
       {/* Never-logged-in banner */}
       {neverLoggedInCount > 0 && (
-        <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-          <span className="text-amber-400 text-sm">⚠</span>
-          <p className="text-xs text-amber-400">
+        <div className="flex items-center gap-2 rounded-r-lg border-l-[3px] border-status-warn bg-status-warn/8 px-4 py-3">
+          <span className="text-status-warn text-sm">⚠</span>
+          <p className="text-xs text-foreground">
             <span className="font-semibold">{neverLoggedInCount} {t.adminUsers.countLabel}</span>{" "}
             {neverLoggedInCount === 1 ? t.adminUsers.neverLoggedInBanner : t.adminUsers.neverLoggedInBannerPlural}.
           </p>
@@ -287,7 +287,7 @@ export default function AdminUsersPage() {
                     <div>
                       <p className="text-sm font-medium text-foreground">{user.name}</p>
                     {user.mustChangePassword && (
-                      <p className="text-[10px] text-orange-400">{t.adminUsers.passwordPending}</p>
+                      <p className="text-[10px] text-status-warn-text">{t.adminUsers.passwordPending}</p>
                     )}
                   </div>
                 </td>
@@ -314,7 +314,7 @@ export default function AdminUsersPage() {
                     <span className={`inline-block rounded border border-l-[3px] border-border px-2 py-0.5 text-[10px] font-medium ${
                       user.deletedAt
                         ? "border-l-destructive bg-destructive/10 text-destructive"
-                        : "border-l-green-500 bg-green-500/10 text-green-500"
+                        : "border-l-status-ok bg-status-ok/10 text-status-ok-text"
                     }`}>
                       {user.deletedAt ? t.adminUsers.statusDeactivated : t.adminUsers.statusActive}
                     </span>
@@ -325,7 +325,7 @@ export default function AdminUsersPage() {
                       answer to "does this account have a second factor". */}
                   <td className="px-4 py-3.5" data-label={t.adminUsers.colMfa}>
                     <span className={`inline-flex items-center gap-1.5 text-[11px] ${
-                      user.mfaEnabled ? "text-green-500" : "text-muted-foreground"
+                      user.mfaEnabled ? "text-status-ok-text" : "text-muted-foreground"
                     }`}>
                       {user.mfaEnabled ? <IconCheck /> : <IconDash />}
                       {user.mfaEnabled ? t.common.yes : t.common.no}
@@ -364,7 +364,7 @@ export default function AdminUsersPage() {
                           onClick={() => handleUserAction(user.id, "unlock")}
                           title={t.adminUsers.unlockTitle}
                           aria-label={t.adminUsers.unlock}
-                          className="tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-amber-400 hover:bg-amber-500/10 transition"
+                          className="tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-status-warn-text hover:bg-status-warn/10 transition"
                         >
                           <IconUnlock />
                         </button>
@@ -396,7 +396,7 @@ export default function AdminUsersPage() {
                             aria-label={user.deletedAt ? t.adminUsers.activate : t.adminUsers.deactivate}
                             className={`tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 transition ${
                               user.deletedAt
-                                ? "text-green-500 hover:bg-green-500/10"
+                                ? "text-status-ok-text hover:bg-status-ok/10"
                                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
                             }`}
                           >
@@ -528,7 +528,7 @@ export default function AdminUsersPage() {
             {t.adminUsers.tempPasswordNote}
           </p>
           {result.mailError !== undefined && (
-            <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-400">
+            <p className="rounded-r-md border-l-[3px] border-status-warn bg-status-warn/8 p-3 text-xs text-foreground">
               {t.adminUsers.inviteMailFailed}
               {result.mailError ? " (" + result.mailError + ")" : ""}
             </p>

@@ -41,6 +41,10 @@
   --color-primary: var(--primary);
   --color-primary-text: var(--primary-text);
   --color-primary-text-strong: var(--primary-text-strong);
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-text: var(--status-ok-text);
+  --color-status-warn: var(--status-warn);
+  --color-status-warn-text: var(--status-warn-text);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -85,6 +89,17 @@
      --primary-text. Own token, so the nav row and selected buttons stay as they
      are. Every theme block sets it, for the same fall-through reason as above. */
   --primary-text-strong: #b8146a;
+  /* Status colours (green = ok, amber = warning). Two values each: -text is for
+     coloured TEXT and reaches 4.5:1 on its own 10 % tint over page, card and
+     muted surface; the plain one is for edge, tint and symbol and reaches 3:1 on
+     the plain surfaces. Tailwind's green-/amber-/orange-400/500 reach only
+     1.1-2.0:1 on the three light themes. Orange and yellow hints use the warning
+     colour. Every theme block sets all four, for the same fall-through reason as
+     --primary-text. */
+  --status-ok: #008236;
+  --status-ok-text: #016630;
+  --status-warn: #bb4d00;
+  --status-warn-text: #973c00;
   --secondary: #f0ecf9;
   --secondary-foreground: #1a1625;
   --muted: #f5f3fa;
@@ -130,6 +145,10 @@
   --primary-foreground: #0d0b1e;
   --primary-text: #ff2d95;
   --primary-text-strong: #f864b1;
+  --status-ok: #00c950;
+  --status-ok-text: #05df72;
+  --status-warn: #fe9a00;
+  --status-warn-text: #ffb900;
   --secondary: #2a2545;
   --secondary-foreground: #e8e6f2;
   --muted: #232040;
@@ -174,6 +193,10 @@
   --primary-foreground: #ffffff;
   --primary-text: #000080;
   --primary-text-strong: #000080;
+  --status-ok: #016630;
+  --status-ok-text: #034e26;
+  --status-warn: #973c00;
+  --status-warn-text: #742d00;
   --secondary: #c0c0c0;
   --secondary-foreground: #000000;
   --muted: #d4d0c8;
@@ -216,6 +239,10 @@
      --card); #eb5870 4.64:1. */
   --primary-text: #eb5870;
   --primary-text-strong: #ec7383;
+  --status-ok: #00c950;
+  --status-ok-text: #05df72;
+  --status-warn: #fe9a00;
+  --status-warn-text: #ffb900;
   --secondary: #2a2020;
   --secondary-foreground: #f0e6d3;
   --muted: #222222;
@@ -257,6 +284,10 @@
   --primary-foreground: #ffffff;
   --primary-text: #4f46e5;
   --primary-text-strong: #4f46e5;
+  --status-ok: #008236;
+  --status-ok-text: #016630;
+  --status-warn: #bb4d00;
+  --status-warn-text: #973c00;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;
@@ -301,6 +332,10 @@
      #8691f8 4.66:1. */
   --primary-text: #8691f8;
   --primary-text-strong: #8691f8;
+  --status-ok: #00c950;
+  --status-ok-text: #05df72;
+  --status-warn: #fe9a00;
+  --status-warn-text: #ffb900;
   --secondary: #1e293b;
   --secondary-foreground: #f8fafc;
   --muted: #1e293b;

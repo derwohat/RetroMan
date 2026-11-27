@@ -353,7 +353,7 @@ function SortableCollection({
                       <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
                         {fieldTypeLabel(t, field.fieldType)}
                       </span>
-                      {field.required && <span className="ml-1 text-[10px] text-orange-400">{t.collections.required}</span>}
+                      {field.required && <span className="ml-1 text-[10px] text-status-warn-text">{t.collections.required}</span>}
                     </div>
                     <button
                       onClick={() => setDeleteFieldTarget({ id: field.id, name: field.name })}

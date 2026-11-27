@@ -70,7 +70,7 @@ export default function LoginForm({
         {/* A neutral sentence, not an error: nothing went wrong, the session
             simply ran out. */}
         {sessionExpired && (
-          <p className="text-xs text-amber-400 text-center" role="status">
+          <p className="text-xs text-status-warn-text text-center" role="status">
             {t.auth.sessionExpired}
           </p>
         )}

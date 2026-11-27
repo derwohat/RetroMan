@@ -452,7 +452,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                   </div>
                 )}
                 {!metaLoading && metaError && (
-                  <p className="text-xs text-yellow-500 py-4 text-center px-2">{metaError}</p>
+                  <p className="text-xs text-status-warn-text py-4 text-center px-2">{metaError}</p>
                 )}
                 {!metaLoading && !metaError && metaResults.length === 0 && (
                   <p className="text-xs text-muted-foreground py-4 text-center">{t.common.noResults}</p>

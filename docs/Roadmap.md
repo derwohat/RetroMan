@@ -135,6 +135,18 @@ Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.20
   - Soll: wie der MFA-Hinweis aus 1.10.2, die Farbe an Kante oder Fläche, die Schrift lesbar; in
     allen sechs Themes ≥ 4,5 : 1 im Browser gemessen.
   - Designänderung: vorher per Artifact bestätigen lassen.
+  - Gerechnet <span style="color:red">(27.11.2026)</span>: in den hellen Themes Gelb 1,06–1,5 : 1, Grün 1,2–1,9 : 1,
+    Orange 1,25–2,0 : 1 (Retro 90s hell fast 1 : 1); die dunklen Themes liegen bei 5,3–8,5 : 1. 33 Zeilen in 9 Dateien.
+  - Abnahme <span style="color:red">(27.11.2026)</span>: Variante C „Je nach Form“. Zeilen und Plaketten behalten farbige
+    Schrift (`text-status-ok-text`, `text-status-warn-text`), Hinweisflächen mit Fließtext bekommen Kante und Symbol in Farbe,
+    Schrift normal (`border-l-[3px] border-status-warn bg-status-warn/8 text-foreground`). Orange und Gelb gehen in der
+    einen Warnfarbe auf. Vier neue Tokens `--status-ok`, `--status-ok-text`, `--status-warn`, `--status-warn-text` in allen
+    sechs Theme-Blöcken (Schrift ≥ 4,5 : 1 auf der Tönung, Kante/Symbol ≥ 3 : 1, gerechnet).
+  - Umgesetzt am 27.11.2026, noch nicht committet; wartet auf den Release 1.10.4. Kontraste noch nicht im Browser gemessen.
+  - Bewusst nicht Teil davon, eingeplant als 1.10.5: das Protokollfeld der Migration (`bg-black/40`, in
+    [admin/settings/page.tsx](../src/app/(app)/admin/settings/page.tsx)) ist in den hellen Themes für alle vier Zeilenfarben
+    zu blass (1,6–2,7 : 1), und die Zustands-Plaketten der Sammlung (`CONDITION_COLORS` in
+    [types.ts](../src/components/views/types.ts), Mint bis Schlecht, auch Rot und Cyan).
 - [ ] **Gewähltes Farbthema ohne Aufblitzen.** <span style="color:red">(13.11.2026, 09:27)</span>
   - Ist: [layout.tsx](../src/app/layout.tsx) liefert jede Seite als `dark` mit
     `data-theme="retro80s"` aus. Das gewählte Theme setzt erst der Umschalter in der Seitenleiste
@@ -142,6 +154,17 @@ Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.20
     Profil geladen ist. Bis dahin sieht jeder den dunklen Retro-80s-Look.
   - Soll: Theme und Hell/Dunkel stehen fest, bevor die Seite gezeichnet wird.
   - Vorher klären: ob das Theme auf dem Handy überhaupt greift, solange die Seitenleiste zu ist.
+
+### 1.10.5 — Korrekturversion <span style="color:red">(27.11.2026)</span>
+
+- [ ] **Zwei weitere Stellen mit zu blasser Statusfarbe.** <span style="color:red">(27.11.2026)</span>
+  - Ist: Das Protokollfeld der Migration ([admin/settings/page.tsx:446](../src/app/(app)/admin/settings/page.tsx#L446),
+    Hintergrund `bg-black/40`) ist in den hellen Themes für alle vier Zeilenfarben zu blass (1,6–2,7 : 1). Die
+    Zustands-Plaketten der Sammlung (`CONDITION_COLORS` in [types.ts](../src/components/views/types.ts), Mint,
+    Sehr gut, Gut, Gebraucht, Schlecht) haben denselben Fehler, auch in Rot und Cyan.
+  - Soll: in allen sechs Themes ≥ 4,5 : 1, möglichst mit den Status-Tokens aus 1.10.4; für Rot und Cyan sind
+    eigene Werte nötig. Gemessen im Browser.
+  - Designänderung: vorher per Artifact bestätigen lassen (Protokollfeld: anderer Hintergrund?).
 
 ### 1.11 — Zwei-Faktor-Pflicht durchsetzen
 

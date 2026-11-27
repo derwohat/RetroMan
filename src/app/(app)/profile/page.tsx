@@ -332,7 +332,7 @@ export default function ProfilePage() {
                     {importing ? t.profile.importing : t.profile.importBtn}
                   </button>
                   <input ref={importFileRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
-                  {importMsg && <span className="text-xs text-green-500">{importMsg}</span>}
+                  {importMsg && <span className="text-xs text-status-ok-text">{importMsg}</span>}
                   {importError && <span className="text-xs text-destructive">{importError}</span>}
                 </div>
                 <p className="mt-2 text-[10px] text-muted-foreground">{t.profile.importNote}</p>
@@ -401,7 +401,7 @@ export default function ProfilePage() {
                 <button type="submit" disabled={pwSaving} className="retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">
                   {pwSaving ? t.profile.changingPassword : t.profile.changePasswordBtn}
                 </button>
-                {pwMsg && <span className="text-xs text-green-500">{pwMsg}</span>}
+                {pwMsg && <span className="text-xs text-status-ok-text">{pwMsg}</span>}
               </div>
             </form>
           </Section>
@@ -410,7 +410,7 @@ export default function ProfilePage() {
             <p className="text-xs text-muted-foreground">
               {profile?.mfaEnabled ? t.profile.mfaActiveHint : t.profile.mfaInactiveHint}
             </p>
-            {mfaMsg && <p className="text-xs text-green-500">{mfaMsg}</p>}
+            {mfaMsg && <p className="text-xs text-status-ok-text">{mfaMsg}</p>}
             {mfaError && <p className="text-xs text-destructive">{mfaError}</p>}
             {!profile?.mfaEnabled && !mfaQr && (
               <button onClick={startMfaSetup} disabled={mfaLoading} className="retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">

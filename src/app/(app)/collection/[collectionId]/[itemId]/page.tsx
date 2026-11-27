@@ -729,7 +729,7 @@ export default function ItemDetailPage() {
                 <p className="text-lg font-semibold leading-tight">{item.title}</p>
                 {item.externalSource && (
                   <div className="flex items-center gap-1.5 shrink-0 mt-0.5">
-                    <span className="rounded-full border border-green-400/30 bg-green-400/10 px-2 py-0.5 text-[10px] font-medium text-green-400">
+                    <span className="rounded-full border border-status-ok/40 bg-status-ok/10 px-2 py-0.5 text-[10px] font-medium text-status-ok-text">
                       {item.externalSource}
                     </span>
                     {item.externalId && (
