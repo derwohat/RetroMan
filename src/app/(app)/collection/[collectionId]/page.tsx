@@ -174,7 +174,10 @@ export default function CollectionPage() {
                 title={t.views[view]}
                 onClick={() => handleViewChange(view)}
                 className={`tap-target flex items-center justify-center w-8 h-7 rounded text-sm transition ${
-                  activeView === view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  // Same look as the active tab in the profile (Codebook "Reiter-Leiste"): the tinted brand
+                  // surface with a 1px brand edge inside, not a filled brand block. Height stays 36px so it
+                  // lines up with the other controls in this row.
+                  activeView === view ? "bg-primary/10 text-primary-text-strong ring-1 ring-inset ring-primary/55" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {VIEW_ICONS[view]}

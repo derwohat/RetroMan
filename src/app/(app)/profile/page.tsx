@@ -234,10 +234,14 @@ export default function ProfilePage() {
       </div>
 
       {/* Tab bar after ImmoMan (Codebook product-standards.md "Reiter-Leiste"):
-          full width of the content area, active tab as a raised card surface
-          with brand text, no filled pill. It scrolls sideways when narrow
-          instead of wrapping. Sizes stay in rem so the tabs follow the
-          user's font size setting like every other control. */}
+          full width of the content area; the active tab is the tinted brand
+          surface with a 1px brand edge inside (ring-inset, so it changes no
+          height) and brand text — no filled pill, no underline. The text uses
+          the -strong token: on the tint, --primary-text misses 4.5:1 in two
+          dark themes. It scrolls sideways when narrow instead of wrapping.
+          Sizes stay in rem so the tabs follow the user's font size setting
+          like every other control. The weight sits in the two branches, not
+          in the shared classes, so the two weights never compete. */}
       <div className="overflow-x-auto">
         <nav aria-label={t.profile.title} className="flex w-max min-w-full gap-1 rounded-lg border border-border bg-muted p-1">
           {tabs.map((tab) => (
@@ -246,10 +250,10 @@ export default function ProfilePage() {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-current={activeTab === tab.id ? "page" : undefined}
-              className={`flex-none whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex-none whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm transition-colors ${
                 activeTab === tab.id
-                  ? "bg-card text-primary-text shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-primary/10 font-semibold text-primary-text-strong ring-1 ring-inset ring-primary/55"
+                  : "font-medium text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}

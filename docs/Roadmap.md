@@ -114,6 +114,20 @@ Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.20
 
 ### 1.10.4 — Korrekturversion <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> (war 1.10.3, rückt für die Sicherheitskorrektur auf)
 
+- [ ] **Reiter-Leiste: aktiver Reiter als getönte Markenfläche mit Kante.** <span style="color:red">(27.11.2026, 16:43)</span>
+  - Ist: Der aktive Reiter im Profil ist eine angehobene Kartenfläche mit Schatten
+    (`bg-card text-primary-text shadow-sm`), der aktive Knopf des Ansichts-Umschalters auf den
+    Sammlungsseiten eine volle Markenfläche (`bg-primary`).
+  - Soll (Codebook `product-standards.md` „Reiter-Leiste“, Ergänzung 18.11.2026): beide als
+    `bg-primary/10 text-primary-text-strong ring-1 ring-inset ring-primary/55`, der Reiter zusätzlich
+    in 600. Höhen bleiben (Reiter 32, Leiste 42, Umschalter 36 px).
+  - Neues Token `--primary-text-strong` in allen sechs Themes: `--primary-text` erreicht auf der
+    Tönung in Retro 80s dunkel nur 4,07 : 1 und in Retro 90s dunkel 4,23 : 1; dort ist es
+    `#f864b1` bzw. `#ec7383`, in den anderen vier gleich `--primary-text`. Gerechnet 4,65–8,46 : 1.
+  - Umgesetzt am 27.11.2026 auf `main` ([profile/page.tsx](../src/app/(app)/profile/page.tsx),
+    [collection/[collectionId]/page.tsx](../src/app/(app)/collection/[collectionId]/page.tsx),
+    [globals.css](../src/app/globals.css)); wartet auf den Release 1.10.4. Variante A aus dem
+    Abnahme-Artifact. Kontraste noch nicht im Browser gemessen.
 - [ ] **Gelbe und grüne Hinweise überall lesbar.** <span style="color:red">(13.11.2026, 09:27)</span>
   - Ist: Statusschrift in `text-amber-400` bzw. `text-green-500` (etwa „Key fehlt“, „Noch nie
     angemeldet“, das Banner in der Benutzerverwaltung) erreicht in den hellen Themes nur

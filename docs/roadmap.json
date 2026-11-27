@@ -346,6 +346,20 @@
       "phase": "Geplant",
       "version": "1.10.4",
       "kind": "patch",
+      "status": "in_progress",
+      "short": "Aktiver Reiter und Ansicht als getönte Fläche",
+      "long": "Der gerade gewählte Reiter im Profil und die gewählte Ansicht (Kacheln, Regal, Tabelle) bekommen wie in den anderen Apps der Familie eine zart getönte Fläche mit feiner Kante. In zwei dunklen Farbthemen wird die Schrift dafür etwas heller, damit sie gut lesbar bleibt. Umgesetzt, wartet auf die Veröffentlichung.",
+      "date": "2026-11-27",
+      "change": {
+        "type": "added",
+        "date": "2026-11-27"
+      },
+      "source": "docs/Roadmap.md § 1.10.4; Codebook product-standards.md Reiter-Leiste (Ergänzung 18.11.2026); profile/page.tsx, collection/[collectionId]/page.tsx, globals.css"
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.10.4",
+      "kind": "patch",
       "status": "open",
       "short": "Gelbe und grüne Hinweise überall lesbar",
       "long": "Hinweise wie „Key fehlt“ oder „Noch nie angemeldet“ stehen in gelber oder grüner Schrift, die in den hellen Farbthemen kaum zu erkennen ist. Sie bekommen dieselbe Form wie der MFA-Hinweis aus 1.10.2: die Farbe an der Kante oder im Hintergrund, die Schrift gut lesbar.",

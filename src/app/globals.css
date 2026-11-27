@@ -40,6 +40,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-primary-text: var(--primary-text);
+  --color-primary-text-strong: var(--primary-text-strong);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -76,6 +77,14 @@
      --card, since 1.10.2): here #d4177a reaches 3.70:1 on the active nav row,
      #b8146a 4.64:1. */
   --primary-text: #b8146a;
+  /* The same colour for TEXT on the tinted brand surface of the active tab and
+     the active view button (bg-primary/10 + ring, Codebook product-standards.md
+     "Reiter-Leiste", 18.11.2026). That surface is lighter than the nav row's, so
+     --primary-text reaches only 4.07:1 in Retro 80s dark and 4.23:1 in Retro 90s
+     dark there. These two themes pull it lighter; the other four equal
+     --primary-text. Own token, so the nav row and selected buttons stay as they
+     are. Every theme block sets it, for the same fall-through reason as above. */
+  --primary-text-strong: #b8146a;
   --secondary: #f0ecf9;
   --secondary-foreground: #1a1625;
   --muted: #f5f3fa;
@@ -120,6 +129,7 @@
   --primary: #ff2d95;
   --primary-foreground: #0d0b1e;
   --primary-text: #ff2d95;
+  --primary-text-strong: #f864b1;
   --secondary: #2a2545;
   --secondary-foreground: #e8e6f2;
   --muted: #232040;
@@ -163,6 +173,7 @@
   --primary: #000080;
   --primary-foreground: #ffffff;
   --primary-text: #000080;
+  --primary-text-strong: #000080;
   --secondary: #c0c0c0;
   --secondary-foreground: #000000;
   --muted: #d4d0c8;
@@ -204,6 +215,7 @@
   /* #e94560 as text reaches 4.13:1 on a selected button (bg-primary/10 over
      --card); #eb5870 4.64:1. */
   --primary-text: #eb5870;
+  --primary-text-strong: #ec7383;
   --secondary: #2a2020;
   --secondary-foreground: #f0e6d3;
   --muted: #222222;
@@ -244,6 +256,7 @@
   --primary: #4f46e5;
   --primary-foreground: #ffffff;
   --primary-text: #4f46e5;
+  --primary-text-strong: #4f46e5;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;
@@ -287,6 +300,7 @@
      there, but only 4.42:1 on a selected button (bg-primary/10 over --card);
      #8691f8 4.66:1. */
   --primary-text: #8691f8;
+  --primary-text-strong: #8691f8;
   --secondary: #1e293b;
   --secondary-foreground: #f8fafc;
   --muted: #1e293b;
