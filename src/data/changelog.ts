@@ -6,6 +6,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.10.4",
+    date: "28.11.2026",
+    changes: [
+      "**Neues Aussehen: Der aktive Reiter und die aktive Ansicht.** Der gewählte Reiter im Profil und der gewählte Knopf des Ansichts-Umschalters (Kacheln, Regal, Tabelle …) sind jetzt eine zart getönte Fläche mit feiner Kante in der Markenfarbe, so wie in den anderen Apps der Familie. Der Ansichts-Knopf war vorher eine volle Farbfläche. In „Retro 80s“ dunkel und „Retro 90s“ dunkel ist die Schrift dafür eine Spur heller, damit sie gut lesbar bleibt",
+      "**Besser lesbar: Gelbe und grüne Hinweise.** Plaketten wie „Key fehlt“, „Aktiv“ oder „Nie angemeldet“ und Meldungen wie „Passwort geändert“ waren in den drei hellen Farbthemen kaum zu erkennen, in „Retro 90s“ hell fast unsichtbar. Kurze Zeilen und Plaketten behalten ihre Farbe, aber in einem Ton, der sich vom Hintergrund abhebt (in den hellen Themen dunkler, in den dunklen unverändert). Hinweiskästen mit längerem Text zeigen die Farbe an einer Kante und am Symbol, die Schrift ist normal. Orange und Gelb sind dabei zu einer Warnfarbe geworden. Zwei Stellen folgen noch: das Protokollfeld bei der Datenbank-Umstellung und die farbigen Zustands-Schilder der Sammlung",
+      "**Kein Aufblitzen mehr beim Aussehen.** Beim Öffnen einer Seite erschien RetroMan zuerst kurz im dunklen Retro-80s-Look und sprang erst dann in das gewählte Aussehen. Jetzt steht das gewählte Aussehen (Farbthema und Hell/Dunkel) fest, bevor die Seite gezeichnet wird. Dabei fiel auf: Bei eingeklappter Seitenleiste am Computer und auf den Anmeldeseiten wurde das gewählte Aussehen bisher gar nicht angewendet. Das ist behoben, die Anmeldeseiten zeigen jetzt das zuletzt gewählte Aussehen dieses Browsers. Es wird weiterhin pro Browser gemerkt, nicht am Konto",
+    ],
+  },
+  {
     version: "1.10.3",
     date: "27.11.2026",
     changes: [

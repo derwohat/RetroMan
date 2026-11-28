@@ -28,8 +28,8 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Mehrere Benutzer | 0.5–0.8 | erledigt, 12.07.–11.08.2026 |
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
-| Feinschliff und Pflege | 1.5–1.10.3 | erledigt, 04.–27.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> |
-| Geplant | 1.10.4–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> |
+| Feinschliff und Pflege | 1.5–1.10.4 | erledigt, 04.–28.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> |
+| Geplant | 1.10.5–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> |
 
 ## Erledigt
 
@@ -106,63 +106,27 @@ Nur die Linie; was jede Version im Einzelnen gebracht hat, steht in
   - Bewusst nicht Teil dieser Version, weiter offen aus demselben Codebook-Abschnitt: Cookie und
     JWT tragen fest `maxAge` 168 Stunden statt der Restlaufzeit, und `lastSeen` gleitet nicht bei
     jeder Anfrage (`src/proxy.ts`).
+- [x] 1.10.4 — Reiter-Leiste, lesbare Statusfarben, Theme ohne Aufblitzen (28.11.2026, Version 1.10.4) <span style="color:red">(28.11.2026)</span>
+  - Reiter-Leiste (Codebook `product-standards.md`, Ergänzung 18.11.2026, Variante A aus dem Artifact):
+    aktiver Reiter im Profil und aktiver Knopf des Ansichts-Umschalters als
+    `bg-primary/10 text-primary-text-strong ring-1 ring-inset ring-primary/55`, der Reiter in 600; Höhen 32/42/36 px
+    unverändert. Neues Token `--primary-text-strong` (nur in Retro 80s und 90s dunkel heller, `#f864b1`, `#ec7383`).
+    Gerechnet 4,65–8,46 : 1.
+  - Statusfarben (Variante C aus dem Artifact): vier Tokens `--status-ok`, `--status-ok-text`, `--status-warn`,
+    `--status-warn-text` in allen sechs Themes. Zeilen und Plaketten mit farbiger Schrift im lesbaren Ton,
+    Hinweisflächen mit Fließtext mit 3-px-Kante und Symbol in Farbe, Schrift normal; Orange und Gelb gehen in der
+    Warnfarbe auf. 33 Zeilen in 9 Dateien. Heute in den hellen Themes 1,0–2,6 : 1, danach Schrift ≥ 4,5 : 1 und
+    Kante/Symbol ≥ 3 : 1, gerechnet.
+  - Theme ohne Aufblitzen: Skript `THEME_INIT_SCRIPT` im `<head>` ([layout.tsx](../src/app/layout.tsx)) setzt Hell/Dunkel
+    und Theme vor dem ersten Zeichnen; behebt zugleich, dass eingeklappte Seitenleiste und Anmeldeseiten das gewählte
+    Theme nie bekamen.
+  - **Nicht im Browser gemessen** (Chromium startet auf dem Entwicklungsrechner nicht, `libnspr4` fehlt): Kontraste
+    gerechnet, das Aufblitzen nur am gebauten HTML und an einer Attrappe geprüft.
 
 ## Geplant
 
 Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.2026 vollständig
 übernommen. Je Punkt: was heute im Code steht (Ist), was geplant ist (Soll), was vorher zu klären ist.
-
-### 1.10.4 — Korrekturversion <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> (war 1.10.3, rückt für die Sicherheitskorrektur auf)
-
-- [ ] **Reiter-Leiste: aktiver Reiter als getönte Markenfläche mit Kante.** <span style="color:red">(27.11.2026, 16:43)</span>
-  - Ist: Der aktive Reiter im Profil ist eine angehobene Kartenfläche mit Schatten
-    (`bg-card text-primary-text shadow-sm`), der aktive Knopf des Ansichts-Umschalters auf den
-    Sammlungsseiten eine volle Markenfläche (`bg-primary`).
-  - Soll (Codebook `product-standards.md` „Reiter-Leiste“, Ergänzung 18.11.2026): beide als
-    `bg-primary/10 text-primary-text-strong ring-1 ring-inset ring-primary/55`, der Reiter zusätzlich
-    in 600. Höhen bleiben (Reiter 32, Leiste 42, Umschalter 36 px).
-  - Neues Token `--primary-text-strong` in allen sechs Themes: `--primary-text` erreicht auf der
-    Tönung in Retro 80s dunkel nur 4,07 : 1 und in Retro 90s dunkel 4,23 : 1; dort ist es
-    `#f864b1` bzw. `#ec7383`, in den anderen vier gleich `--primary-text`. Gerechnet 4,65–8,46 : 1.
-  - Umgesetzt am 27.11.2026 auf `main` ([profile/page.tsx](../src/app/(app)/profile/page.tsx),
-    [collection/[collectionId]/page.tsx](../src/app/(app)/collection/[collectionId]/page.tsx),
-    [globals.css](../src/app/globals.css)); wartet auf den Release 1.10.4. Variante A aus dem
-    Abnahme-Artifact. Kontraste noch nicht im Browser gemessen.
-- [ ] **Gelbe und grüne Hinweise überall lesbar.** <span style="color:red">(13.11.2026, 09:27)</span>
-  - Ist: Statusschrift in `text-amber-400` bzw. `text-green-500` (etwa „Key fehlt“, „Noch nie
-    angemeldet“, das Banner in der Benutzerverwaltung) erreicht in den hellen Themes nur
-    1,1–1,6 : 1. 13 Stellen mit `amber-*` in sechs Dateien, dazu die grünen.
-  - Soll: wie der MFA-Hinweis aus 1.10.2, die Farbe an Kante oder Fläche, die Schrift lesbar; in
-    allen sechs Themes ≥ 4,5 : 1 im Browser gemessen.
-  - Designänderung: vorher per Artifact bestätigen lassen.
-  - Gerechnet <span style="color:red">(27.11.2026)</span>: in den hellen Themes Gelb 1,06–1,5 : 1, Grün 1,2–1,9 : 1,
-    Orange 1,25–2,0 : 1 (Retro 90s hell fast 1 : 1); die dunklen Themes liegen bei 5,3–8,5 : 1. 33 Zeilen in 9 Dateien.
-  - Abnahme <span style="color:red">(27.11.2026)</span>: Variante C „Je nach Form“. Zeilen und Plaketten behalten farbige
-    Schrift (`text-status-ok-text`, `text-status-warn-text`), Hinweisflächen mit Fließtext bekommen Kante und Symbol in Farbe,
-    Schrift normal (`border-l-[3px] border-status-warn bg-status-warn/8 text-foreground`). Orange und Gelb gehen in der
-    einen Warnfarbe auf. Vier neue Tokens `--status-ok`, `--status-ok-text`, `--status-warn`, `--status-warn-text` in allen
-    sechs Theme-Blöcken (Schrift ≥ 4,5 : 1 auf der Tönung, Kante/Symbol ≥ 3 : 1, gerechnet).
-  - Umgesetzt am 27.11.2026, noch nicht committet; wartet auf den Release 1.10.4. Kontraste noch nicht im Browser gemessen.
-  - Bewusst nicht Teil davon, eingeplant als 1.10.5: das Protokollfeld der Migration (`bg-black/40`, in
-    [admin/settings/page.tsx](../src/app/(app)/admin/settings/page.tsx)) ist in den hellen Themes für alle vier Zeilenfarben
-    zu blass (1,6–2,7 : 1), und die Zustands-Plaketten der Sammlung (`CONDITION_COLORS` in
-    [types.ts](../src/components/views/types.ts), Mint bis Schlecht, auch Rot und Cyan).
-- [ ] **Gewähltes Farbthema ohne Aufblitzen.** <span style="color:red">(13.11.2026, 09:27)</span>
-  - Ist: [layout.tsx](../src/app/layout.tsx) liefert jede Seite als `dark` mit
-    `data-theme="retro80s"` aus. Das gewählte Theme setzt erst der Umschalter in der Seitenleiste
-    ([ThemeToggle.tsx](../src/components/layout/ThemeToggle.tsx)), und der erscheint erst, wenn das
-    Profil geladen ist. Bis dahin sieht jeder den dunklen Retro-80s-Look.
-  - Soll: Theme und Hell/Dunkel stehen fest, bevor die Seite gezeichnet wird.
-  - Vorher klären: ob das Theme auf dem Handy überhaupt greift, solange die Seitenleiste zu ist.
-  - Geklärt <span style="color:red">(27.11.2026)</span>: Das Theme liegt nur in `localStorage` (pro Browser), nicht am
-    Konto. Auf dem Handy greift es, denn die Seitenleiste ist dort eingebaut und nur aus dem Bild geschoben. Es greift
-    **nicht**, wenn die Seitenleiste am Desktop eingeklappt ist (`!collapsed` im Fuß), und nie auf den Anmeldeseiten
-    (kein Umschalter im Baum).
-  - Umgesetzt am 27.11.2026: kleines Skript in `<head>` ([layout.tsx](../src/app/layout.tsx)), setzt Hell/Dunkel und
-    Theme vor dem ersten Zeichnen, prüft die Theme-Kennung gegen die drei bekannten, fällt bei gesperrtem Speicher auf
-    den Standard zurück (6 Fälle gegen eine Attrappe geprüft, im Browser nicht gesehen). Folge: Auch die Anmeldeseiten
-    zeigen das zuletzt gewählte Theme dieses Browsers. Für 1.13 (CSP) muss dieser Text als Hash oder mit Nonce erlaubt
-    werden.
 
 ### 1.10.5 — Korrekturversion <span style="color:red">(27.11.2026)</span>
 

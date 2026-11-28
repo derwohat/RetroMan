@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-11-27",
+  "asOf": "2026-11-28",
   "items": [
     {
       "phase": "Grundbau",
@@ -346,43 +346,43 @@
       "phase": "Geplant",
       "version": "1.10.4",
       "kind": "patch",
-      "status": "in_progress",
+      "status": "done",
       "short": "Aktiver Reiter und Ansicht als getönte Fläche",
-      "long": "Der gerade gewählte Reiter im Profil und die gewählte Ansicht (Kacheln, Regal, Tabelle) bekommen wie in den anderen Apps der Familie eine zart getönte Fläche mit feiner Kante. In zwei dunklen Farbthemen wird die Schrift dafür etwas heller, damit sie gut lesbar bleibt. Umgesetzt, wartet auf die Veröffentlichung.",
-      "date": "2026-11-27",
+      "long": "Der gerade gewählte Reiter im Profil und die gewählte Ansicht (Kacheln, Regal, Tabelle) bekommen wie in den anderen Apps der Familie eine zart getönte Fläche mit feiner Kante. In zwei dunklen Farbthemen wird die Schrift dafür etwas heller, damit sie gut lesbar bleibt.",
+      "date": "2026-11-28",
       "change": {
         "type": "added",
         "date": "2026-11-27"
       },
-      "source": "docs/Roadmap.md § 1.10.4; Codebook product-standards.md Reiter-Leiste (Ergänzung 18.11.2026); profile/page.tsx, collection/[collectionId]/page.tsx, globals.css"
+      "source": "docs/Roadmap.md § 1.10.4; Codebook product-standards.md Reiter-Leiste (Ergänzung 18.11.2026); profile/page.tsx, collection/[collectionId]/page.tsx, globals.css; src/data/changelog.ts 1.10.4"
     },
     {
       "phase": "Geplant",
       "version": "1.10.4",
       "kind": "patch",
-      "status": "in_progress",
+      "status": "done",
       "short": "Gelbe und grüne Hinweise überall lesbar",
-      "long": "Hinweise wie „Key fehlt“ oder „Noch nie angemeldet“ standen in gelber oder grüner Schrift, die in den hellen Farbthemen kaum zu erkennen war. Kurze Zeilen und Plaketten behalten ihre Farbe, aber in einem Ton, der gut lesbar ist. Hinweisflächen mit längerem Text zeigen die Farbe an der Kante und am Symbol, die Schrift ist normal. Umgesetzt, wartet auf die Veröffentlichung.",
-      "date": "2026-11-27",
+      "long": "Hinweise wie „Key fehlt“ oder „Noch nie angemeldet“ standen in gelber oder grüner Schrift, die in den hellen Farbthemen kaum zu erkennen war. Kurze Zeilen und Plaketten behalten ihre Farbe, aber in einem Ton, der gut lesbar ist. Hinweisflächen mit längerem Text zeigen die Farbe an der Kante und am Symbol, die Schrift ist normal.",
+      "date": "2026-11-28",
       "change": {
         "type": "changed",
         "date": "2026-11-27"
       },
-      "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); Variante C aus dem Abnahme-Artifact; 33 Stellen in 9 Dateien, globals.css (--status-ok/-warn)"
+      "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); Variante C aus dem Abnahme-Artifact; 33 Stellen in 9 Dateien, globals.css (--status-ok/-warn); src/data/changelog.ts 1.10.4"
     },
     {
       "phase": "Geplant",
       "version": "1.10.4",
       "kind": "patch",
-      "status": "in_progress",
+      "status": "done",
       "short": "Gewähltes Farbthema ohne kurzes Aufblitzen",
-      "long": "Beim Öffnen jeder Seite erscheint RetroMan kurz im dunklen Retro-80s-Look und springt erst dann in das Aussehen, das man gewählt hat. Künftig steht das gewählte Aussehen fest, bevor die Seite gezeichnet wird. Umgesetzt, wartet auf die Veröffentlichung; auch die Anmeldeseiten zeigen jetzt das zuletzt gewählte Theme.",
-      "date": "2026-11-27",
+      "long": "Beim Öffnen jeder Seite erscheint RetroMan kurz im dunklen Retro-80s-Look und springt erst dann in das Aussehen, das man gewählt hat. Künftig steht das gewählte Aussehen fest, bevor die Seite gezeichnet wird. Auch die Anmeldeseiten zeigen jetzt das zuletzt gewählte Aussehen.",
+      "date": "2026-11-28",
       "change": {
         "type": "changed",
         "date": "2026-11-27"
       },
-      "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); src/app/layout.tsx data-theme fest, ThemeToggle erst nach Profil"
+      "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); src/app/layout.tsx data-theme fest, ThemeToggle erst nach Profil; src/data/changelog.ts 1.10.4"
     },
     {
       "phase": "Geplant",
