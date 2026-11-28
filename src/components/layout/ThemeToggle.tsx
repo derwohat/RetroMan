@@ -27,7 +27,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       title={dark ? "Light Mode" : "Dark Mode"}
       className={
         compact
-          ? "grid h-7 w-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground hover:text-primary transition-colors"
+          ? "tap-target grid h-7 w-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground hover:text-primary transition-colors"
           : "flex h-10 w-10 items-center justify-center rounded-md border border-border text-muted-foreground transition hover:border-primary hover:text-primary"
       }
     >

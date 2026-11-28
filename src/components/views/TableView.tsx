@@ -85,7 +85,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
                 >
                   {/* Thumbnail */}
                   <td className="px-3 py-2" data-card-media>
-                    <Link href={`/collection/${item.collectionId}/${item.id}`}>
+                    <Link href={`/collection/${item.collectionId}/${item.id}`} className="tap-link">
                       <div className="w-8 h-10 rounded overflow-hidden bg-muted flex items-center justify-center shrink-0 hover:ring-1 hover:ring-primary transition">
                         {imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -99,7 +99,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
 
                   {/* Title */}
                   <td className="px-3 py-2 max-w-[220px]" data-card-title>
-                    <Link href={`/collection/${item.collectionId}/${item.id}`} className="flex items-center gap-1.5 hover:text-primary transition">
+                    <Link href={`/collection/${item.collectionId}/${item.id}`} className="tap-link flex items-center gap-1.5 hover:text-primary transition">
                       {item.isFavorite && <span className="text-xs">❤️</span>}
                       <span className="font-medium text-foreground truncate">{item.title}</span>
                     </Link>

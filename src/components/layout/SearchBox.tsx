@@ -86,7 +86,7 @@ export function SearchBox() {
       <form onSubmit={handleSearch} className="flex items-center gap-2 rounded-md border border-border bg-muted px-2 py-1.5">
         <button
           type="submit"
-          className="grid h-7 w-7 shrink-0 place-items-center text-muted-foreground hover:text-primary transition"
+          className="tap-target grid h-7 w-7 shrink-0 place-items-center text-muted-foreground hover:text-primary transition"
           aria-label={t.common.search}
         >
           {searching ? (

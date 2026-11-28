@@ -92,7 +92,7 @@ export default function DashboardPage() {
           <div className="flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-muted px-2">
             <button
               onClick={() => handleSizeChange(sizeLevel - 1)}
-              className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition"
+              className="tap-target grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition"
               title={t.common.smaller}
               aria-label={t.common.smaller}
             >
@@ -112,7 +112,7 @@ export default function DashboardPage() {
             />
             <button
               onClick={() => handleSizeChange(sizeLevel + 1)}
-              className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition"
+              className="tap-target grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition"
               title={t.common.larger}
               aria-label={t.common.larger}
             >

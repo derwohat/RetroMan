@@ -57,7 +57,7 @@ export function AppHeader({
       <div className="md:hidden flex h-14 items-center gap-3 px-3">
         <button
           onClick={onMenuToggle}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border text-muted-foreground hover:text-primary transition"
+          className="tap-target grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border text-muted-foreground hover:text-primary transition"
           aria-label={t.header.menu}
           aria-expanded={sidebarOpen}
           aria-controls="app-sidebar"
@@ -66,7 +66,7 @@ export function AppHeader({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <Link href="/dashboard" className="flex min-h-11 flex-1 items-center justify-center font-heading text-base uppercase tracking-widest">
+        <Link href="/dashboard" className="tap-link flex min-h-11 flex-1 items-center justify-center font-heading text-base uppercase tracking-widest">
           <span style={{ color: "#00b4d8" }}>RETRO</span>
           <span className="text-primary">MAN</span>
         </Link>

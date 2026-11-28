@@ -144,7 +144,7 @@ export default function CollectionPage() {
           {/* Size slider — only for grid views */}
           {SLIDER_VIEWS.includes(activeView) && (
             <div className="flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-muted px-2">
-              <button onClick={() => handleSizeChange(Math.max(1, sizeLevel - 1))} className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Kleiner">
+              <button onClick={() => handleSizeChange(Math.max(1, sizeLevel - 1))} className="tap-target grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Kleiner">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
                 </svg>
@@ -158,7 +158,7 @@ export default function CollectionPage() {
                 onChange={(e) => handleSizeChange(Number(e.target.value))}
                 className="w-16 h-1 accent-primary cursor-pointer"
               />
-              <button onClick={() => handleSizeChange(Math.min(5, sizeLevel + 1))} className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Größer">
+              <button onClick={() => handleSizeChange(Math.min(5, sizeLevel + 1))} className="tap-target grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Größer">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/>
                 </svg>

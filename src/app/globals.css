@@ -807,6 +807,35 @@ input[type="checkbox"]:checked {
   }
 }
 
+/* Codebook product-standards.md, "Mobile Ansicht, Ergänzung", rule 3. On a
+   card the framed strip of icons dissolves into loose 44 x 44 buttons with
+   8 px between them, and the one that deletes stands alone at the far edge
+   with a tinted surface. Segmented, "delete" sat flush against "switch off"
+   and a thumb hits the wrong one far more easily than a mouse does. From md
+   up and with a mouse nothing changes. */
+@media (pointer: coarse) and (max-width: 767px) {
+  .table-cards tbody td[data-card-actions] .action-bar {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+  .table-cards tbody td[data-card-actions] .action-btn {
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+  }
+  .table-cards tbody td[data-card-actions] .action-btn-delete {
+    margin-left: auto;
+    border-color: color-mix(in srgb, var(--destructive) 45%, transparent);
+    background: color-mix(in srgb, var(--destructive) 12%, var(--card));
+  }
+}
+
 /* ─── Secondary auth links ───────────────────────────────── */
 /* Codebook product-standards.md: these carry the brand colour rather than a
    generic link blue, because they are the only links someone sees before
@@ -916,6 +945,62 @@ input[type="checkbox"]:checked {
   }
   .tap-target {
     min-width: 44px;
+  }
+
+  /* Codebook product-standards.md, "Mobile Ansicht, Ergänzung", rule 2. The
+     rules above reach buttons only; text fields, selects, links in a row,
+     the drawer's rows and the label row of a checkbox stayed at 36-41 px
+     (measured in WebKit, iPhone 13 profile). A range slider, colour and
+     file field keep their own form, and an input that is positioned over
+     something (the date picker, the colour swatch) takes its height from
+     what it covers. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not(.absolute),
+  select {
+    min-height: 44px;
+  }
+  /* A link in a row or a breadcrumb: flex so the 44 px is the tappable box
+     and not just space around a 19 px line. */
+  .tap-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* The drawer's rows are 35-41 px: min-h-9 / min-h-11 are rem, and the
+     font-size setting makes a rem 15 px. */
+  #app-sidebar a[href] {
+    min-height: 44px;
+  }
+  /* A checkbox is tapped through its label: the row gets the height, the
+     box itself a size that can be seen. */
+  label:has(> input[type="checkbox"]) {
+    min-height: 44px;
+    align-items: center;
+  }
+  input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
+  /* A small round swatch whose input lies over it: the box is 44 px, the
+     swatch inside keeps its size, so the screen looks as before. */
+  .touch-square {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* A switch is a 24 px pill and must stay one: min-height would turn it
+     into an oval. The tappable area grows past the pill instead, 12 px up
+     and down (the box sits inside a 1 px border), so it comes to 45. z-index so the neighbour that follows in
+     the DOM does not take the taps on that margin. */
+  .tap-extend {
+    min-height: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .tap-extend::after {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
   }
 }
 

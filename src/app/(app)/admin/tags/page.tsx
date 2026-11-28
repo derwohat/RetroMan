@@ -262,7 +262,7 @@ function SortableGroup({
         </span>
 
         {/* Color picker */}
-        <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+        <div className="touch-square relative shrink-0" onClick={(e) => e.stopPropagation()}>
           <input
             type="color"
             value={group.color}

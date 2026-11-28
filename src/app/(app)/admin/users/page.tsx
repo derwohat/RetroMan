@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "@/components/LanguageProvider";
+import { BreakAtDots } from "@/components/ui/BreakAtDots";
 import { DangerZone } from "@/components/ui/DangerZone";
 import { FormDialog, NoticeDialog } from "@/components/ui/FormDialog";
 import { errorText } from "@/lib/api/errorText";
@@ -292,7 +293,7 @@ export default function AdminUsersPage() {
                   </div>
                 </td>
                   <td className="px-4 py-3.5 text-sm text-muted-foreground" data-label={t.adminUsers.colEmail}>
-                    <span className="break-all">{user.email}</span>
+                    <span className="break-words"><BreakAtDots text={user.email} /></span>
                   </td>
                   <td className="px-4 py-3.5" data-label={t.adminUsers.colRole}>
                     <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase ${
@@ -337,12 +338,12 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3.5" data-card-actions>
                     {/* One bordered group, dividers between the icons,
                         the destructive action last and in the warning tone. */}
-                    <div className="inline-flex overflow-hidden rounded-md border border-border">
+                    <div className="action-bar inline-flex overflow-hidden rounded-md border border-border">
                       <button
                         onClick={() => handleResetPassword(user.id, user.name)}
                         title={t.adminUsers.resetPassword}
                         aria-label={t.adminUsers.resetPassword}
-                        className="tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
+                        className="action-btn tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
                       >
                         <IconKey />
                       </button>
@@ -351,7 +352,7 @@ export default function AdminUsersPage() {
                           onClick={() => handleDisableMfa(user.id)}
                           title={t.adminUsers.disableMfaTitle}
                           aria-label={t.adminUsers.disableMfa}
-                          className="tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
+                          className="action-btn tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
                         >
                           <IconShieldOff />
                         </button>
@@ -364,7 +365,7 @@ export default function AdminUsersPage() {
                           onClick={() => handleUserAction(user.id, "unlock")}
                           title={t.adminUsers.unlockTitle}
                           aria-label={t.adminUsers.unlock}
-                          className="tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-status-warn-text hover:bg-status-warn/10 transition"
+                          className="action-btn tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-status-warn-text hover:bg-status-warn/10 transition"
                         >
                           <IconUnlock />
                         </button>
@@ -378,7 +379,7 @@ export default function AdminUsersPage() {
                           onClick={() => handleUserAction(user.id, "revoke-sessions")}
                           title={t.adminUsers.revokeSessionsTitle}
                           aria-label={t.adminUsers.revokeSessions}
-                          className="tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
+                          className="action-btn tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
                         >
                           <IconSignOutAll />
                         </button>
@@ -394,7 +395,7 @@ export default function AdminUsersPage() {
                             onClick={() => handleToggleActive(user.id)}
                             title={user.deletedAt ? t.adminUsers.activate : t.adminUsers.deactivate}
                             aria-label={user.deletedAt ? t.adminUsers.activate : t.adminUsers.deactivate}
-                            className={`tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 transition ${
+                            className={`action-btn tap-target retro-btn-row grid place-items-center border-r border-border px-2 py-1.5 transition ${
                               user.deletedAt
                                 ? "text-status-ok-text hover:bg-status-ok/10"
                                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -406,7 +407,7 @@ export default function AdminUsersPage() {
                             onClick={() => setDeleteTarget(user)}
                             title={t.adminUsers.deleteForever}
                             aria-label={t.adminUsers.deleteForever}
-                            className="tap-target retro-btn-row grid place-items-center px-2 py-1.5 text-destructive hover:bg-destructive/10 transition"
+                            className="action-btn action-btn-delete tap-target retro-btn-row grid place-items-center px-2 py-1.5 text-destructive hover:bg-destructive/10 transition"
                           >
                             <IconTrash />
                           </button>

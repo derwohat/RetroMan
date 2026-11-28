@@ -398,7 +398,9 @@ export default function AdminSettingsPage() {
           {t.settings.database}
         </h3>
         <div className="rounded-lg border border-border bg-card px-4 py-4 space-y-4">
-          <div className="flex items-center justify-between gap-4">
+          {/* flex-wrap: with shrink-0 on the button and a long label the row was
+              34 px wider than the card on a 390 px phone. */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-foreground">{t.settings.migration}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -551,7 +553,7 @@ export default function AdminSettingsPage() {
                       href={service.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex max-w-full items-center gap-1 break-all text-xs text-accent hover:underline mt-2"
+                      className="tap-link max-w-full gap-1 break-all text-xs text-accent hover:underline mt-2"
                     >
                       → {service.url.replace("https://", "").split("/")[0]} {t.settings.open}
                     </a>
@@ -725,7 +727,7 @@ export default function AdminSettingsPage() {
                     previous ? t.settings.mfaOn : t.settings.mfaOff,
                   );
                 }}
-                className={`relative w-11 h-6 shrink-0 rounded-full transition-colors border border-border ${requireMfa ? "bg-primary" : "bg-muted"}`}
+                className={`tap-extend relative w-11 h-6 shrink-0 rounded-full transition-colors border border-border ${requireMfa ? "bg-primary" : "bg-muted"}`}
               >
                 <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${requireMfa ? "translate-x-5" : "translate-x-0"}`} />
               </button>
@@ -795,7 +797,7 @@ export default function AdminSettingsPage() {
                   href={DONATION_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all text-sm text-primary hover:underline transition-colors"
+                  className="tap-link break-all text-sm text-primary hover:underline transition-colors"
                 >
                   {DONATION_URL.replace("https://", "")}
                 </a>
@@ -813,7 +815,7 @@ export default function AdminSettingsPage() {
               href="https://github.com/derwohat/RetroMan"
               target="_blank"
               rel="noopener noreferrer"
-              className="break-all text-sm text-muted-foreground hover:text-primary transition-colors"
+              className="tap-link break-all text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               github.com/derwohat/RetroMan
             </a>

@@ -662,9 +662,9 @@ export default function ItemDetailPage() {
     <div className="max-w-3xl space-y-6">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Link href="/dashboard" className="hover:text-primary transition">{t.item.breadcrumbCollections}</Link>
+        <Link href="/dashboard" className="tap-link hover:text-primary transition">{t.item.breadcrumbCollections}</Link>
         <span>/</span>
-        <Link href={`/collection/${collectionId}`} className="hover:text-primary transition flex items-center gap-1">
+        <Link href={`/collection/${collectionId}`} className="tap-link hover:text-primary transition flex items-center gap-1">
           <CategoryIcon icon={category.icon} className="h-3.5 w-3.5" />
           {item.collection.name}
         </Link>
