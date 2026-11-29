@@ -66,12 +66,16 @@ export const CONDITION_LABELS: Record<string, string> = {
   MINT: "Mint", VERY_GOOD: "Sehr gut", GOOD: "Gut", USED: "Gebraucht", POOR: "Schlecht",
 };
 
+// Solid fill with dark text: the contrast depends only on fill and text, never on
+// the surface behind, so the same five colours read on cards, on cover images and
+// in every theme (>= 5.2:1). The fill class must stay first: SpineView takes it as
+// the background of the condition strip via split(" ")[0].
 export const CONDITION_COLORS: Record<string, string> = {
-  MINT:      "text-green-400 border-green-400/30 bg-green-400/10",
-  VERY_GOOD: "text-cyan-400 border-cyan-400/30 bg-cyan-400/10",
-  GOOD:      "text-yellow-400 border-yellow-400/30 bg-yellow-400/10",
-  USED:      "text-orange-400 border-orange-400/30 bg-orange-400/10",
-  POOR:      "text-red-400 border-red-400/30 bg-red-400/10",
+  MINT:      "bg-green-500 text-neutral-950 border-transparent",
+  VERY_GOOD: "bg-cyan-500 text-neutral-950 border-transparent",
+  GOOD:      "bg-yellow-500 text-neutral-950 border-transparent",
+  USED:      "bg-orange-500 text-neutral-950 border-transparent",
+  POOR:      "bg-red-500 text-neutral-950 border-transparent",
 };
 
 export interface ViewProps {

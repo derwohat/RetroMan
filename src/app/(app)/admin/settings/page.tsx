@@ -15,6 +15,29 @@ type QuickSetting = "interfaceLanguage" | "fontSize" | "requireMfa";
 
 const LANGUAGE_NAMES: Record<InterfaceLanguage, string> = { de: "Deutsch", en: "English", fr: "Français" };
 
+// Colour carries the symbol only; the sentence stays in the normal text colour.
+// Long coloured text does not hold 4.5:1 on the theme's muted surface (the error
+// red reaches 3.2-4.4:1), while a single symbol only needs 3:1.
+const MIGRATION_SYMBOL_COLORS: Record<string, string> = {
+  "✓": "text-status-ok",
+  "✗": "text-destructive",
+  "▶": "text-primary-text",
+};
+
+function MigrationLogLine({ line }: { line: string }): ReactNode {
+  const symbol = line.charAt(0);
+  const symbolColor = MIGRATION_SYMBOL_COLORS[symbol];
+  if (!symbolColor) {
+    return <p className="font-mono text-[11px] leading-5 text-muted-foreground">{line || " "}</p>;
+  }
+  return (
+    <p className="font-mono text-[11px] leading-5 text-foreground">
+      <span className={symbolColor}>{symbol}</span>
+      {line.slice(symbol.length)}
+    </p>
+  );
+}
+
 function applyFontSizeClass(size: FontSize): void {
   document.documentElement.classList.remove("font-size-small", "font-size-medium", "font-size-large");
   document.documentElement.classList.add(`font-size-${size}`);
@@ -442,14 +465,9 @@ export default function AdminSettingsPage() {
           )}
 
           {migrateOutput && (
-            <div className="rounded-md bg-black/40 border border-border p-3 max-h-48 overflow-y-auto">
+            <div className="rounded-md bg-muted border border-border p-3 max-h-48 overflow-y-auto">
               {migrateOutput.map((line, i) => (
-                <p key={i} className={`font-mono text-[11px] leading-5 ${
-                  line.startsWith("✓") ? "text-green-400" :
-                  line.startsWith("✗") ? "text-destructive" :
-                  line.startsWith("▶") ? "text-primary" :
-                  "text-muted-foreground"
-                }`}>{line || " "}</p>
+                <MigrationLogLine key={i} line={line} />
               ))}
             </div>
           )}
