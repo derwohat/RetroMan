@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-11-28",
+  "asOf": "2026-11-29",
   "items": [
     {
       "phase": "Grundbau",
@@ -388,15 +388,29 @@
       "phase": "Geplant",
       "version": "1.10.5",
       "kind": "patch",
-      "status": "open",
+      "status": "in_progress",
       "short": "Zwei weitere zu blasse Farbstellen beheben",
-      "long": "Das Protokollfeld bei der Datenbank-Umstellung und die farbigen Zustands-Schilder der Sammlung (Mint bis Schlecht) sind in den hellen Farbthemen schwer zu lesen. Sie bekommen lesbare Farben wie die Hinweise aus 1.10.4.",
+      "long": "Die farbigen Zustands-Schilder der Sammlung (Mint bis Schlecht) werden kleine ausgefüllte Farbflächen mit dunkler Schrift, damit sie in jedem Farbthema und auch auf dem Titelbild lesbar sind. Im Protokollfeld bei der Datenbank-Umstellung bleibt der Text in der normalen Schriftfarbe, nur die Symbole tragen Farbe. Der Zustandsstreifen in der Buchrücken-Ansicht, der bisher unsichtbar war, wird mit repariert.",
+      "date": "2026-11-29",
+      "change": {
+        "type": "changed",
+        "date": "2026-11-29"
+      },
+      "source": "docs/Roadmap.md § 1.10.5; admin/settings/page.tsx MigrationLogLine, views/types.ts CONDITION_COLORS"
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.10.6",
+      "kind": "patch",
+      "status": "open",
+      "short": "Fehlerrot als Schrift besser lesbar machen",
+      "long": "Rote Fehlermeldungen sind auf der grauen Fläche der App in allen Farbthemen etwas zu blass zum Lesen. Sie bekommen einen eigenen, dunkleren bzw. helleren Rotton für die Schrift; Flächen und Kanten bleiben, wie sie sind.",
       "date": "",
       "change": {
         "type": "added",
-        "date": "2026-11-27"
+        "date": "2026-11-29"
       },
-      "source": "docs/Roadmap.md § 1.10.5; admin/settings/page.tsx:446, views/types.ts CONDITION_COLORS"
+      "source": "docs/Roadmap.md § 1.10.6; globals.css --destructive"
     },
     {
       "phase": "Geplant",

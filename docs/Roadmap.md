@@ -138,6 +138,24 @@ Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.20
   - Soll: in allen sechs Themes ≥ 4,5 : 1, möglichst mit den Status-Tokens aus 1.10.4; für Rot und Cyan sind
     eigene Werte nötig. Gemessen im Browser.
   - Designänderung: vorher per Artifact bestätigen lassen (Protokollfeld: anderer Hintergrund?).
+  - Entschieden im Artifact <span style="color:red">(29.11.2026)</span>: Plaketten **Variante B**, volle Farbfläche
+    (feste Füllungen Tailwind-500, Schrift `neutral-950`, 5,2–10,4 : 1, in allen Themes gleich, kein neues Token,
+    lesbar auch auf dem Titelbild). Protokollfeld **Variante F**: Fläche `bg-muted`, Text neutral, nur ✓ ✗ ▶ in
+    Farbe. Dazu repariert: der Zustandsstreifen der Buchrücken-Ansicht war unsichtbar (Textklasse als Hintergrund).
+  - Stand <span style="color:red">(29.11.2026)</span>: umgesetzt, noch nicht committet; tsc, Lint und Build sauber.
+    Messung im Browser steht aus (Chromium startet hier nicht).
+
+### 1.10.6 — Korrekturversion <span style="color:red">(29.11.2026)</span>
+
+- [ ] **Fehlerrot als Schrift zu blass.** <span style="color:red">(29.11.2026)</span>
+  - Ist: `text-destructive` (Token `--destructive`) erreicht als Schrift auf der Muted-Fläche in allen sechs Themes
+    nur 3,2–4,4 : 1 (Retro 90s hell 3,24, Modern dunkel 3,89). Betroffen ist jede Fehlerzeile der App, sofern sie
+    auf `bg-muted` oder einer Tönung steht. Gerechnet beim Artifact zu 1.10.5, nicht im Browser gemessen.
+  - Soll: neues Token `--destructive-text` je Theme (Schrift ≥ 4,5 : 1 auf bg, card, muted und auf eigener
+    10 %-Tönung), die Fläche und Kante bleiben bei `--destructive`. Alle `text-destructive`-Stellen prüfen und
+    umstellen, wo sie Schrift sind (nicht bei Kante, Symbol oder Knopffläche).
+  - Vorher zu klären: Zahl der Stellen (grep), Designänderung per Artifact bestätigen lassen (Varianten wie bei
+    den Statusfarben in 1.10.4). Gemessen im Browser.
 
 ### 1.11 — Zwei-Faktor-Pflicht durchsetzen
 
