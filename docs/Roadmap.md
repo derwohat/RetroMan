@@ -185,7 +185,7 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
 - [ ] Soll: 30 Tage Frist, in der sich die Löschung rückgängig machen lässt. Danach wird das Konto
   mit allen Sammlungen, Einträgen und Bilddateien auf der Platte endgültig gelöscht, durch einen
   regelmäßigen Lauf im Server.
-- [ ] Soll: Seite `/privacy`, die in einfachen Worten erklärt, was RetroMan speichert, wie lange, und
+- [x] Soll: Seite `/privacy`, die in einfachen Worten erklärt, was RetroMan speichert, wie lange, und
   welche externen Datenbanken bei einer Suche angefragt werden.
 - [x] Geklärt <span style="color:red">(30.11.2026)</span>: Die Person macht eine Löschung selbst rückgängig, durch Anmeldung innerhalb der 30 Tage.
 - [ ] Entschieden mit Dennis <span style="color:red">(30.11.2026)</span>:
@@ -204,11 +204,13 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   - **`/privacy`:** einfache Erklärung für Angehörige, **ohne** Betreiberangaben und ohne Einstellungsfelder, weil jede
     Instanz selbst gehostet und selbstverantwortlich ist. Inhalt: was gespeichert wird, wie lange (30 Tage nach einer
     Selbstlöschung), welche externen Datenbanken bei einer Suche angefragt werden.
-  - **Stand** <span style="color:red">(30.11.2026)</span>: Löschfrist, Anmeldung in der Frist (bei 2FA erst nach dem Code),
-    täglicher Lauf mit Dateilöschung und Hinweis „Löschung zurückgenommen“ sind gebaut und umgesetzt; `/privacy` steht aus
-    (Aufbau wird im Artifact gewählt). Dazu: Der einzige Admin kann sich nicht mehr selbst löschen (409; vorher ging es).
-    Ende-zu-Ende gegen ein lokal gebautes Abbild geprüft (27 Fälle, gegen das Abbild 1.10.7 scheitern davon 16), nicht
-    im Browser gesehen.
+  - **Stand** <span style="color:red">(30.11.2026)</span>: Alles gebaut: Löschfrist, Anmeldung in der Frist (bei 2FA erst nach dem
+    Code), täglicher Lauf mit Dateilöschung, Hinweis „Löschung zurückgenommen“ und die öffentliche Seite `/privacy` (Aufbau B,
+    „Ein Text zum Lesen“, in Deutsch, Englisch, Französisch; Links auf der Anmeldeseite und im Profil unter „Datenschutz (DSGVO)“).
+    Dazu: Der einzige Admin kann sich nicht mehr selbst löschen (409; vorher ging es). Ende-zu-Ende gegen ein lokal gebautes
+    Abbild geprüft (27 Fälle, gegen das Abbild 1.10.7 scheitern davon 16), `/privacy` im Browser gesehen (drei Farbthemen, drei
+    Sprachen, Handy-Breite; Textkontrast mindestens 4,75:1) und der Update-Pfad über eine mit 1.10.7 angelegte Datenbank geprüft.
+    Noch nicht im Browser gesehen: der Hinweis „Löschung zurückgenommen“ und die Anzeige „Löschung vorgemerkt“ in der Benutzerliste.
   - **Vor dem Bau zu prüfen (erledigt):** Kann sich der letzte Admin selbst löschen ([me/delete/route.ts](../src/app/api/me/delete/route.ts))?
     Dann stünde die Instanz ohne Admin da. Und der Guide zu Instrumentation in `node_modules/next/dist/docs/`
     (siehe [AGENTS.md](../AGENTS.md)).

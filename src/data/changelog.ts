@@ -6,6 +6,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.12.0",
+    date: "30.11.2026",
+    changes: [
+      "**Gelöschte Konten bleiben nicht mehr ewig liegen.** Wer sein Konto selbst löscht, ist sofort abgemeldet und gesperrt. Nach 30 Tagen werden das Konto, alle Sammlungen, Einträge und hochgeladenen Bilder endgültig gelöscht. Das erledigt ein täglicher Lauf im Server, ohne dass jemand etwas einrichten muss. Bisher blieb alles unbegrenzt gespeichert, auch die Bilddateien",
+      "**Die Löschung lässt sich zurücknehmen: einfach wieder anmelden.** Innerhalb der 30 Tage genügt die normale Anmeldung. Bei Konten mit Zwei-Faktor-Anmeldung zählt erst der richtige Code, das Passwort allein nimmt die Löschung nicht zurück. Danach erscheint der Hinweis „Löschung zurückgenommen“ und alles ist wie vorher. Nach den 30 Tagen ist keine Anmeldung mehr möglich. Auf der Anmeldeseite steht nach dem Löschen ein Satz zu dieser Frist, in der Benutzerliste des Admins zeigt „Löschung vorgemerkt“, welche Konten in der Frist sind",
+      "**Von der Admin-Person deaktivierte Konten bleiben unberührt.** Der tägliche Lauf trifft nur Konten, die ihre Besitzerin oder ihr Besitzer selbst gelöscht hat. Ein deaktiviertes Konto bleibt mit allen Daten erhalten, bis es jemand bewusst löscht, und eine Anmeldung holt es nicht zurück",
+      "**Neue Seite „Datenschutz“ für alle, auch ohne Anmeldung.** Sie erklärt in einfachen Worten, was RetroMan über einen speichert, wie lange, welche externen Datenbanken bei einer Suche gefragt werden (Open Library, Discogs, TheGamesDB, TMDB, OMDb, ComicVine, Google Books, Wikipedia, MangaDex, UPCitemdb, OpenGTINdb) und dass es weder Werbung noch Tracking gibt. Sie steht unter der Anmeldung und im Profil beim Abschnitt „Datenschutz (DSGVO)“ und ist auf Deutsch, Englisch und Französisch da. Angaben zum Betreiber gibt es dort absichtlich nicht: Jede Instanz läuft selbstverantwortlich, gefragt wird die Person, die einen eingeladen hat",
+      "**Sicherheit: Der einzige Administrator kann sich nicht mehr selbst löschen.** Das ging bisher, und die Instanz stand danach ohne Administrator da. Jetzt kommt eine Meldung, und zuerst muss eine weitere Person zur Administration ernannt werden",
+      "**Technik:** Eine Datenbank-Migration, die nur eine leere Spalte („Löschung angefordert am“) hinzufügt. Bestehende Daten bleiben unverändert, eine Rückkehr zur Vorversion ist möglich. Neue Tests in der CI für die Fristregeln und das Löschen von Bilddateien",
+    ],
+  },
+  {
     version: "1.10.7",
     date: "30.11.2026",
     changes: [

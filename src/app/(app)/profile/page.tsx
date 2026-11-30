@@ -375,6 +375,9 @@ export default function ProfilePage() {
             <a href="/api/export?format=gdpr" download className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
               {t.profile.gdprDownload}
             </a>
+            <p className="text-xs">
+              <a href="/privacy" className="text-muted-foreground underline hover:text-primary">{t.privacy.title}</a>
+            </p>
           </Section>
         </div>
       )}

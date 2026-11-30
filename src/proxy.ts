@@ -23,8 +23,13 @@ import { authBypassEnabled } from "@/lib/auth/devBypass";
 // in both routes and the single-use, hashed, expiring token are what protect
 // them. /change-password and /verify-mfa stay OUT of this list on purpose —
 // they are reached with a session, only one that is not finished yet.
+//
+// /privacy is the plain-language explanation of what is stored, meant for
+// whoever was invited and has not signed in yet. It is static text and reads
+// nothing from the database.
 const PUBLIC_PATHS = [
   "/login",
+  "/privacy",
   "/setup",
   "/forgot-password",
   "/reset-password",

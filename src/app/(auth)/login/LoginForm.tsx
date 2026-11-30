@@ -121,6 +121,13 @@ export default function LoginForm({
             </div>
           )}
         </form>
+
+        {/* Readable before signing in: what is stored about whoever is invited. */}
+        <div className="text-center">
+          <Link href="/privacy" className="text-xs text-muted-foreground underline underline-offset-4 hover:text-primary">
+            {t.privacy.link}
+          </Link>
+        </div>
       </AuthCard>
     </div>
   );
