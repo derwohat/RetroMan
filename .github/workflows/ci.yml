@@ -59,6 +59,11 @@ jobs:
       - name: Test account deletion rules and upload removal
         run: node --test src/lib/account/selfDeletion.test.mjs src/lib/uploads/removeUpload.test.mjs
 
+      # The Content-Security-Policy and HSTS rules (1.13): scripts only with the
+      # request's nonce, no forced https, HSTS only from an encrypted request.
+      - name: Test content security policy and HSTS
+        run: node --test src/lib/security/csp.test.mjs
+
       - name: Validate Prisma schema
         run: npx prisma validate
         env:

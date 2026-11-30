@@ -6,7 +6,11 @@ const securityHeaders = [
   { key: "X-Frame-Options",           value: "DENY" },
   { key: "X-XSS-Protection",          value: "1; mode=block" },
   { key: "Referrer-Policy",           value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy",        value: "camera=(), microphone=(), geolocation=()" },
+  // camera=(self), not camera=(): an empty list switches the camera off for the
+  // app's own pages too, and the barcode scanner (getUserMedia) then fails with
+  // "permission denied" in Chromium-based browsers. It stood as camera=() from the
+  // first commit until 1.13. Other origins still get nothing.
+  { key: "Permissions-Policy",        value: "camera=(self), microphone=(), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {

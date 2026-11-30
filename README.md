@@ -116,6 +116,19 @@ entsteht beim Erzeugen des Containers. Der Proxy erreicht die Anwendung
 weiterhin, weil er auf demselben Host läuft; aus dem übrigen Netz ist sie
 dann nicht mehr direkt erreichbar.
 
+### Sicherheitsregeln für den Browser (seit 1.13)
+
+RetroMan schickt bei jeder Seite eine **Content-Security-Policy**: Der Browser führt nur Skripte aus,
+die RetroMan selbst ausgeliefert hat; eingeschleuster Code läuft nicht. Bilder dürfen von jeder
+`https`-Adresse kommen (die Cover stammen von den Datenbanken, bei denen gesucht wird), Schriften und
+alles Übrige nur von RetroMan selbst. Dafür ist nichts einzustellen.
+
+**HSTS** (der Browser nimmt für diese Adresse künftig nur noch HTTPS) sendet RetroMan nur, wenn der
+Proxy die Anfrage als `https` meldet, also mit dem Header `X-Forwarded-Proto: https`, den die
+Cookie-Bindung oben ohnehin liest. Über die interne HTTP-Adresse kommt der Header nie. Gültig ein
+Jahr, ohne Unterdomänen und ohne Preload-Liste. Meldet der Proxy `https` nicht, bleibt HSTS aus; sonst
+ist nichts zu tun.
+
 ## Umgebungsvariablen
 
 Gesetzt werden sie in der Compose-Datei (Abschnitt `app:` → `environment:`).

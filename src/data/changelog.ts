@@ -6,6 +6,17 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.13.0",
+    date: "30.11.2026",
+    changes: [
+      "**Sicherheit: Der Browser führt nur noch Skripte aus, die RetroMan selbst ausgeliefert hat.** Jede Seite trägt jetzt eine Sicherheitsregel (Content-Security-Policy) mit einem Kennzeichen, das nur für diese eine Anfrage gilt. Würde jemand Fremdcode in eine Seite einschleusen, bliebe er wirkungslos. Bilder dürfen weiter von jeder verschlüsselten Adresse kommen, weil die Cover direkt von den Datenbanken geladen werden, bei denen gesucht wird. Schriften und alles Übrige kommen nur von RetroMan selbst. Einzustellen ist nichts. Alle Seiten wurden im Browser durchgespielt, es gab keinen einzigen Verstoß",
+      "**Sicherheit: HSTS bei verschlüsselter Verbindung.** Wer RetroMan über die verschlüsselte Adresse hinter dem vorgeschalteten Server nutzt, bekommt die Anweisung, diese Adresse ein Jahr lang nur noch verschlüsselt anzusprechen. Das Merkmal kommt nur, wenn der vorgeschaltete Server die Anfrage als verschlüsselt meldet (derselbe Hinweis, den schon das Anmelde-Cookie nutzt). Auf der internen Adresse ohne Verschlüsselung wird es nie gesendet, sie funktioniert wie bisher",
+      "**Behoben: Der Barcode-Scanner konnte die Kamera nicht benutzen.** Eine Browser-Einstellung sperrte die Kamera von Anfang an auch für RetroMan selbst, im Scanner stand „Kamerazugriff verweigert“, obwohl nichts verweigert wurde. Jetzt darf nur RetroMan selbst die Kamera nutzen, andere Adressen weiterhin nicht. Mikrofon und Standort bleiben gesperrt. Auf iPhones fiel der Fehler nicht auf, weil Safari diese Einstellung anders behandelt",
+      "**Besser lesbar: Links auf den Anmeldeseiten.** „Passwort vergessen“, „Zurück zur Anmeldung“ und der neue Link „Datenschutz“ hatten in „Modern“ dunkel einen zu blassen Blauton und in „Retro 80s“ hell ein zu blasses Rosa. Sie nutzen jetzt den kräftigeren Farbton, den auch Menü und Auswahlknöpfe haben. In den anderen Farbthemen sieht alles aus wie vorher",
+      "**Technik:** Alle Seiten werden jetzt für jede Anfrage neu erzeugt, weil das Kennzeichen sonst nicht eingesetzt werden könnte; das fällt bei einer Instanz für wenige Personen nicht ins Gewicht. Neue Tests in der CI für die Sicherheitsregel und HSTS. Keine Datenbank-Migration",
+    ],
+  },
+  {
     version: "1.12.0",
     date: "30.11.2026",
     changes: [

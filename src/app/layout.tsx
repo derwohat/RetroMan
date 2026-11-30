@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { NextAuthProvider } from "@/components/NextAuthProvider";
 import { fontVariables } from "@/fonts";
 import "./globals.css";
@@ -36,8 +37,8 @@ export const metadata: Metadata = {
 // The values come from localStorage, so they are validated: only the three known
 // theme ids are accepted. The server-rendered "dark" + "retro80s" stay as the
 // fallback when nothing is saved or storage is blocked.
-// Inline on purpose (no extra request, no change to the proxy matcher). A strict
-// CSP (1.13) needs this exact text as a hash or a nonce.
+// Inline on purpose (no extra request, no change to the proxy matcher). Since 1.13
+// the strict CSP lets it run through the nonce the proxy sets (see RootLayout).
 const THEME_INIT_SCRIPT = `(function () {
   try {
     var root = document.documentElement;
@@ -52,11 +53,15 @@ const THEME_INIT_SCRIPT = `(function () {
   }
 })();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The nonce the proxy made for this request (src/proxy.ts). Reading request
+  // headers also makes every page render per request, which a nonce needs: a
+  // page built once at build time has no request to take one from.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang="de"
@@ -65,7 +70,7 @@ export default function RootLayout({
       className={`dark ${fontVariables} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <NextAuthProvider>{children}</NextAuthProvider>

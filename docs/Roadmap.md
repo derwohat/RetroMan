@@ -28,8 +28,8 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Mehrere Benutzer | 0.5–0.8 | erledigt, 12.07.–11.08.2026 |
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
-| Feinschliff und Pflege | 1.5–1.12 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(30.11.2026, 1.12)</span> |
-| Geplant | 1.13–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
+| Feinschliff und Pflege | 1.5–1.13 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(30.11.2026, 1.12)</span> |
+| Geplant | 1.14–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
 
 ## Erledigt
 
@@ -216,17 +216,35 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
     (siehe [AGENTS.md](../AGENTS.md)).
 - Grundlage: `PLAN.md:293` und DSGVO-Abschnitt des Bauplans.
 
-### 1.13 — Strengere Sicherheitsregeln für den Browser
+### 1.13 — Strengere Sicherheitsregeln für den Browser <span style="color:red">(erledigt 30.11.2026, v1.13.0)</span>
 
-- [ ] Ist: [next.config.ts:4](../next.config.ts#L4) setzt fünf Security-Header, aber weder
+- [x] Ist: [next.config.ts:4](../next.config.ts#L4) setzt fünf Security-Header, aber weder
   `Content-Security-Policy` noch `Strict-Transport-Security`.
-- [ ] Soll: CSP nach dem Next-Guide (Nonce für Skripte). `img-src` muss alles erlauben, woher Cover
+- [x] Soll: CSP nach dem Next-Guide (Nonce für Skripte). `img-src` muss alles erlauben, woher Cover
   tatsächlich geladen werden, das vorher prüfen. HSTS nur bei verschlüsselter Verbindung, nicht auf
   der internen HTTP-Adresse (seit 1.2 sind beide Wege erlaubt).
-- [ ] Dabei bedenken <span style="color:red">(27.11.2026)</span>: Das Skript in [layout.tsx](../src/app/layout.tsx)
+- [x] Dabei bedenken <span style="color:red">(27.11.2026)</span>: Das Skript in [layout.tsx](../src/app/layout.tsx)
   (`THEME_INIT_SCRIPT`, seit 1.10.4) steht inline im `<head>` und braucht in der CSP eine Nonce oder einen Hash,
   sonst stellt es das Theme nicht mehr vor dem Zeichnen ein.
 - Grundlage: `PLAN.md:343`; Codebook `security.md`.
+- [x] Entschieden mit Dennis <span style="color:red">(30.11.2026)</span>:
+  - **Bilder:** `img-src 'self' blob: data: https:`. Die Cover lädt der Browser direkt vom Fremdserver (gespeichert ist die
+    ursprüngliche Adresse in `images.url`, im Formular lässt sich eine eigene eintragen); eine feste Liste würde gespeicherte Cover
+    brechen. Cover auf den Server zu laden wäre ein eigenes Vorhaben (Privatsphäre, dann `img-src 'self'`), nicht eingeplant.
+  - **Einführung:** scharf, vorher selbst im Browser durchgespielt (kein Report-Only, kein Schalter).
+  - **Stile:** Skripte streng (Nonce + `'strict-dynamic'`), Stile `'unsafe-inline'` (24 `style`-Attribute, eine Nonce deckt keine Attribute).
+  - **HSTS:** aus `X-Forwarded-Proto` (erster Wert `https`), ein Jahr, ohne `includeSubDomains`, ohne Preload; nie auf der internen HTTP-Adresse.
+  - **Kein `upgrade-insecure-requests`:** Es würde die interne HTTP-Adresse (seit 1.2) unbrauchbar machen.
+- **Stand** <span style="color:red">(30.11.2026)</span>: Umgesetzt in `src/lib/security/csp.ts` (Regel, Nonce, HSTS), `src/proxy.ts` (`pass()` setzt Nonce und
+  Regel auf Anfrage und Antwort, HSTS auf jeder Antwort bei `https`) und `src/app/layout.tsx` (liest `x-nonce`, das Theme-Skript trägt
+  sie; das Lesen der Header macht alle Seiten dynamisch). 8 Unit-Tests, CI-Schritt „Test content security policy and HSTS“.
+  Im Browser über alle Seiten, drei Ansichten, Profil-Reiter, Formular (Bild-Adresse, Upload, Scanner mit Kamera-Attrappe) gegen ein lokal
+  gebautes Abbild durchgespielt: **0 Verstöße**. Gegenprobe: ein ohne Nonce eingeschleustes Skript und ein `onerror` laufen nicht und
+  werden gemeldet; Nonce und Regel eines Clients werden ersetzt. **Fund beim Prüfen:** `Permissions-Policy: camera=()` stand seit dem
+  ersten Commit (15.06.2026) in `next.config.ts` und sperrt die Kamera auch für RetroMan selbst, der Scanner meldete „Kamerazugriff verweigert“
+  (in Chromium; ohne den Header lief er). Jetzt `camera=(self)`. Mit dazu: Linkfarbe der Anmeldeseiten auf `--primary-text` (Variante A,
+  gewählt am 30.11.2026). **Nicht geprüft:** `next dev` (dort braucht React `unsafe-eval`, im Code vorgesehen, Entwicklungsserver nicht gestartet),
+  HSTS hinter einem echten Reverse Proxy mit TLS (nur mit gesetztem Header geprüft).
 
 ### 1.14 — Cover und Treffer passend zur eigenen Region, MobyGames
 

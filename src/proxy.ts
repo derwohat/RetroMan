@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
+import { buildContentSecurityPolicy, generateNonce, hstsHeaderFor } from "@/lib/security/csp";
 
 // /api/app-settings carries only display settings (font size, language) and is
 // needed by the sign-in page itself, where nobody is signed in yet.
@@ -69,8 +70,29 @@ function refuse(req: NextRequest, target: string): NextResponse {
   return NextResponse.redirect(url);
 }
 
-export async function proxy(req: NextRequest) {
-  if (authBypassEnabled()) return NextResponse.next();
+/**
+ * Let a request through, carrying a fresh nonce and the Content-Security-Policy
+ * built around it.
+ *
+ * The policy goes on the *request* as well as the response: Next.js reads the
+ * nonce from the request's CSP header while it renders and puts it on its own
+ * scripts. `x-nonce` is for the root layout, which has one inline script of its
+ * own. Both are set here every time, so a value a client sent itself is
+ * replaced, never trusted.
+ */
+function pass(req: NextRequest): NextResponse {
+  const nonce = generateNonce();
+  const policy = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", policy);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
+}
+
+async function guard(req: NextRequest): Promise<NextResponse> {
+  if (authBypassEnabled()) return pass(req);
 
   const { nextUrl } = req;
   const isPublic = matches(nextUrl.pathname, PUBLIC_PATHS);
@@ -104,7 +126,18 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  return pass(req);
+}
+
+/**
+ * HSTS goes on every answer, redirects and errors included, but only when the
+ * request came in encrypted (see hstsHeaderFor).
+ */
+export async function proxy(req: NextRequest): Promise<NextResponse> {
+  const response = await guard(req);
+  const hsts = hstsHeaderFor(req.headers.get("x-forwarded-proto"));
+  if (hsts) response.headers.set("Strict-Transport-Security", hsts);
+  return response;
 }
 
 export const config = {

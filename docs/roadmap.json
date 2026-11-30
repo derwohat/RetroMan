@@ -442,14 +442,18 @@
       }
     },
     {
-      "phase": "Geplant",
+      "phase": "Feinschliff und Pflege",
       "version": "1.13",
       "kind": "milestone",
-      "status": "open",
+      "status": "done",
       "short": "Strengere Sicherheitsregeln für den Browser",
-      "long": "RetroMan sagt dem Browser künftig genau, woher eine Seite Programmcode und Bilder laden darf, und bei verschlüsselter Verbindung, dass er nie unverschlüsselt zurückkehren soll (Fachbegriffe: CSP und HSTS). Das erschwert Angriffe, bei denen fremder Code in eine Seite geschmuggelt wird.",
-      "date": "",
-      "source": "PLAN.md:343 (Security Headers CSP, HSTS); next.config.ts:4 ohne beide"
+      "long": "RetroMan sagt dem Browser jetzt genau, welchen Programmcode er auf einer Seite ausführen darf: nur den, den RetroMan selbst ausgeliefert hat. Eingeschleuster Fremdcode bleibt damit wirkungslos. Bei verschlüsselter Verbindung merkt sich der Browser außerdem, die Adresse nur noch verschlüsselt anzusprechen (Fachbegriffe: CSP und HSTS). Dabei wurde ein alter Fehler behoben: Der Barcode-Scanner konnte die Kamera nicht benutzen.",
+      "date": "2026-11-30",
+      "source": "PLAN.md:343 (Security Headers CSP, HSTS); next.config.ts:4 ohne beide",
+      "change": {
+        "type": "changed",
+        "date": "2026-11-30"
+      }
     },
     {
       "phase": "Geplant",
