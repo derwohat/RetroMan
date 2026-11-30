@@ -26,7 +26,6 @@ export const FONT_SIZES = ["small", "medium", "large"] as const;
 export const INTERFACE_LANGUAGES = ["de", "en", "fr"] as const;
 
 const URL_FIELDS = ["donationUrl", "githubUrl"] as const;
-const BOOLEAN_FIELDS = ["requireMfa"] as const;
 const INTEGER_FIELDS = ["sessionIdleMinutes", "sessionAbsoluteHours"] as const;
 // A Map, not an object literal: a lookup by a client-chosen name such as
 // "__proto__" must find nothing, not Object.prototype.
@@ -42,7 +41,7 @@ const MAX_URL_LENGTH = 2048;
 /** A field name is echoed in the error message, so it is cut to this length. */
 const MAX_ECHOED_NAME_LENGTH = 64;
 
-export type SettingsValue = string | number | boolean | null;
+export type SettingsValue = string | number | null;
 
 export type SettingsUpdateResult =
   | { ok: true; data: Record<string, SettingsValue> }
@@ -88,13 +87,6 @@ function parseField(
       return { ok: false, error: `${quoted(key)} muss eine Webadresse mit http:// oder https:// sein, oder leer zum Löschen.` };
     }
     return { ok: true, value: value.trim() };
-  }
-
-  if (isOneOf(BOOLEAN_FIELDS, key)) {
-    if (typeof value !== "boolean") {
-      return { ok: false, error: `${quoted(key)} muss true oder false sein.` };
-    }
-    return { ok: true, value };
   }
 
   if (isOneOf(INTEGER_FIELDS, key)) {

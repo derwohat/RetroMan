@@ -11,7 +11,7 @@ const DONATION_URL = "https://paypal.me/RetroManFree";
 type FontSize = "small" | "medium" | "large";
 type InterfaceLanguage = "de" | "en" | "fr";
 /** The settings that apply on click, without a save button. */
-type QuickSetting = "interfaceLanguage" | "fontSize" | "requireMfa";
+type QuickSetting = "interfaceLanguage" | "fontSize";
 
 const LANGUAGE_NAMES: Record<InterfaceLanguage, string> = { de: "Deutsch", en: "English", fr: "Français" };
 
@@ -50,7 +50,6 @@ type Settings = {
   omdbApiKey: boolean;
   comicVineKey: boolean;
   googleBooksKey: boolean;
-  requireMfa: boolean;
   fontSize: string;
   interfaceLanguage: string;
   sessionIdleMinutes: number;
@@ -160,7 +159,6 @@ export default function AdminSettingsPage() {
   // so what still needs doing is visible without hunting. Manual clicks are
   // kept per service here and win over that default.
   const [expandOverrides, setExpandOverrides] = useState<Record<string, boolean>>({});
-  const [requireMfa, setRequireMfa] = useState(false);
   const [fontSize, setFontSize] = useState<FontSize>("medium");
   const [interfaceLanguage, setInterfaceLanguage] = useState<InterfaceLanguage>("de");
   const [settingError, setSettingError] = useState<{ field: QuickSetting; message: string } | null>(null);
@@ -204,7 +202,6 @@ export default function AdminSettingsPage() {
       .then((r) => r.json())
       .then((data: Settings) => {
         setSettings(data);
-        setRequireMfa(data.requireMfa);
         setFontSize((data.fontSize as "small" | "medium" | "large") ?? "medium");
         setInterfaceLanguage((data.interfaceLanguage as "de" | "en" | "fr") ?? "de");
         setIdleMinutes(data.sessionIdleMinutes ?? 60);
@@ -318,7 +315,7 @@ export default function AdminSettingsPage() {
    */
   async function saveSetting(
     field: QuickSetting,
-    value: string | boolean,
+    value: string,
     revert: () => void,
     keptLabel: string,
   ): Promise<void> {
@@ -725,40 +722,6 @@ export default function AdminSettingsPage() {
               ))}
             </div>
             {settingErrorFor("fontSize")}
-          </div>
-
-          <div className="border-t border-border" />
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-foreground">{t.settings.mfa}</p>
-                <p className="text-xs text-muted-foreground">{t.settings.mfaHint}</p>
-              </div>
-              <button
-                onClick={() => {
-                  const previous = requireMfa;
-                  setRequireMfa(!previous);
-                  void saveSetting(
-                    "requireMfa",
-                    !previous,
-                    () => setRequireMfa(previous),
-                    previous ? t.settings.mfaOn : t.settings.mfaOff,
-                  );
-                }}
-                className={`tap-extend relative w-11 h-6 shrink-0 rounded-full transition-colors border border-border ${requireMfa ? "bg-primary" : "bg-muted"}`}
-              >
-                <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${requireMfa ? "translate-x-5" : "translate-x-0"}`} />
-              </button>
-            </div>
-            {settingErrorFor("requireMfa")}
-            {/* Remove with 1.11: the switch is stored but nothing enforces it
-                yet (docs/Roadmap.md, 1.10.2 and 1.11). The colour sits on the edge
-                and the fill, the text stays normal: the same form as every
-                warning box with running text (--status-warn, since 1.10.4). */}
-            <p className="rounded-r-md border-l-[3px] border-status-warn bg-status-warn/8 px-3 py-2 text-xs text-foreground">
-              <span className="font-semibold">{t.settings.mfaNotEnforcedTitle}</span> {t.settings.mfaNotEnforcedBody}
-            </p>
           </div>
 
           <div className="border-t border-border" />
