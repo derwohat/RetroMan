@@ -6,6 +6,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.10.7",
+    date: "30.11.2026",
+    changes: [
+      "**Die Zwei-Faktor-Anmeldung bleibt freiwillig, der Schalter „MFA für alle Benutzer erzwingen“ ist entfernt.** Er wurde nur gespeichert, durchgesetzt hat ihn nichts, und sein Hinweis versprach eine Durchsetzung ab Version 1.11. Diese Pflicht ist gestrichen. Wer die Zwei-Faktor-Anmeldung nutzen will, richtet sie weiterhin selbst im Profil ein, auch die Sperre nach falschen Codes bleibt. Eine gespeicherte Einstellung in der Datenbank bleibt ungenutzt liegen und ändert nichts",
+      "**Besser lesbar: Das Warnzeichen in roten Hinweisen.** Das ⚠ in den roten Hinweiskästen (zum Beispiel bei Fehlern in Dialogen und in der Gefahrenzone) war im Farbthema „Retro 90s“ hell etwas zu blass. Es hat jetzt den kräftigeren Rotton der Fehlerschrift. Aufgefallen ist das beim Nachmessen im Browser",
+    ],
+  },
+  {
     version: "1.10.6",
     date: "30.11.2026",
     changes: [

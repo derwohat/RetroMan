@@ -414,12 +414,12 @@
       "source": "docs/Roadmap.md § 1.10.6; globals.css --destructive-text, --destructive-foreground"
     },
     {
-      "phase": "Geplant",
+      "phase": "Feinschliff und Pflege",
       "version": "1.10.7",
       "kind": "patch",
-      "status": "in_progress",
+      "status": "done",
       "short": "Schalter „MFA erzwingen“ zurückbauen",
-      "long": "Die Zwei-Faktor-Anmeldung bleibt freiwillig. Deshalb verschwindet der Schalter „MFA für alle Benutzer erzwingen“ in den Einstellungen samt Hinweis, der eine Durchsetzung ab Version 1.11 versprochen hatte. Die eigene Einrichtung im Profil und die Sperre bei falschen Codes bleiben, wie sie sind.",
+      "long": "Die Zwei-Faktor-Anmeldung bleibt freiwillig. Deshalb verschwindet der Schalter „MFA für alle Benutzer erzwingen“ in den Einstellungen samt Hinweis, der eine Durchsetzung ab Version 1.11 versprochen hatte. Die eigene Einrichtung im Profil und die Sperre bei falschen Codes bleiben, wie sie sind. Dazu ist das Warnzeichen in roten Hinweisen im Farbthema Retro 90s hell besser lesbar.",
       "date": "2026-11-30",
       "change": {
         "type": "added",
