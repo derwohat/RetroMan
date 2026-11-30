@@ -97,7 +97,7 @@ export default function PrivacyPage() {
         </section>
 
         <footer className="border-t border-border pt-4">
-          <Link href="/" className="text-xs text-muted-foreground underline underline-offset-4 hover:text-primary">{p.back}</Link>
+          <Link href="/" className="auth-secondary-link text-xs">{p.back}</Link>
         </footer>
       </article>
     </main>

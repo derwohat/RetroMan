@@ -861,15 +861,19 @@ input[type="checkbox"]:checked {
    generic link blue, because they are the only links someone sees before
    signing in. Underline stays visible at reduced opacity instead of
    appearing on hover — a colour change alone reads as body text. */
+/* --primary-text, not --primary: the brand colour itself is too pale for small
+   text on the card in Modern dark (3.27:1) and Retro 80s light (4.3:1); the
+   text token is tuned per look and reaches at least 5.1:1 on the card in all six
+   (variant A, confirmed 30.11.2026). Where the two are equal nothing changes. */
 .auth-secondary-link {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--primary-text) 35%, transparent);
   text-underline-offset: 3px;
   transition: text-decoration-color 150ms;
 }
 .auth-secondary-link:hover {
-  text-decoration-color: var(--primary);
+  text-decoration-color: var(--primary-text);
 }
 
 /* ─── No auto-zoom on touch devices ──────────────────────── */
