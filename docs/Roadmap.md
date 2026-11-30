@@ -187,8 +187,26 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   regelmäßigen Lauf im Server.
 - [ ] Soll: Seite `/privacy`, die in einfachen Worten erklärt, was RetroMan speichert, wie lange, und
   welche externen Datenbanken bei einer Suche angefragt werden.
-- [ ] Vorher klären: Wer macht eine Löschung rückgängig, die Person selbst durch erneute Anmeldung
-  oder ein Administrator?
+- [x] Geklärt <span style="color:red">(30.11.2026)</span>: Die Person macht eine Löschung selbst rückgängig, durch Anmeldung innerhalb der 30 Tage.
+- [ ] Entschieden mit Dennis <span style="color:red">(30.11.2026)</span>:
+  - **Konto-Zustand:** `deletedAt` bedeutet heute „selbst gelöscht“ und „vom Admin deaktiviert“ zugleich
+    ([admin/users/[id]/route.ts:54](../src/app/api/admin/users/[id]/route.ts#L54) setzt dasselbe Feld). Ein neues,
+    leeres Feld nur für die Selbstlöschung (Arbeitsname `deletionRequestedAt`, nullable, Migration fügt nur eine
+    Spalte hinzu) steuert die Frist; der Lauf trifft ausschließlich diese Konten. Admin-Deaktivierung bleibt
+    unbegrenzt und ändert sich nicht.
+  - **Rückgängig:** Heute sperrt [config.ts:225](../src/lib/auth/config.ts#L225) die Anmeldung bei `deletedAt`.
+    Für selbstgelöschte Konten innerhalb der Frist wird sie erlaubt (Passwort und, falls aktiv, Code), danach steht
+    ein Hinweis „Deine Löschung ist zurückgenommen“ und das Konto ist wieder normal. Nach Ablauf der Frist keine Anmeldung.
+  - **Lauf:** im Server-Prozess, einmal täglich (Instrumentation von Next.js; dort gibt es heute keinen Zeitgeber).
+    RetroMan läuft als eine Instanz, eine Sperre gegen Doppellauf ist nicht nötig, ein zweiter Lauf am selben Tag
+    wäre aber harmlos (idempotent). Beim Löschen auch die Dateien in `uploads` entfernen: Die Kaskade der Datenbank
+    löscht nur Zeilen.
+  - **`/privacy`:** einfache Erklärung für Angehörige, **ohne** Betreiberangaben und ohne Einstellungsfelder, weil jede
+    Instanz selbst gehostet und selbstverantwortlich ist. Inhalt: was gespeichert wird, wie lange (30 Tage nach einer
+    Selbstlöschung), welche externen Datenbanken bei einer Suche angefragt werden.
+  - **Vor dem Bau zu prüfen:** Kann sich der letzte Admin selbst löschen ([me/delete/route.ts](../src/app/api/me/delete/route.ts))?
+    Dann stünde die Instanz ohne Admin da. Und der Guide zu Instrumentation in `node_modules/next/dist/docs/`
+    (siehe [AGENTS.md](../AGENTS.md)).
 - Grundlage: `PLAN.md:293` und DSGVO-Abschnitt des Bauplans.
 
 ### 1.13 — Strengere Sicherheitsregeln für den Browser

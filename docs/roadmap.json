@@ -433,9 +433,13 @@
       "kind": "milestone",
       "status": "open",
       "short": "Gelöschte Konten nach 30 Tagen endgültig entfernen",
-      "long": "Wer sein Konto löscht, wird bisher nur ausgeblendet; Sammlung und persönliche Angaben bleiben unbegrenzt gespeichert. Geplant ist eine Frist von 30 Tagen, in der sich ein Versehen rückgängig machen lässt, danach wird alles endgültig gelöscht. Dazu kommt eine Seite, die in einfachen Worten erklärt, was RetroMan speichert.",
+      "long": "Wer sein Konto selbst löscht, hat 30 Tage Zeit, es durch eine Anmeldung zurückzuholen. Danach wird es mit allen Sammlungen, Einträgen und Bilddateien endgültig gelöscht, durch einen täglichen Lauf im Server. Vom Administrator deaktivierte Konten bleiben davon unberührt. Dazu kommt eine Seite „Datenschutz“, die in einfachen Worten erklärt, was RetroMan speichert, wie lange und welche externen Datenbanken bei einer Suche gefragt werden.",
       "date": "",
-      "source": "PLAN.md:293 und DSGVO-Abschnitt (/privacy); src/app/api/me/delete/route.ts:20 setzt nur deletedAt"
+      "source": "PLAN.md:293 und DSGVO-Abschnitt (/privacy); src/app/api/me/delete/route.ts:20 setzt nur deletedAt",
+      "change": {
+        "type": "changed",
+        "date": "2026-11-30"
+      }
     },
     {
       "phase": "Geplant",
