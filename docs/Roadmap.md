@@ -29,7 +29,7 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
 | Feinschliff und Pflege | 1.5–1.10.6 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
-| Geplant | 1.11–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
+| Geplant | 1.12–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
 
 ## Erledigt
 
@@ -154,17 +154,20 @@ Nur die Linie; was jede Version im Einzelnen gebracht hat, steht in
 Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.2026 vollständig
 übernommen. Je Punkt: was heute im Code steht (Ist), was geplant ist (Soll), was vorher zu klären ist.
 
-### 1.11 — Zwei-Faktor-Pflicht durchsetzen
+### ~~1.11 — Zwei-Faktor-Pflicht durchsetzen~~ <span style="color:red">(30.11.2026, gestrichen)</span>
 
-- [ ] Ist: `AppSettings.requireMfa` ([schema.prisma:168](../prisma/schema.prisma#L168)) wird auf
-  der Einstellungsseite gesetzt und gespeichert, sonst liest ihn kein Code.
-- [ ] Soll: Ist der Schalter an, führt jede Anmeldung eines Kontos ohne zweiten Faktor zuerst zur
-  Einrichtung. Bis dahin sind alle anderen Seiten und Schnittstellen gesperrt, serverseitig geprüft
-  und nicht nur in der Oberfläche. Der Hinweis „Noch ohne Wirkung“ aus 1.10.2 entfällt (Kommentar
-  „Remove with 1.11“ in [admin/settings/page.tsx](../src/app/(app)/admin/settings/page.tsx)).
-- [ ] Vorher: den Guide zu Middleware/Proxy in `node_modules/next/dist/docs/` lesen (siehe
-  [AGENTS.md](../AGENTS.md)).
-- Grundlage: `PLAN.md:281`.
+Gestrichen von Dennis am 30.11.2026: **2FA bleibt freiwillig** (wie im Codebook, `user-management.md`: „2FA ist
+optional, nicht Pflicht“). Der Schalter „MFA für alle Benutzer erzwingen“ und der Hinweis „Noch ohne Wirkung“ aus
+1.10.2 haben damit keinen Zweck mehr; ihr Rückbau ist noch offen und wird gesondert geplant. Die folgenden Versionen
+behalten ihre Nummern.
+
+<details><summary>Frühere Fassung</summary>
+
+~~Ist: `AppSettings.requireMfa` wird auf der Einstellungsseite gesetzt und gespeichert, sonst liest ihn kein Code.
+Soll: Ist der Schalter an, führt jede Anmeldung eines Kontos ohne zweiten Faktor zuerst zur Einrichtung, bis dahin sind
+alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.md:281`.~~
+
+</details>
 
 ### 1.12 — Gelöschte Konten endgültig entfernen, Datenschutzseite
 

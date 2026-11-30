@@ -415,16 +415,6 @@
     },
     {
       "phase": "Geplant",
-      "version": "1.11",
-      "kind": "milestone",
-      "status": "open",
-      "short": "Zwei-Faktor-Pflicht für alle Konten durchsetzen",
-      "long": "In den Einstellungen gibt es einen Schalter „MFA für alle Benutzer erzwingen“. Er wird gespeichert, wirkt aber bisher nicht: Niemand wird zur Einrichtung des zweiten Faktors (Code vom Handy) aufgefordert. Künftig führt RetroMan bei eingeschaltetem Schalter jedes Konto ohne zweiten Faktor nach der Anmeldung zuerst zur Einrichtung.",
-      "date": "",
-      "source": "PLAN.md:281 (AppSettings.requireMfa); src/app/(app)/admin/settings/page.tsx:651, im Code sonst nirgends gelesen"
-    },
-    {
-      "phase": "Geplant",
       "version": "1.12",
       "kind": "milestone",
       "status": "open",
