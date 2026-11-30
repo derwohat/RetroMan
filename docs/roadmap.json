@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-11-29",
+  "asOf": "2026-11-30",
   "items": [
     {
       "phase": "Grundbau",
@@ -385,32 +385,33 @@
       "source": "docs/Roadmap.md § 1.10.4 (13.11.2026); src/app/layout.tsx data-theme fest, ThemeToggle erst nach Profil; src/data/changelog.ts 1.10.4"
     },
     {
-      "phase": "Geplant",
+      "phase": "Feinschliff und Pflege",
       "version": "1.10.5",
       "kind": "patch",
-      "status": "in_progress",
-      "short": "Zwei weitere zu blasse Farbstellen beheben",
-      "long": "Die farbigen Zustands-Schilder der Sammlung (Mint bis Schlecht) werden kleine ausgefüllte Farbflächen mit dunkler Schrift, damit sie in jedem Farbthema und auch auf dem Titelbild lesbar sind. Im Protokollfeld bei der Datenbank-Umstellung bleibt der Text in der normalen Schriftfarbe, nur die Symbole tragen Farbe. Der Zustandsstreifen in der Buchrücken-Ansicht, der bisher unsichtbar war, wird mit repariert.",
-      "date": "2026-11-29",
+      "status": "done",
+      "short": "Zustands-Schilder und Protokollfeld lesbar",
+      "long": "Die farbigen Zustands-Schilder der Sammlung (Mint bis Schlecht) sind jetzt kleine ausgefüllte Farbflächen mit dunkler Schrift und in jedem Farbthema und auf dem Titelbild lesbar. Im Protokollfeld bei der Datenbank-Umstellung tragen nur die Zeichen ✓, ✗ und ▶ Farbe. Der Zustandsstreifen der Buchrücken-Ansicht, der bisher unsichtbar war, ist wieder zu sehen.",
+      "date": "2026-11-30",
       "change": {
         "type": "changed",
-        "date": "2026-11-29"
+        "date": "2026-11-30"
       },
-      "source": "docs/Roadmap.md § 1.10.5; admin/settings/page.tsx MigrationLogLine, views/types.ts CONDITION_COLORS"
+      "source": "docs/Roadmap.md § 1.10.5; admin/settings/page.tsx MigrationLogLine, views/types.ts CONDITION_COLORS",
+      "label": "mit 1.10.6 ausgeliefert"
     },
     {
-      "phase": "Geplant",
+      "phase": "Feinschliff und Pflege",
       "version": "1.10.6",
       "kind": "patch",
-      "status": "open",
-      "short": "Fehlerrot als Schrift besser lesbar machen",
-      "long": "Rote Fehlermeldungen sind auf der grauen Fläche der App in allen Farbthemen etwas zu blass zum Lesen. Sie bekommen einen eigenen, dunkleren bzw. helleren Rotton für die Schrift; Flächen und Kanten bleiben, wie sie sind.",
-      "date": "",
+      "status": "done",
+      "short": "Fehlerrot und Schrift auf roten Flächen lesbar",
+      "long": "Rote Fehlermeldungen sind auf der grauen Fläche der App in allen Farbthemen zu blass. Kurze Fehlerzeilen bekommen einen eigenen, besser lesbaren Rotton für die Schrift. Hinweisboxen mit längerem Text bekommen eine rote Kante und ein Warnzeichen, die Schrift bleibt normal. Die weiße Schrift auf den roten Löschknöpfen wird in den dunklen Farbthemen dunkel, damit sie lesbar bleibt.",
+      "date": "2026-11-30",
       "change": {
-        "type": "added",
-        "date": "2026-11-29"
+        "type": "changed",
+        "date": "2026-11-30"
       },
-      "source": "docs/Roadmap.md § 1.10.6; globals.css --destructive"
+      "source": "docs/Roadmap.md § 1.10.6; globals.css --destructive-text, --destructive-foreground"
     },
     {
       "phase": "Geplant",

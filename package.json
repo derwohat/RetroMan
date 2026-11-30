@@ -1,6 +1,6 @@
 {
   "name": "retroman",
-  "version": "1.10.4",
+  "version": "1.10.6",
   "private": true,
   "scripts": {
     "dev": "next dev -p 7002",

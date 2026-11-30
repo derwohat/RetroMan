@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.10.6",
+    date: "30.11.2026",
+    changes: [
+      "**Besser lesbar: Die Zustands-Schilder der Sammlung.** Mint, Sehr gut, Gut, Gebraucht und Schlecht standen in den hellen Farbthemen in zu blasser Schrift, auf dem Titelbild einer Karte hing die Lesbarkeit vom Bild ab. Die Schilder sind jetzt kleine ausgefüllte Farbflächen mit dunkler Schrift, in allen Farbthemen gleich und auch auf dem Titelbild gut lesbar. Dabei fiel auf: Der Zustandsstreifen am Rand der Buchrücken-Ansicht war bisher gar nicht zu sehen. Er ist wieder da",
+      "**Besser lesbar: Das Protokoll bei der Datenbank-Umstellung.** Es lag auf einem dunklen Feld, dessen Schrift in den hellen Farbthemen kaum zu lesen war. Jetzt liegt es auf der Fläche des gewählten Farbthemas, der Text hat die normale Schriftfarbe, und nur die Zeichen ✓, ✗ und ▶ tragen Farbe",
+      "**Besser lesbar: Rote Fehlermeldungen.** Das Rot war in allen sechs Farbthemen zu blass für kleine Schrift. Kurze Fehlerzeilen unter Eingabefeldern, Knopfbeschriftungen und Überschriften haben jetzt einen eigenen, besser lesbaren Rotton. Hinweisboxen mit längerem Text zeigen das Rot an einer Kante und an einem Warnzeichen, die Schrift ist normal. Die kleinen ✕-Knöpfe zum Entfernen von Tags und Feldern sind jetzt grau und werden erst beim Darüberfahren rot, vorher waren sie kaum zu sehen. Die weiße Schrift auf den roten Bestätigungsknöpfen zum Löschen ist in den dunklen Farbthemen jetzt dunkel, damit sie lesbar bleibt",
+      "**Handy: Alles zum Antippen ist mindestens 44 Pixel groß.** Eingabe- und Auswahlfelder, Links in Zeilen, die Zeilen der Seitenleiste und Kästchen samt Beschriftung sind auf dem Handy jetzt mindestens 44 Pixel hoch, Schalter haben eine größere Tippfläche, ohne dass sich ihr Aussehen ändert. In den Karten der Benutzerliste stehen die Knöpfe einzeln mit Abstand, und der Löschknopf steht allein am Rand auf rötlicher Fläche, damit man ihn nicht aus Versehen trifft. Lange E-Mail-Adressen und Servernamen brechen an Punkten um statt mitten im Wort. Am Computer mit Maus ändert sich nichts",
+    ],
+  },
+  {
     version: "1.10.4",
     date: "28.11.2026",
     changes: [

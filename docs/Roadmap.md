@@ -28,8 +28,8 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Mehrere Benutzer | 0.5–0.8 | erledigt, 12.07.–11.08.2026 |
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
-| Feinschliff und Pflege | 1.5–1.10.4 | erledigt, 04.–28.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> |
-| Geplant | 1.10.5–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> |
+| Feinschliff und Pflege | 1.5–1.10.6 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
+| Geplant | 1.11–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
 
 ## Erledigt
 
@@ -123,39 +123,36 @@ Nur die Linie; was jede Version im Einzelnen gebracht hat, steht in
   - **Nicht im Browser gemessen** (Chromium startet auf dem Entwicklungsrechner nicht, `libnspr4` fehlt): Kontraste
     gerechnet, das Aufblitzen nur am gebauten HTML und an einer Attrappe geprüft.
 
+- [x] 1.10.5 — Zustands-Plaketten und Protokollfeld lesbar (30.11.2026, mit Version 1.10.6 ausgeliefert) <span style="color:red">(30.11.2026)</span>
+  - Die fünf Zustands-Plaketten (`CONDITION_COLORS` in [types.ts](../src/components/views/types.ts)) sind kleine
+    ausgefüllte Farbflächen (feste Füllungen Tailwind-500, Schrift `neutral-950`, 5,2–10,4 : 1), in allen Themes
+    gleich, kein neues Token, lesbar auch auf dem Titelbild (Variante B aus dem Artifact). Heute-Stand vorher in den
+    hellen Themes 1,0–2,4 : 1.
+  - Protokollfeld der Migration ([admin/settings/page.tsx](../src/app/(app)/admin/settings/page.tsx), Komponente
+    `MigrationLogLine`): Fläche `bg-muted`, Text neutral, nur ✓ ✗ ▶ in Farbe (Variante F). Vorher 1,3–3,4 : 1 in den
+    hellen Themes.
+  - Dazu repariert: Der Zustandsstreifen der Buchrücken-Ansicht war unsichtbar (eine Textklasse als Hintergrund); die
+    Füllklasse steht jetzt vorn, `SpineView` blieb unverändert.
+- [x] 1.10.6 — Fehlerrot lesbar, Schrift auf roten Flächen (30.11.2026, Version 1.10.6) <span style="color:red">(30.11.2026)</span>
+  - Neue Tokens `--destructive-text` und `--destructive-foreground` in allen sechs Theme-Blöcken. Vorher erreichte
+    rote Schrift 3,2–4,4 : 1 (auf Tönung 2,8–3,8, gedämpfte ✕-Knöpfe 1,8–2,6), weiße Schrift auf roter Fläche in den
+    drei dunklen Themes 3,76 : 1.
+  - Variante B „Je nach Form“ aus dem Artifact: Kurze Zeilen, Knopfbeschriftungen und Überschriften (41 Stellen)
+    nehmen `text-destructive-text` (6,4–6,6 : 1 auf Fläche, 5,5–6,0 : 1 auf Tönung). Hinweisboxen mit Fließtext
+    (FormDialog, Sammlungs-Liste, Dienst-Test, Gefahrenzone) zeigen 3-px-Kante und ⚠ in `--destructive`, Schrift
+    normal. Die sieben gedämpften ✕-Knöpfe sind neutral und werden erst beim Darüberfahren rot.
+  - D: Schrift auf roten Flächen (`text-destructive-foreground`, 6 Stellen) ist in den dunklen Themes `#0a0a0a`
+    (5,26 : 1). Flächen, Ränder und Symbole bleiben `--destructive` (≥ 3,24 : 1).
+  - Mit ausgeliefert (kein Roadmap-Punkt, Rollout aus dem Codebook): Commit 46f8fb1, Mobile-Standard „Mobile Ansicht,
+    Ergänzung“ (Codebook 2.18.0), Regeln 2–5: 44-px-Fingerziele, abgesetzte Löschknöpfe in den Karten der Benutzerliste,
+    Umbruch von E-Mail-Adressen und Servernamen an Punkten. Im Changelog als eigene Zeile 1.10.6.
+  - 20 Dateien plus `globals.css`. **Nicht im Browser gemessen** (Chromium startet auf dem Entwicklungsrechner nicht):
+    Kontraste gerechnet, die Werte im gebauten CSS gegen die Rechnung geprüft.
+
 ## Geplant
 
 Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.2026 vollständig
 übernommen. Je Punkt: was heute im Code steht (Ist), was geplant ist (Soll), was vorher zu klären ist.
-
-### 1.10.5 — Korrekturversion <span style="color:red">(27.11.2026)</span>
-
-- [ ] **Zwei weitere Stellen mit zu blasser Statusfarbe.** <span style="color:red">(27.11.2026)</span>
-  - Ist: Das Protokollfeld der Migration ([admin/settings/page.tsx:446](../src/app/(app)/admin/settings/page.tsx#L446),
-    Hintergrund `bg-black/40`) ist in den hellen Themes für alle vier Zeilenfarben zu blass (1,6–2,7 : 1). Die
-    Zustands-Plaketten der Sammlung (`CONDITION_COLORS` in [types.ts](../src/components/views/types.ts), Mint,
-    Sehr gut, Gut, Gebraucht, Schlecht) haben denselben Fehler, auch in Rot und Cyan.
-  - Soll: in allen sechs Themes ≥ 4,5 : 1, möglichst mit den Status-Tokens aus 1.10.4; für Rot und Cyan sind
-    eigene Werte nötig. Gemessen im Browser.
-  - Designänderung: vorher per Artifact bestätigen lassen (Protokollfeld: anderer Hintergrund?).
-  - Entschieden im Artifact <span style="color:red">(29.11.2026)</span>: Plaketten **Variante B**, volle Farbfläche
-    (feste Füllungen Tailwind-500, Schrift `neutral-950`, 5,2–10,4 : 1, in allen Themes gleich, kein neues Token,
-    lesbar auch auf dem Titelbild). Protokollfeld **Variante F**: Fläche `bg-muted`, Text neutral, nur ✓ ✗ ▶ in
-    Farbe. Dazu repariert: der Zustandsstreifen der Buchrücken-Ansicht war unsichtbar (Textklasse als Hintergrund).
-  - Stand <span style="color:red">(29.11.2026)</span>: umgesetzt, noch nicht committet; tsc, Lint und Build sauber.
-    Messung im Browser steht aus (Chromium startet hier nicht).
-
-### 1.10.6 — Korrekturversion <span style="color:red">(29.11.2026)</span>
-
-- [ ] **Fehlerrot als Schrift zu blass.** <span style="color:red">(29.11.2026)</span>
-  - Ist: `text-destructive` (Token `--destructive`) erreicht als Schrift auf der Muted-Fläche in allen sechs Themes
-    nur 3,2–4,4 : 1 (Retro 90s hell 3,24, Modern dunkel 3,89). Betroffen ist jede Fehlerzeile der App, sofern sie
-    auf `bg-muted` oder einer Tönung steht. Gerechnet beim Artifact zu 1.10.5, nicht im Browser gemessen.
-  - Soll: neues Token `--destructive-text` je Theme (Schrift ≥ 4,5 : 1 auf bg, card, muted und auf eigener
-    10 %-Tönung), die Fläche und Kante bleiben bei `--destructive`. Alle `text-destructive`-Stellen prüfen und
-    umstellen, wo sie Schrift sind (nicht bei Kante, Symbol oder Knopffläche).
-  - Vorher zu klären: Zahl der Stellen (grep), Designänderung per Artifact bestätigen lassen (Varianten wie bei
-    den Statusfarben in 1.10.4). Gemessen im Browser.
 
 ### 1.11 — Zwei-Faktor-Pflicht durchsetzen
 
