@@ -117,7 +117,7 @@ export function DangerZone({
     >
       <div className="w-full max-w-sm rounded-xl border border-destructive/50 bg-card p-6 shadow-2xl space-y-4">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-destructive/10 text-destructive text-sm">⚠</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-destructive/10 text-destructive-text text-sm">⚠</span>
           <h3 className="font-heading text-[10px] text-destructive-text uppercase tracking-widest">
             {t.common.dangerZone}
           </h3>
@@ -176,7 +176,7 @@ export function DangerZone({
             pressing the button did nothing at all. */}
         {error && (
           <div className="flex gap-2 rounded-r-md border-l-[3px] border-destructive bg-destructive/8 px-3 py-2">
-            <span aria-hidden="true" className="font-mono text-[11px] leading-5 text-destructive">⚠</span>
+            <span aria-hidden="true" className="font-mono text-[11px] leading-5 text-destructive-text">⚠</span>
             <p className="font-mono text-[11px] leading-5 text-foreground break-words">{error}</p>
           </div>
         )}

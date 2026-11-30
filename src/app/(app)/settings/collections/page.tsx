@@ -718,7 +718,7 @@ export default function CollectionSettingsPage() {
 
       {listError && (
         <div role="alert" className="flex gap-2 rounded-r-md border-l-[3px] border-destructive bg-destructive/8 p-3 text-xs text-foreground">
-          <span aria-hidden="true" className="text-destructive">⚠</span>
+          <span aria-hidden="true" className="text-destructive-text">⚠</span>
           <p>{listError}</p>
         </div>
       )}

@@ -634,7 +634,7 @@ export default function AdminSettingsPage() {
                       {probeResult[service.key].status === "notConfigured" && t.settings.probeNoKey}
                       {probeResult[service.key].status === "failed" && (
                         <>
-                          <span aria-hidden="true" className="text-destructive">⚠ </span>
+                          <span aria-hidden="true" className="text-destructive-text">⚠ </span>
                           {t.settings.probeFailed}
                           {probeResult[service.key].httpStatus
                             ? ` (HTTP ${probeResult[service.key].httpStatus})`
