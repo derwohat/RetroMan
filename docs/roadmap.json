@@ -428,10 +428,10 @@
       "source": "docs/Roadmap.md § 1.10.7; admin/settings/page.tsx, lib/i18n/index.ts, lib/settings/appSettingsInput.ts"
     },
     {
-      "phase": "Geplant",
+      "phase": "Feinschliff und Pflege",
       "version": "1.12",
       "kind": "milestone",
-      "status": "in_progress",
+      "status": "done",
       "short": "Gelöschte Konten nach 30 Tagen endgültig entfernen",
       "long": "Wer sein Konto selbst löscht, hat 30 Tage Zeit, es durch eine Anmeldung zurückzuholen. Danach wird es mit allen Sammlungen, Einträgen und Bilddateien endgültig gelöscht, durch einen täglichen Lauf im Server. Vom Administrator deaktivierte Konten bleiben davon unberührt. Dazu kommt eine Seite „Datenschutz“, die in einfachen Worten erklärt, was RetroMan speichert, wie lange und welche externen Datenbanken bei einer Suche gefragt werden.",
       "date": "2026-11-30",

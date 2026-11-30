@@ -28,8 +28,8 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Mehrere Benutzer | 0.5–0.8 | erledigt, 12.07.–11.08.2026 |
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
-| Feinschliff und Pflege | 1.5–1.10.7 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
-| Geplant | 1.12–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
+| Feinschliff und Pflege | 1.5–1.12 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(30.11.2026, 1.12)</span> |
+| Geplant | 1.13–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
 
 ## Erledigt
 
@@ -178,17 +178,17 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
 
 </details>
 
-### 1.12 — Gelöschte Konten endgültig entfernen, Datenschutzseite
+### 1.12 — Gelöschte Konten endgültig entfernen, Datenschutzseite <span style="color:red">(erledigt 30.11.2026, v1.12.0)</span>
 
-- [ ] Ist: [me/delete/route.ts:20](../src/app/api/me/delete/route.ts#L20) setzt nur `deletedAt`;
+- [x] Ist: [me/delete/route.ts:20](../src/app/api/me/delete/route.ts#L20) setzt nur `deletedAt`;
   Sammlungen, Einträge, Bilder und persönliche Angaben bleiben unbegrenzt gespeichert.
-- [ ] Soll: 30 Tage Frist, in der sich die Löschung rückgängig machen lässt. Danach wird das Konto
+- [x] Soll: 30 Tage Frist, in der sich die Löschung rückgängig machen lässt. Danach wird das Konto
   mit allen Sammlungen, Einträgen und Bilddateien auf der Platte endgültig gelöscht, durch einen
   regelmäßigen Lauf im Server.
 - [x] Soll: Seite `/privacy`, die in einfachen Worten erklärt, was RetroMan speichert, wie lange, und
   welche externen Datenbanken bei einer Suche angefragt werden.
 - [x] Geklärt <span style="color:red">(30.11.2026)</span>: Die Person macht eine Löschung selbst rückgängig, durch Anmeldung innerhalb der 30 Tage.
-- [ ] Entschieden mit Dennis <span style="color:red">(30.11.2026)</span>:
+- [x] Entschieden mit Dennis <span style="color:red">(30.11.2026)</span>:
   - **Konto-Zustand:** `deletedAt` bedeutet heute „selbst gelöscht“ und „vom Admin deaktiviert“ zugleich
     ([admin/users/[id]/route.ts:54](../src/app/api/admin/users/[id]/route.ts#L54) setzt dasselbe Feld). Ein neues,
     leeres Feld nur für die Selbstlöschung (Arbeitsname `deletionRequestedAt`, nullable, Migration fügt nur eine
