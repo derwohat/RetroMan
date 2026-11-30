@@ -51,7 +51,11 @@ export async function PATCH(
     if (refused) return NextResponse.json({ error: refused.error }, { status: refused.status });
     await prisma.user.update({
       where: { id },
-      data: { deletedAt: nextActive ? null : new Date() },
+      // Reactivating also ends a pending owner deletion; without this the daily
+      // purge would still remove the account when its period runs out.
+      data: nextActive
+        ? { deletedAt: null, deletionRequestedAt: null }
+        : { deletedAt: new Date() },
     });
     return NextResponse.json({ success: true });
   }

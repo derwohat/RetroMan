@@ -40,7 +40,7 @@ export async function GET() {
     select: {
       id: true, username: true, name: true, email: true, role: true,
       mustChangePassword: true, mfaEnabled: true,
-      deletedAt: true, createdAt: true, lastLoginAt: true,
+      deletedAt: true, deletionRequestedAt: true, createdAt: true, lastLoginAt: true,
       // The list decides from this whether to offer "Entsperren" at all. A
       // button that does nothing on most rows teaches people to ignore it.
       lockedUntil: true,

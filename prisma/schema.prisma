@@ -100,6 +100,11 @@ model User {
   dateFormat         DateFormat @default(EUROPEAN)
   gdprConsentAt      DateTime?
   deletedAt          DateTime?
+  // Set only when the account owner deleted the account (POST /api/me/delete).
+  // deletedAt alone also means "deactivated by an administrator", which must
+  // never run into a purge, so the 30-day period hangs on this field and not on
+  // deletedAt. See src/lib/account/selfDeletion.ts.
+  deletionRequestedAt DateTime?
   lastLoginAt        DateTime?
   lastSeenChangelog  String?
   createdAt          DateTime  @default(now())

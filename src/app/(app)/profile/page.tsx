@@ -454,7 +454,7 @@ export default function ProfilePage() {
             )}
           </Section>
 
-          <AccountDeleteSection onDeleted={() => signOut({ callbackUrl: "/login" })} />
+          <AccountDeleteSection onDeleted={() => signOut({ callbackUrl: "/login?geloescht=1" })} />
         </div>
       )}
 

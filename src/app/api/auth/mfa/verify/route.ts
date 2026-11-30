@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db/prisma";
 import { tryDecrypt } from "@/lib/crypto/encryption";
 import { checkTotp, codeRejection } from "@/lib/auth/totpCheck";
 import { issueMfaProof } from "@/lib/auth/mfaProof";
+import { canRestoreBySignIn } from "@/lib/account/selfDeletion";
+import { restoreSelfDeletedAccount } from "@/lib/account/restore";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -14,7 +16,7 @@ export async function POST(req: Request) {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { mfaSecret: true, mfaEnabled: true },
+    select: { mfaSecret: true, mfaEnabled: true, deletedAt: true, deletionRequestedAt: true },
   });
 
   if (!user?.mfaEnabled || !user.mfaSecret) {
@@ -49,6 +51,13 @@ export async function POST(req: Request) {
       { error: "Die Sitzung ist veraltet. Bitte melden Sie sich erneut an." },
       { status: 409 },
     );
+  }
+
+  // The code was right. If the account is one its owner deleted inside the
+  // 30-day period, this is the point where the deletion is taken back; it comes
+  // before the proof, so the next request already sees an active account.
+  if (canRestoreBySignIn(user, new Date())) {
+    await restoreSelfDeletedAccount(session.user.id);
   }
 
   return NextResponse.json({

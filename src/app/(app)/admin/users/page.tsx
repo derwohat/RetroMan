@@ -17,6 +17,7 @@ type User = {
   mustChangePassword: boolean;
   mfaEnabled: boolean;
   deletedAt: string | null;
+  deletionRequestedAt: string | null;
   createdAt: string;
   lastLoginAt: string | null;
   /** Set while an account is locked out after failed sign-ins. */
@@ -108,7 +109,7 @@ export default function AdminUsersPage() {
     const { user, tempPassword, invitedByMail, mailFailed, mailError } = await res.json();
     setUsers((prev) => [
       ...prev,
-      { ...user, deletedAt: null, mfaEnabled: false, lastLoginAt: null, lockedUntil: null },
+      { ...user, deletedAt: null, deletionRequestedAt: null, mfaEnabled: false, lastLoginAt: null, lockedUntil: null },
     ]);
     setShowCreate(false);
     setForm(EMPTY_FORM);
@@ -317,7 +318,7 @@ export default function AdminUsersPage() {
                         ? "border-l-destructive bg-destructive/10 text-destructive-text"
                         : "border-l-status-ok bg-status-ok/10 text-status-ok-text"
                     }`}>
-                      {user.deletedAt ? t.adminUsers.statusDeactivated : t.adminUsers.statusActive}
+                      {user.deletionRequestedAt ? t.adminUsers.statusDeletionPending : user.deletedAt ? t.adminUsers.statusDeactivated : t.adminUsers.statusActive}
                     </span>
                   </td>
                   {/* Two-factor gets a column of its own. It used to be legible

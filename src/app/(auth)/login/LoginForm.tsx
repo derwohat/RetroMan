@@ -20,6 +20,9 @@ export default function LoginForm({
   const { t } = useStandaloneTranslations();
   // Only on a real expiry, never on the first visit to a bookmark.
   const sessionExpired = params.get("abgelaufen") === "1";
+  // After the owner deleted the account: the period in which signing in again
+  // takes the deletion back is worth one sentence.
+  const accountDeleted = params.get("geloescht") === "1";
   const returnTo = safeReturnTarget(params.get("redirect"));
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -72,6 +75,12 @@ export default function LoginForm({
         {sessionExpired && (
           <p className="text-xs text-status-warn-text text-center" role="status">
             {t.auth.sessionExpired}
+          </p>
+        )}
+
+        {accountDeleted && (
+          <p className="text-xs text-status-warn-text text-center" role="status">
+            {t.auth.accountDeleted}
           </p>
         )}
 

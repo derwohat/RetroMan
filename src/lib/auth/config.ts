@@ -10,6 +10,8 @@ import { prisma } from "@/lib/db/prisma";
 import { getSessionLimits } from "@/lib/auth/sessionLimits";
 import { verifyMfaProof } from "@/lib/auth/mfaProof";
 import { lockAfterFailure } from "@/lib/auth/lockout";
+import { canRestoreBySignIn } from "@/lib/account/selfDeletion";
+import { restoreSelfDeletedAccount } from "@/lib/account/restore";
 import { rateLimit } from "@/lib/rateLimit";
 import { clientAddress } from "@/lib/clientAddress";
 import "@/lib/auth/types";
@@ -109,6 +111,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async (req) => ({
         token.mfaEnabled = (user as { mfaEnabled?: boolean }).mfaEnabled;
         // If MFA is enabled, mark as pending until TOTP is verified
         token.mfaPending = (user as { mfaEnabled?: boolean }).mfaEnabled === true;
+        token.restoredFromDeletion = (user as { restoredFromDeletion?: boolean }).restoredFromDeletion === true;
         token.passwordChangedAt = (user as { passwordChangedAt?: number }).passwordChangedAt;
         // Session start travels with the token. Without it the absolute cap
         // would restart on every refresh and never bite.
@@ -152,12 +155,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async (req) => ({
           where: { id: token.id },
           select: {
             deletedAt: true,
+            deletionRequestedAt: true,
             passwordChangedAt: true,
             role: true,
             mustChangePassword: true,
           },
         });
-        if (!current || current.deletedAt) return null;
+        if (!current) return null;
+        // SECURITY: a deleted account ends its session here, with one exception.
+        // An owner who deleted the account inside the 30-day period and has a
+        // second factor is signed in with the code still pending; that session
+        // must survive until the code step, which is what restores the account.
+        // Nothing else is reachable while the code is pending (see proxy.ts).
+        if (current.deletedAt) {
+          const mayFinishCodeStep = token.mfaPending === true && canRestoreBySignIn(current, new Date());
+          if (!mayFinishCodeStep) return null;
+        }
         if (current.passwordChangedAt.getTime() !== token.passwordChangedAt) return null;
         // Picked up without a re-login when an admin changes them.
         token.role = current.role;
@@ -191,6 +204,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async (req) => ({
         session.user.mustChangePassword = token.mustChangePassword as boolean;
         session.user.mfaEnabled = token.mfaEnabled as boolean;
         session.user.mfaPending = token.mfaPending as boolean;
+        session.user.restoredFromDeletion = token.restoredFromDeletion === true;
         // Not a secret: the proof it is bound to needs the server key as well.
         session.user.sid = token.sid as string | undefined;
       }
@@ -221,11 +235,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async (req) => ({
           throw new RateLimitedError();
         }
 
-        const user = await prisma.user.findUnique({
-          where: { username, deletedAt: null },
-        });
+        const user = await prisma.user.findUnique({ where: { username } });
 
         if (!user) return null;
+
+        // SECURITY: a deleted account signs in only if its owner deleted it and
+        // the 30-day period is still running. An account an administrator
+        // deactivated, or one past its period, is answered exactly like an
+        // unknown name, so the sign-in page does not tell the states apart.
+        const restoring = user.deletedAt !== null && canRestoreBySignIn(user, new Date());
+        if (user.deletedAt !== null && !restoring) return null;
 
         if (user.lockedUntil && user.lockedUntil > new Date()) {
           throw new AccountLockedError();
@@ -274,6 +293,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async (req) => ({
           }
         }
 
+        // The owner is back inside the period: the account becomes active again.
+        // With a second factor this waits for the code (/api/auth/mfa/verify),
+        // so a password alone cannot cancel someone's deletion.
+        if (restoring && !user.mfaEnabled) {
+          await restoreSelfDeletedAccount(user.id);
+        }
+
         // Track login timestamp (fire-and-forget, non-blocking)
         prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }).catch(() => {});
 
@@ -286,6 +312,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async (req) => ({
           mustChangePassword: user.mustChangePassword,
           mfaEnabled: user.mfaEnabled,
           passwordChangedAt: user.passwordChangedAt.getTime(),
+          restoredFromDeletion: restoring,
         };
       },
     }),

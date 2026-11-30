@@ -204,7 +204,12 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   - **`/privacy`:** einfache Erklärung für Angehörige, **ohne** Betreiberangaben und ohne Einstellungsfelder, weil jede
     Instanz selbst gehostet und selbstverantwortlich ist. Inhalt: was gespeichert wird, wie lange (30 Tage nach einer
     Selbstlöschung), welche externen Datenbanken bei einer Suche angefragt werden.
-  - **Vor dem Bau zu prüfen:** Kann sich der letzte Admin selbst löschen ([me/delete/route.ts](../src/app/api/me/delete/route.ts))?
+  - **Stand** <span style="color:red">(30.11.2026)</span>: Löschfrist, Anmeldung in der Frist (bei 2FA erst nach dem Code),
+    täglicher Lauf mit Dateilöschung und Hinweis „Löschung zurückgenommen“ sind gebaut und umgesetzt; `/privacy` steht aus
+    (Aufbau wird im Artifact gewählt). Dazu: Der einzige Admin kann sich nicht mehr selbst löschen (409; vorher ging es).
+    Ende-zu-Ende gegen ein lokal gebautes Abbild geprüft (27 Fälle, gegen das Abbild 1.10.7 scheitern davon 16), nicht
+    im Browser gesehen.
+  - **Vor dem Bau zu prüfen (erledigt):** Kann sich der letzte Admin selbst löschen ([me/delete/route.ts](../src/app/api/me/delete/route.ts))?
     Dann stünde die Instanz ohne Admin da. Und der Guide zu Instrumentation in `node_modules/next/dist/docs/`
     (siehe [AGENTS.md](../AGENTS.md)).
 - Grundlage: `PLAN.md:293` und DSGVO-Abschnitt des Bauplans.

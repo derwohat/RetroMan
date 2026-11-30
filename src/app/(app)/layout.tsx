@@ -8,15 +8,18 @@ import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth/config";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
 import { currentRole } from "@/lib/auth/currentRole";
+import { DeletionRestoredNotice } from "@/components/layout/DeletionRestoredNotice";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userCount = await prisma.user.count();
   if (userCount === 0) redirect("/setup");
 
+  let restoredFromDeletion = false;
   if (!authBypassEnabled()) {
     const session = await auth();
     if (!session?.user) redirect("/login");
     if (session.user.mustChangePassword) redirect("/change-password");
+    restoredFromDeletion = session.user.restoredFromDeletion === true;
   }
 
   // The sidebar decides from this which entries the "Einstellungen" group
@@ -27,6 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <LanguageProvider>
       <FontSizeProvider />
+      {restoredFromDeletion && <DeletionRestoredNotice />}
       <AppShell role={role}>{children}</AppShell>
     </LanguageProvider>
   );

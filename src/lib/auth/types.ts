@@ -7,6 +7,8 @@ declare module "next-auth" {
     mustChangePassword: boolean;
     mfaEnabled: boolean;
     mfaPending?: boolean;
+    /** True when this sign-in is for an account its owner had deleted, inside the 30-day period. */
+    restoredFromDeletion?: boolean;
     /** Epoch millis; the jwt callback drops tokens whose stamp is stale. */
     passwordChangedAt: number;
   }
@@ -20,6 +22,8 @@ declare module "next-auth" {
       mustChangePassword: boolean;
       mfaEnabled: boolean;
       mfaPending?: boolean;
+      /** True for a session that took an owner's deletion back; the app shows one notice. */
+      restoredFromDeletion?: boolean;
       /** Per-sign-in id the MFA proof is bound to; absent on tokens from before it existed. */
       sid?: string;
     };
@@ -33,6 +37,7 @@ declare module "next-auth" {
     mustChangePassword: boolean;
     mfaEnabled: boolean;
     mfaPending?: boolean;
+    restoredFromDeletion?: boolean;
     passwordChangedAt: number;
   }
 }
