@@ -310,7 +310,7 @@ export default function ProfilePage() {
               </Field>
               <div className="flex items-center gap-3">
                 <SaveButton state={profileSave.state} label={t.profile.save} />
-                {saveError && <span className="text-xs text-destructive">{saveError}</span>}
+                {saveError && <span className="text-xs text-destructive-text">{saveError}</span>}
               </div>
             </form>
           </Section>
@@ -333,7 +333,7 @@ export default function ProfilePage() {
                   </button>
                   <input ref={importFileRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
                   {importMsg && <span className="text-xs text-status-ok-text">{importMsg}</span>}
-                  {importError && <span className="text-xs text-destructive">{importError}</span>}
+                  {importError && <span className="text-xs text-destructive-text">{importError}</span>}
                 </div>
                 <p className="mt-2 text-[10px] text-muted-foreground">{t.profile.importNote}</p>
 
@@ -396,7 +396,7 @@ export default function ProfilePage() {
                   </Field>
                 );
               })}
-              {pwError && <p className="text-xs text-destructive">{pwError}</p>}
+              {pwError && <p className="text-xs text-destructive-text">{pwError}</p>}
               <div className="flex items-center gap-3">
                 <button type="submit" disabled={pwSaving} className="retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">
                   {pwSaving ? t.profile.changingPassword : t.profile.changePasswordBtn}
@@ -411,7 +411,7 @@ export default function ProfilePage() {
               {profile?.mfaEnabled ? t.profile.mfaActiveHint : t.profile.mfaInactiveHint}
             </p>
             {mfaMsg && <p className="text-xs text-status-ok-text">{mfaMsg}</p>}
-            {mfaError && <p className="text-xs text-destructive">{mfaError}</p>}
+            {mfaError && <p className="text-xs text-destructive-text">{mfaError}</p>}
             {!profile?.mfaEnabled && !mfaQr && (
               <button onClick={startMfaSetup} disabled={mfaLoading} className="retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">
                 {mfaLoading ? t.profile.mfaLoading : t.profile.mfaSetup}
@@ -434,7 +434,7 @@ export default function ProfilePage() {
               </div>
             )}
             {profile?.mfaEnabled && !showDisable && (
-              <button onClick={() => { setShowDisable(true); setMfaError(""); }} className="rounded-md border border-destructive/50 px-4 py-2 text-xs font-medium text-destructive uppercase tracking-wider hover:bg-destructive/10 transition">
+              <button onClick={() => { setShowDisable(true); setMfaError(""); }} className="rounded-md border border-destructive/50 px-4 py-2 text-xs font-medium text-destructive-text uppercase tracking-wider hover:bg-destructive/10 transition">
                 {t.profile.mfaDisable}
               </button>
             )}
@@ -445,7 +445,7 @@ export default function ProfilePage() {
                   <input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={mfaDisableToken}
                     onChange={(e) => setMfaDisableToken(e.target.value.replace(/\D/g, ""))} placeholder="123456"
                     className="retro-field w-32 font-mono text-center tracking-widest" required />
-                  <button type="submit" disabled={mfaLoading || mfaDisableToken.length !== 6} className="rounded-md border border-destructive px-4 py-2 text-xs font-medium text-destructive uppercase tracking-wider hover:bg-destructive/10 disabled:opacity-50 transition">
+                  <button type="submit" disabled={mfaLoading || mfaDisableToken.length !== 6} className="rounded-md border border-destructive px-4 py-2 text-xs font-medium text-destructive-text uppercase tracking-wider hover:bg-destructive/10 disabled:opacity-50 transition">
                     {mfaLoading ? t.profile.mfaDisabling : t.profile.mfaDisableBtn}
                   </button>
                   <button type="button" onClick={() => setShowDisable(false)} className="text-xs text-muted-foreground hover:text-foreground">{t.profile.mfaCancel}</button>
@@ -493,24 +493,24 @@ function AccountDeleteSection({ onDeleted }: { onDeleted: () => void }) {
 
   return (
     <div className="rounded-xl border border-destructive/30 bg-card p-6 space-y-3">
-      <h3 className="text-sm font-medium text-destructive">{t.profile.deleteAccountTitle}</h3>
+      <h3 className="text-sm font-medium text-destructive-text">{t.profile.deleteAccountTitle}</h3>
       <p className="text-xs text-muted-foreground">{t.profile.deleteAccountHint}</p>
       {step === "idle" && (
         <button onClick={() => setStep("confirm")}
-          className="rounded-md border border-destructive/50 px-4 py-2 text-xs font-medium text-destructive uppercase tracking-wider hover:bg-destructive/10 transition">
+          className="rounded-md border border-destructive/50 px-4 py-2 text-xs font-medium text-destructive-text uppercase tracking-wider hover:bg-destructive/10 transition">
           {t.profile.deleteAccountBtn}
         </button>
       )}
       {step === "confirm" && (
         <form onSubmit={handleDelete} className="space-y-3">
-          <p className="text-xs text-destructive font-medium">{t.profile.deleteAccountConfirm}</p>
+          <p className="text-xs text-destructive-text font-medium">{t.profile.deleteAccountConfirm}</p>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
             className="retro-field w-full" placeholder={t.profile.deleteAccountPasswordPlaceholder}
             required autoComplete="current-password" />
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p className="text-xs text-destructive-text">{error}</p>}
           <div className="flex gap-2">
             <button type="submit" disabled={deleting || !password}
-              className="rounded-md bg-destructive px-4 py-2 text-xs font-medium text-white uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">
+              className="rounded-md bg-destructive px-4 py-2 text-xs font-medium text-destructive-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">
               {deleting ? t.profile.deleteAccountDeleting : t.profile.deleteAccountPermDelete}
             </button>
             <button type="button" onClick={() => { setStep("idle"); setPassword(""); setError(""); }} className="text-xs text-muted-foreground hover:text-foreground">

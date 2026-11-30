@@ -43,7 +43,7 @@ function SortableValue({ tagValue, groupId, onDelete, onRename, t }: {
           <span className="text-sm text-foreground cursor-pointer hover:text-primary transition-colors" onClick={startEdit}>{tagValue.value}</span>
         )}
       </div>
-      <button onClick={() => onDelete(groupId, tagValue.id)} className="opacity-0 group-hover/value:opacity-100 text-[10px] text-destructive/60 hover:text-destructive transition ml-1 shrink-0">✕</button>
+      <button onClick={() => onDelete(groupId, tagValue.id)} className="opacity-0 group-hover/value:opacity-100 text-[10px] text-muted-foreground hover:text-destructive-text transition ml-1 shrink-0">✕</button>
     </div>
   );
 }
@@ -124,7 +124,7 @@ function SortableTagGroup({ group, isOpen, onToggle, onAddValue, onDeleteValue, 
         </div>
         {!group.isSystem && <>
           <button onClick={startEditName} className="text-[10px] text-muted-foreground hover:text-foreground transition px-1.5 py-0.5 rounded shrink-0">✎</button>
-          <button onClick={(e) => { e.stopPropagation(); onDeleteGroup(group.id); }} className="text-[10px] text-destructive/50 hover:text-destructive transition px-1.5 py-0.5 rounded shrink-0">✕</button>
+          <button onClick={(e) => { e.stopPropagation(); onDeleteGroup(group.id); }} className="text-[10px] text-muted-foreground hover:text-destructive-text transition px-1.5 py-0.5 rounded shrink-0">✕</button>
         </>}
       </div>
 
@@ -294,7 +294,7 @@ export function TagsTab() {
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.adminTags.nameRequired}</label>
                 <input required autoFocus value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} className="retro-field w-full" placeholder={t.adminTags.groupNamePlaceholder} />
               </div>
-              {createError && <p className="text-xs text-destructive">{createError}</p>}
+              {createError && <p className="text-xs text-destructive-text">{createError}</p>}
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={() => { setShowCreateGroup(false); setCreateError(""); }} className="flex-1 retro-btn rounded-md border border-border px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
                 <button type="submit" disabled={creating} className="flex-1 retro-btn rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">

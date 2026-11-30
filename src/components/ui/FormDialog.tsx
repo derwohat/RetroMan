@@ -26,7 +26,7 @@ const BTN_SECONDARY =
 const BTN_PRIMARY =
   "retro-btn rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition";
 const BTN_DISCARD =
-  "retro-btn rounded-md border border-destructive px-3 py-2 text-xs text-destructive hover:bg-destructive hover:text-white transition";
+  "retro-btn rounded-md border border-destructive px-3 py-2 text-xs text-destructive-text hover:bg-destructive hover:text-destructive-foreground transition";
 
 function DialogFrame({
   titleId,
@@ -156,9 +156,10 @@ export function FormDialog({
           onScroll={(event) => setBodyScrolled(event.currentTarget.scrollTop > 2)}
         >
           {error && (
-            <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
-              {error}
-            </p>
+            <div role="alert" className="flex gap-2 rounded-r-md border-l-[3px] border-destructive bg-destructive/8 p-3 text-xs text-foreground">
+              <span aria-hidden="true" className="text-destructive">⚠</span>
+              <p>{error}</p>
+            </div>
           )}
           {children}
         </div>

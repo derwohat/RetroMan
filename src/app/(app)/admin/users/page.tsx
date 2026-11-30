@@ -314,7 +314,7 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3.5" data-label={t.adminUsers.colStatus}>
                     <span className={`inline-block rounded border border-l-[3px] border-border px-2 py-0.5 text-[10px] font-medium ${
                       user.deletedAt
-                        ? "border-l-destructive bg-destructive/10 text-destructive"
+                        ? "border-l-destructive bg-destructive/10 text-destructive-text"
                         : "border-l-status-ok bg-status-ok/10 text-status-ok-text"
                     }`}>
                       {user.deletedAt ? t.adminUsers.statusDeactivated : t.adminUsers.statusActive}
@@ -407,7 +407,7 @@ export default function AdminUsersPage() {
                             onClick={() => setDeleteTarget(user)}
                             title={t.adminUsers.deleteForever}
                             aria-label={t.adminUsers.deleteForever}
-                            className="action-btn action-btn-delete tap-target retro-btn-row grid place-items-center px-2 py-1.5 text-destructive hover:bg-destructive/10 transition"
+                            className="action-btn action-btn-delete tap-target retro-btn-row grid place-items-center px-2 py-1.5 text-destructive-text hover:bg-destructive/10 transition"
                           >
                             <IconTrash />
                           </button>

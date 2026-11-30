@@ -328,7 +328,7 @@ function SortableCollection({
         <button
           onClick={(e) => { e.stopPropagation(); onDelete(); }}
           onKeyDown={(e) => e.stopPropagation()}
-          className="tap-target retro-btn-row grid w-8 shrink-0 place-items-center rounded text-[10px] text-destructive/50 hover:text-destructive transition"
+          className="tap-target retro-btn-row grid w-8 shrink-0 place-items-center rounded text-[10px] text-muted-foreground hover:text-destructive-text transition"
           title={t.collections.delete}
         >
           ✕
@@ -357,7 +357,7 @@ function SortableCollection({
                     </div>
                     <button
                       onClick={() => setDeleteFieldTarget({ id: field.id, name: field.name })}
-                      className="text-[10px] text-destructive/60 hover:text-destructive transition"
+                      className="text-[10px] text-muted-foreground hover:text-destructive-text transition"
                     >
                       ✕
                     </button>
@@ -409,7 +409,7 @@ function SortableCollection({
                     {t.collections.required}
                   </label>
                 </div>
-                {fieldError && <p className="text-xs text-destructive">{fieldError}</p>}
+                {fieldError && <p className="text-xs text-destructive-text">{fieldError}</p>}
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -460,7 +460,7 @@ function SortableCollection({
                 </label>
                 <button
                   onClick={() => onRemoveTagGroup(col.id, tg.groupId)}
-                  className="text-[10px] text-destructive/60 hover:text-destructive transition"
+                  className="text-[10px] text-muted-foreground hover:text-destructive-text transition"
                 >
                   ✕
                 </button>
@@ -717,9 +717,10 @@ export default function CollectionSettingsPage() {
       </div>
 
       {listError && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
-          {listError}
-        </p>
+        <div role="alert" className="flex gap-2 rounded-r-md border-l-[3px] border-destructive bg-destructive/8 p-3 text-xs text-foreground">
+          <span aria-hidden="true" className="text-destructive">⚠</span>
+          <p>{listError}</p>
+        </div>
       )}
 
       {loading ? (
@@ -805,7 +806,7 @@ export default function CollectionSettingsPage() {
                 </div>
               )}
 
-              {colError && <p className="text-xs text-destructive">{colError}</p>}
+              {colError && <p className="text-xs text-destructive-text">{colError}</p>}
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"

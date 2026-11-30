@@ -101,7 +101,7 @@ export function BarcodeScanner({ onDetected, onClose }: Props) {
 
         {error ? (
           <div className="p-6 text-center space-y-2">
-            <p className="text-sm text-destructive">{error}</p>
+            <p className="text-sm text-destructive-text">{error}</p>
             <button onClick={onClose} className="text-xs text-primary hover:underline">Schließen</button>
           </div>
         ) : (

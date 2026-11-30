@@ -118,7 +118,7 @@ function SortableValue({
       )}
       <button
         onClick={() => onDelete(groupId, tagValue.id)}
-        className="opacity-0 group-hover/value:opacity-100 text-[10px] text-destructive/60 hover:text-destructive transition ml-1 shrink-0"
+        className="opacity-0 group-hover/value:opacity-100 text-[10px] text-muted-foreground hover:text-destructive-text transition ml-1 shrink-0"
         title={t.common.delete}
       >
         ✕
@@ -292,7 +292,7 @@ function SortableGroup({
         {!group.isSystem && (
           <button
             onClick={(e) => { e.stopPropagation(); onDeleteGroup(group.id); }}
-            className="text-[10px] text-destructive/50 hover:text-destructive transition px-1.5 py-0.5 rounded shrink-0"
+            className="text-[10px] text-muted-foreground hover:text-destructive-text transition px-1.5 py-0.5 rounded shrink-0"
             title={t.adminTags.deleteGroup}
           >
             ✕
@@ -633,7 +633,7 @@ export default function AdminTagsPage() {
                   placeholder={t.adminTags.groupNamePlaceholder}
                 />
               </div>
-              {createError && <p className="text-xs text-destructive">{createError}</p>}
+              {createError && <p className="text-xs text-destructive-text">{createError}</p>}
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"

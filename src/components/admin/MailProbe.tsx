@@ -172,7 +172,7 @@ export function MailProbe() {
               {feedback && (
                 <p
                   className={`mt-2 font-mono text-[11px] leading-5 break-words ${
-                    feedback.kind === "ok" ? "text-status-ok-text" : "text-destructive"
+                    feedback.kind === "ok" ? "text-status-ok-text" : "text-destructive-text"
                   }`}
                 >
                   {feedback.kind === "ok" ? "✓ " : "✗ "}
@@ -206,7 +206,7 @@ export function MailProbe() {
                           ? "text-status-ok-text"
                           : attempt.status === "notConfigured"
                             ? "text-status-warn-text"
-                            : "text-destructive"
+                            : "text-destructive-text"
                       }
                     >
                       {statusLabel(attempt.status)}
@@ -215,7 +215,7 @@ export function MailProbe() {
                     <span className="font-mono text-foreground break-all">{attempt.recipient}</span>
                   </div>
                   {attempt.error && (
-                    <p className="mt-1 font-mono text-[11px] leading-5 text-destructive break-words">
+                    <p className="mt-1 font-mono text-[11px] leading-5 text-destructive-text break-words">
                       {attempt.error}
                     </p>
                   )}

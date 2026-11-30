@@ -366,7 +366,7 @@ export function AppSidebar({
                   onClick={() => signOut({ callbackUrl: "/login" })}
                   title={t.header.logout}
                   aria-label={t.header.logout}
-                  className="tap-target grid h-7 w-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-border/50 hover:text-destructive transition-colors"
+                  className="tap-target grid h-7 w-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-border/50 hover:text-destructive-text transition-colors"
                 >
                   <IconLogout />
                 </button>

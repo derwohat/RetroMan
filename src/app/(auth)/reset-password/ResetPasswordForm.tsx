@@ -89,7 +89,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
             />
           </div>
 
-          {error && <p className="text-xs text-destructive" role="alert">{error}</p>}
+          {error && <p className="text-xs text-destructive-text" role="alert">{error}</p>}
 
           <button
             type="submit"

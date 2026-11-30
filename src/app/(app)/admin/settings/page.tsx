@@ -457,7 +457,7 @@ export default function AdminSettingsPage() {
                 <div className="absolute inset-y-0 w-1/3 bg-primary rounded-full animate-[progress_1.5s_ease-in-out_infinite]" />
               )}
               {!migrating && migrateSuccess !== null && (
-                <span className={`relative z-10 text-[10px] font-medium ${migrateSuccess ? "text-status-ok-text" : "text-destructive"}`}>
+                <span className={`relative z-10 text-[10px] font-medium ${migrateSuccess ? "text-status-ok-text" : "text-destructive-text"}`}>
                   {migrateSuccess ? t.settings.migrationSuccess : t.settings.migrationError}
                 </span>
               )}
@@ -609,7 +609,7 @@ export default function AdminSettingsPage() {
                         type="button"
                         onClick={() => void clearKey(service.key)}
                         disabled={savingKey === service.key}
-                        className="retro-btn rounded-md border border-destructive/50 px-3 py-2 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-50 transition"
+                        className="retro-btn rounded-md border border-destructive/50 px-3 py-2 text-xs text-destructive-text hover:bg-destructive/10 disabled:opacity-50 transition"
                       >
                         {t.common.delete}
                       </button>
@@ -627,13 +627,14 @@ export default function AdminSettingsPage() {
                           ? "border-status-ok/40 bg-status-ok/10 text-status-ok-text"
                           : probeResult[service.key].status === "notConfigured"
                             ? "border-border bg-muted text-muted-foreground"
-                            : "border-destructive/40 bg-destructive/10 text-destructive"
+                            : "border-border border-l-[3px] border-l-destructive bg-destructive/8 text-foreground"
                       }`}
                     >
                       {probeResult[service.key].status === "ok" && t.settings.probeOk}
                       {probeResult[service.key].status === "notConfigured" && t.settings.probeNoKey}
                       {probeResult[service.key].status === "failed" && (
                         <>
+                          <span aria-hidden="true" className="text-destructive">⚠ </span>
                           {t.settings.probeFailed}
                           {probeResult[service.key].httpStatus
                             ? ` (HTTP ${probeResult[service.key].httpStatus})`
@@ -649,7 +650,7 @@ export default function AdminSettingsPage() {
                   )}
 
                   {keyError && savingKey === null && (
-                    <p className="mt-2 text-xs text-destructive">{keyError}</p>
+                    <p className="mt-2 text-xs text-destructive-text">{keyError}</p>
                   )}
                 </div>
               )}
@@ -796,7 +797,7 @@ export default function AdminSettingsPage() {
               </label>
             </div>
             {limitError && (
-              <p className="mt-2 text-xs text-destructive">{t.settings.sessionLimitsRejected}</p>
+              <p className="mt-2 text-xs text-destructive-text">{t.settings.sessionLimitsRejected}</p>
             )}
           </div>
 

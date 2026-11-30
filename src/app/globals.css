@@ -31,6 +31,8 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -107,6 +109,14 @@
   --accent: #0d9488;
   --accent-foreground: #ffffff;
   --destructive: #dc2626;
+  /* Red as TEXT. --destructive stays for fills, borders and symbols (3.2:1 or more
+     on the plain surfaces); --destructive-text reaches 4.5:1 on page, card, muted
+     and on its own 10-20 % tint (plain --destructive text reached only 3.2-4.4:1).
+     --destructive-foreground is the text on a solid --destructive fill: white on
+     the light themes, near-black on the dark ones where white held only 3.8:1.
+     Every theme block sets both, for the same fall-through reason as above. */
+  --destructive-text: #a71d1d;
+  --destructive-foreground: #ffffff;
   --border: #e5e0f0;
   --input: #e5e0f0;
   --ring: #d4177a;
@@ -156,6 +166,8 @@
   --accent: #00f5d4;
   --accent-foreground: #0d0b1e;
   --destructive: #ef4444;
+  --destructive-text: #f58787;
+  --destructive-foreground: #0a0a0a;
   --border: #3d3860;
   --input: #3d3860;
   --ring: #ff2d95;
@@ -204,6 +216,8 @@
   --accent: #008080;
   --accent-foreground: #ffffff;
   --destructive: #cc0000;
+  --destructive-text: #740000;
+  --destructive-foreground: #ffffff;
   --border: #808080;
   --input: #ffffff;
   --ring: #000080;
@@ -251,6 +265,8 @@
   --accent: #f5a623;
   --accent-foreground: #0e0e0e;
   --destructive: #ef4444;
+  --destructive-text: #f48484;
+  --destructive-foreground: #0a0a0a;
   --border: #3a3030;
   --input: #3a3030;
   --ring: #e94560;
@@ -296,6 +312,8 @@
   --accent: #0891b2;
   --accent-foreground: #ffffff;
   --destructive: #dc2626;
+  --destructive-text: #ae1e1e;
+  --destructive-foreground: #ffffff;
   --border: #e2e8f0;
   --input: #e2e8f0;
   --ring: #4f46e5;
@@ -343,6 +361,8 @@
   --accent: #06b6d4;
   --accent-foreground: #0f172a;
   --destructive: #ef4444;
+  --destructive-text: #f69191;
+  --destructive-foreground: #0a0a0a;
   --border: #334155;
   --input: #334155;
   --ring: #6366f1;

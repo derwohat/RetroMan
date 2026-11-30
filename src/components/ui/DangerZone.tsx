@@ -118,7 +118,7 @@ export function DangerZone({
       <div className="w-full max-w-sm rounded-xl border border-destructive/50 bg-card p-6 shadow-2xl space-y-4">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-destructive/10 text-destructive text-sm">⚠</span>
-          <h3 className="font-heading text-[10px] text-destructive uppercase tracking-widest">
+          <h3 className="font-heading text-[10px] text-destructive-text uppercase tracking-widest">
             {t.common.dangerZone}
           </h3>
         </div>
@@ -140,7 +140,7 @@ export function DangerZone({
                 <p className="text-xs text-muted-foreground">{t.common.impactNone}</p>
               ) : (
                 <>
-                  <p className="text-xs font-medium text-destructive">{t.common.impactTitle}</p>
+                  <p className="text-xs font-medium text-destructive-text">{t.common.impactTitle}</p>
                   <ul className="mt-1 space-y-0.5">
                     {impact.lines.map((line) => (
                       <li key={line} className="text-xs text-muted-foreground">• {line}</li>
@@ -175,8 +175,9 @@ export function DangerZone({
             behind it, it is covered, and from the outside it looks as though
             pressing the button did nothing at all. */}
         {error && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2">
-            <p className="font-mono text-[11px] leading-5 text-destructive break-words">{error}</p>
+          <div className="flex gap-2 rounded-r-md border-l-[3px] border-destructive bg-destructive/8 px-3 py-2">
+            <span aria-hidden="true" className="font-mono text-[11px] leading-5 text-destructive">⚠</span>
+            <p className="font-mono text-[11px] leading-5 text-foreground break-words">{error}</p>
           </div>
         )}
 
@@ -192,7 +193,7 @@ export function DangerZone({
             type="button"
             onClick={() => void confirm()}
             disabled={!canConfirm}
-            className="flex-1 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-white uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition"
+            className="flex-1 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-destructive-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition"
           >
             {running ? t.common.working : (confirmLabel ?? t.common.permDelete)}
           </button>

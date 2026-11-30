@@ -592,7 +592,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                     {t.forms.searchBtn}
                   </button>
                   {form.imageUrl && (
-                    <button type="button" onClick={() => set("imageUrl", "")} className="text-xs text-destructive hover:underline">{t.forms.remove}</button>
+                    <button type="button" onClick={() => set("imageUrl", "")} className="text-xs text-destructive-text hover:underline">{t.forms.remove}</button>
                   )}
                 </div>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
@@ -804,7 +804,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
             <span className="text-sm text-muted-foreground">{t.forms.markAsFavorite}</span>
           </label>
 
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p className="text-xs text-destructive-text">{error}</p>}
         </div>
 
         {/* Footer */}
@@ -830,7 +830,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                 <button
                   type="button"
                   onClick={() => { setAskDiscard(false); onClose(); }}
-                  className="retro-btn flex-1 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-white uppercase tracking-wider hover:opacity-90 transition"
+                  className="retro-btn flex-1 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-destructive-foreground uppercase tracking-wider hover:opacity-90 transition"
                 >
                   {t.forms.discardConfirm}
                 </button>

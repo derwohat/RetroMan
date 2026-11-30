@@ -701,7 +701,7 @@ export default function ItemDetailPage() {
                 <div className="relative group">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={backCoverUrl} alt="Backcover" className="h-14 w-auto object-cover rounded border border-border cursor-zoom-in hover:opacity-90 transition" style={{ maxWidth: 44 }} onClick={() => setLightboxUrl(backCoverUrl)} />
-                  <button onClick={removeBackCover} className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive/90 text-[9px] text-white opacity-0 group-hover:opacity-100 transition">✕</button>
+                  <button onClick={removeBackCover} className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive/90 text-[9px] text-destructive-foreground opacity-0 group-hover:opacity-100 transition">✕</button>
                 </div>
               )}
               {extraImages.map((img) => {
@@ -711,7 +711,7 @@ export default function ItemDetailPage() {
                   <div key={img.id} className="relative group">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt="" className="h-14 w-auto object-cover rounded border border-border cursor-zoom-in hover:opacity-90 transition" style={{ maxWidth: 44 }} onClick={() => setLightboxUrl(src)} />
-                    <button onClick={() => setDeleteImageId(img.id)} className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive/90 text-[9px] text-white opacity-0 group-hover:opacity-100 transition">✕</button>
+                    <button onClick={() => setDeleteImageId(img.id)} className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive/90 text-[9px] text-destructive-foreground opacity-0 group-hover:opacity-100 transition">✕</button>
                   </div>
                 );
               })}
@@ -850,7 +850,7 @@ export default function ItemDetailPage() {
               <button type="button" onClick={searchCovers} className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
                 {t.forms.searchBtn}
               </button>
-              {imageUrl && <button type="button" onClick={() => saveCoverUrl(null)} className="text-xs text-destructive hover:underline">{t.common.remove}</button>}
+              {imageUrl && <button type="button" onClick={() => saveCoverUrl(null)} className="text-xs text-destructive-text hover:underline">{t.common.remove}</button>}
               {!imageUrl && item.externalSource && item.externalId && (
                 <button type="button" onClick={handleRefetch} disabled={refetching}
                   className="rounded border border-primary/40 px-3 py-1.5 text-xs text-primary hover:bg-primary/10 transition disabled:opacity-50">
@@ -1008,7 +1008,7 @@ export default function ItemDetailPage() {
                 </button>
                 <button onClick={() => setGradingEdit(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
                 {item.grading && (
-                  <button onClick={() => setConfirmGradingDel(true)} className="ml-auto text-xs text-destructive hover:underline">{t.common.remove}</button>
+                  <button onClick={() => setConfirmGradingDel(true)} className="ml-auto text-xs text-destructive-text hover:underline">{t.common.remove}</button>
                 )}
               </div>
             </div>
@@ -1039,9 +1039,9 @@ export default function ItemDetailPage() {
       </div>
 
       <div className="rounded-xl border border-destructive/20 bg-card p-5 space-y-3">
-        <h3 className="font-heading text-[10px] text-destructive uppercase tracking-widest">{t.common.dangerZone}</h3>
+        <h3 className="font-heading text-[10px] text-destructive-text uppercase tracking-widest">{t.common.dangerZone}</h3>
         <p className="text-xs text-muted-foreground">{t.item.deleteTitle}</p>
-        <button onClick={() => setConfirmDel(true)} className="rounded-md border border-destructive/40 px-3 py-1.5 text-xs text-destructive hover:bg-destructive/10 transition">
+        <button onClick={() => setConfirmDel(true)} className="rounded-md border border-destructive/40 px-3 py-1.5 text-xs text-destructive-text hover:bg-destructive/10 transition">
           {t.item.deleteButton}
         </button>
       </div>
