@@ -29,7 +29,7 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
 | Feinschliff und Pflege | 1.5–1.10.6 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
-| Geplant | 1.12–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
+| Geplant | 1.10.7, 1.12–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
 
 ## Erledigt
 
@@ -153,6 +153,21 @@ Nur die Linie; was jede Version im Einzelnen gebracht hat, steht in
 
 Abgeglichen am 12.11.2026 gegen den Bauplan und den Code, von Dennis am 13.11.2026 vollständig
 übernommen. Je Punkt: was heute im Code steht (Ist), was geplant ist (Soll), was vorher zu klären ist.
+
+### 1.10.7 — Korrekturversion <span style="color:red">(30.11.2026)</span>
+
+- [ ] **Schalter „MFA für alle Benutzer erzwingen“ zurückbauen.** <span style="color:red">(30.11.2026)</span>
+  - Ist: Mit der Streichung von 1.11 (2FA bleibt freiwillig) hat der Schalter in `admin/settings/page.tsx` keinen
+    Zweck mehr. Er wird gespeichert, nichts liest ihn, und sein Hinweis „Noch ohne Wirkung“ verspricht in drei
+    Sprachen eine Durchsetzung „ab Version 1.11“.
+  - Soll (Dennis, 30.11.2026, „Oberfläche weg, Spalte bleibt“): Schalter, Hinweis und die sechs Textschlüssel
+    (`mfa`, `mfaHint`, `mfaNotEnforcedTitle`, `mfaNotEnforcedBody`, `mfaOn`, `mfaOff`) in Deutsch, Englisch und
+    Französisch entfallen; die Eingabeprüfung `appSettingsInput.ts` kennt `requireMfa` nicht mehr (PUT mit diesem Feld
+    antwortet „Unbekannte Einstellung“). Die Spalte `AppSettings.requireMfa`
+    ([schema.prisma:168](../prisma/schema.prisma#L168)) bleibt ungenutzt in der Datenbank: keine Migration, nichts
+    Unumkehrbares. Ein späteres Entfernen der Spalte wäre ein eigener Schritt.
+  - Stand <span style="color:red">(30.11.2026)</span>: umgesetzt und committet, nicht ausgeliefert. `tsc`, Lint sauber; Eingabeprüfung mit fünf
+    Fällen geprüft. Der Rest der 2FA (eigene Einrichtung im Profil, Sperre bei falschen Codes) bleibt unberührt.
 
 ### ~~1.11 — Zwei-Faktor-Pflicht durchsetzen~~ <span style="color:red">(30.11.2026, gestrichen)</span>
 

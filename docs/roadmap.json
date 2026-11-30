@@ -415,6 +415,20 @@
     },
     {
       "phase": "Geplant",
+      "version": "1.10.7",
+      "kind": "patch",
+      "status": "in_progress",
+      "short": "Schalter „MFA erzwingen“ zurückbauen",
+      "long": "Die Zwei-Faktor-Anmeldung bleibt freiwillig. Deshalb verschwindet der Schalter „MFA für alle Benutzer erzwingen“ in den Einstellungen samt Hinweis, der eine Durchsetzung ab Version 1.11 versprochen hatte. Die eigene Einrichtung im Profil und die Sperre bei falschen Codes bleiben, wie sie sind.",
+      "date": "2026-11-30",
+      "change": {
+        "type": "added",
+        "date": "2026-11-30"
+      },
+      "source": "docs/Roadmap.md § 1.10.7; admin/settings/page.tsx, lib/i18n/index.ts, lib/settings/appSettingsInput.ts"
+    },
+    {
+      "phase": "Geplant",
       "version": "1.12",
       "kind": "milestone",
       "status": "open",
