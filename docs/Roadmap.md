@@ -157,6 +157,12 @@ Nur die Linie; was jede Version im Einzelnen gebracht hat, steht in
   - Dazu, im Browser nachgemessen: das ⚠ in den roten Hinweisboxen und im Symbolkreis der Gefahrenzone lag in
     Retro 90s hell bei 2,86 bzw. 2,74 : 1 (gerechnet 3,24, Tönung unter dem Symbol nicht berücksichtigt), jetzt
     `text-destructive-text`, mindestens 5,4 : 1. 468 Werte in sechs Themes, alle über dem Ziel.
+- [x] 1.14.1 — Sicherheitskorrektur Import (01.12.2026, Version 1.14.1) <span style="color:red">(01.12.2026)</span>
+  - Fund beim Lesen vor 1.16: [import/route.ts](../src/app/api/import/route.ts) lud mit `prisma.collection.findMany` die
+    Sammlungen **aller** Personen. Ein Import konnte Einträge an eine fremde Sammlung hängen, per Namen oder über die
+    Rückfallsammlung (die erste Sammlung irgendeiner Person). Jetzt `where: { userId }`. Gegenprobe mit zwei Wegwerf-Konten:
+    gegen 1.14.0 landeten 4 von 5 Beispieleinträgen in der Sammlung des Administrators, gegen die Korrektur keiner.
+    Keine Migration; bereits falsch zugeordnete Einträge werden nicht verschoben (Hinweis im Changelog).
 
 ## Geplant
 

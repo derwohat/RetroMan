@@ -470,6 +470,20 @@
       }
     },
     {
+      "phase": "Feinschliff und Pflege",
+      "version": "1.14.1",
+      "kind": "patch",
+      "status": "done",
+      "short": "Import legt Einträge nur in eigenen Sammlungen an",
+      "long": "Beim Import einer Datei konnten Einträge an die Sammlung einer anderen Person geraten, über deren Namen oder als Rückfall in die erste Sammlung irgendeiner Person. Jetzt zählen nur die eigenen Sammlungen. Das betraf nur Instanzen mit mehreren Konten.",
+      "date": "2026-12-01",
+      "source": "src/app/api/import/route.ts (Fund beim Lesen vor 1.16); Gegenprobe mit zwei Konten gegen 1.14.0 und die Korrektur",
+      "change": {
+        "type": "added",
+        "date": "2026-12-01"
+      }
+    },
+    {
       "phase": "Geplant",
       "version": "1.15",
       "kind": "milestone",

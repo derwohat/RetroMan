@@ -52,8 +52,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Maximal 5000 Items pro Import." }, { status: 400 });
   }
 
-  // Load all collections for this user's collections (use first collection as fallback)
-  const collections = await prisma.collection.findMany({ orderBy: { order: "asc" } });
+  // Security-relevant: only this person's own collections. Without the filter an
+  // import could file items into someone else's collection, by name or as the
+  // fallback to the first collection of anyone (up to 1.14.0).
+  const collections = await prisma.collection.findMany({ where: { userId }, orderBy: { order: "asc" } });
   if (collections.length === 0) {
     return NextResponse.json({ error: "Keine Sammlung vorhanden. Bitte zuerst eine Sammlung anlegen." }, { status: 400 });
   }

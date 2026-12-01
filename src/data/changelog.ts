@@ -6,6 +6,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.14.1",
+    date: "01.12.2026",
+    changes: [
+      "**Sicherheit: Der Import legt Einträge nur noch in eigenen Sammlungen an.** Wer eine Datei importierte, konnte die Einträge an die Sammlung einer anderen Person hängen: über einen Sammlungsnamen, den nur die andere Person hat, und bei Einträgen ohne Sammlungsnamen sogar an die erste Sammlung irgendeiner Person. Die Einträge gehörten weiter der importierenden Person, zählten aber in der fremden Sammlung mit, ohne dass deren Besitzerin oder Besitzer sie sah, und wären beim Löschen dieser Sammlung mit verschwunden. Das betraf nur Instanzen mit mehreren Konten und nur den Import; Anlegen, Bearbeiten und Löschen einzelner Einträge prüften den Besitzer schon immer. Jetzt zählen nur die eigenen Sammlungen, und wer noch keine hat, bekommt die Meldung, zuerst eine anzulegen",
+      "**Wer bereits importiert hat:** Einträge, die auf diesem Weg in eine fremde Sammlung geraten sind, wurden nicht verschoben. In einer Instanz mit mehreren Konten lohnt ein Blick in die Sammlungen, ob dort Einträge liegen, die ihnen nicht gehören",
+      "**Technik:** Eine Zeile im Import (`prisma.collection.findMany` ohne Filter auf das Konto). Gegenprobe im Wegwerf-Stack mit zwei Konten: gegen 1.14.0 landeten zwei importierte Einträge beide in der Sammlung des Administrators, gegen die korrigierte Fassung kein einziger. Keine Datenbank-Migration",
+    ],
+  },
+  {
     version: "1.14.0",
     date: "01.12.2026",
     changes: [
