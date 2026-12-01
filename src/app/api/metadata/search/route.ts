@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import https from "node:https";
 import { prisma } from "@/lib/db/prisma";
+import { getUserId } from "@/lib/api/auth";
+import { groupFor, limitVisible, regionOfEntry, sortByRegionGroup, type EntryRegion, type Region, type RegionGroup } from "@/lib/region/region";
+import { resolveRegion } from "@/lib/region/resolve";
 import { decrypt } from "@/lib/crypto/encryption";
 
 function httpsGet(url: string, timeoutMs = 25000): Promise<string> {
@@ -36,6 +39,10 @@ export type MetadataResult = {
   externalId: string;
   externalSource: string;
   metadata: Record<string, unknown> | null;
+  // Only games carry these: where the entry was released and how it stands
+  // to the region the person collects in.
+  region?: EntryRegion;
+  regionGroup?: RegionGroup;
 };
 
 type TrackEntry = { pos: string; title: string; dur: string };
@@ -207,7 +214,11 @@ function esrbToUsk(esrb: string): string | null {
   return null;
 }
 
-async function searchTheGamesDb(query: string, apiKey: string): Promise<MetadataResult[]> {
+// Hits of the own and the unknown region shown for a game search. Wikipedia is
+// asked once per such hit; hits behind the fold of the other regions are not.
+const GAME_HIT_LIMIT = 10;
+
+async function searchTheGamesDb(query: string, apiKey: string, ownRegion: Region): Promise<MetadataResult[]> {
   const params = new URLSearchParams({
     apikey: apiKey,
     name: query,
@@ -228,8 +239,17 @@ async function searchTheGamesDb(query: string, apiKey: string): Promise<Metadata
     id: number; game_title: string; release_date?: string; overview?: string;
     platform?: number; players?: string; rating?: string;
     publishers?: number[]; genres?: number[]; developers?: number[];
+    // Returned for every entry although the published description omits them.
+    region_id?: number; country_id?: number;
   };
-  const games = (data.data?.games ?? []) as TgdbGame[];
+  // Sort before cutting: the source returns up to 20 hits, and an entry of the
+  // own region must not fall off the end just because it came late.
+  const games = sortByRegionGroup(
+    ((data.data?.games ?? []) as TgdbGame[]).map((g) => {
+      const region = regionOfEntry(g.region_id, g.country_id);
+      return { ...g, region, regionGroup: groupFor(region, ownRegion) };
+    }),
+  );
   const boxartBase: string = data.include?.boxart?.base_url?.large ?? "";
   const boxartData: Record<string, Array<{ type: string; side?: string; filename: string }>> = data.include?.boxart?.data ?? {};
   // TheGamesDB returns platform either as { data: {...} } or directly as { id: {...} }
@@ -238,9 +258,10 @@ async function searchTheGamesDb(query: string, apiKey: string): Promise<Metadata
 
   // TheGamesDB only returns boxart+platform via `include`; publishers/developers/genres
   // require separate lookup calls with the IDs from the game objects.
-  const publisherIds = [...new Set(games.flatMap((g) => g.publishers ?? []))];
-  const developerIds = [...new Set(games.flatMap((g) => g.developers ?? []))];
-  const genreIds     = [...new Set(games.flatMap((g) => g.genres ?? []))];
+  const gameSlice = limitVisible(games, GAME_HIT_LIMIT);
+  const publisherIds = [...new Set(gameSlice.flatMap((g) => g.publishers ?? []))];
+  const developerIds = [...new Set(gameSlice.flatMap((g) => g.developers ?? []))];
+  const genreIds     = [...new Set(gameSlice.flatMap((g) => g.genres ?? []))];
 
   async function tgdbIds(endpoint: string, ids: number[]): Promise<Record<string, string>> {
     if (!ids.length) return {};
@@ -268,10 +289,9 @@ async function searchTheGamesDb(query: string, apiKey: string): Promise<Metadata
     } catch { return null; }
   }
 
-  const gameSlice = games.slice(0, 8);
   const [[publisherMap, developerMap, genreMap], wikiResults] = await Promise.all([
     Promise.all([tgdbIds("Publishers", publisherIds), tgdbIds("Developers", developerIds), tgdbIds("Genres", genreIds)]),
-    Promise.allSettled(gameSlice.map((g) => wikiDeDesc(g.game_title))),
+    Promise.allSettled(gameSlice.map((g) => (g.regionGroup === "other" ? Promise.resolve(null) : wikiDeDesc(g.game_title)))),
   ]);
 
   return gameSlice.map((g, i) => {
@@ -305,6 +325,8 @@ async function searchTheGamesDb(query: string, apiKey: string): Promise<Metadata
       externalId: String(g.id),
       externalSource: "TheGamesDB",
       metadata: Object.keys(meta).length ? meta : null,
+      region: g.region,
+      regionGroup: g.regionGroup,
     };
   });
 }
@@ -715,6 +737,7 @@ export async function GET(req: NextRequest) {
   const title     = searchParams.get("title")?.trim() ?? "";
   const mediaType = searchParams.get("mediaType") ?? "CUSTOM";
   const year      = searchParams.get("year") ?? undefined;
+  const collectionId = searchParams.get("collectionId");
 
   if (title.length < 2) return NextResponse.json([]);
 
@@ -727,7 +750,12 @@ export async function GET(req: NextRequest) {
     }
     if (mediaType === "GAME") {
       if (!settings?.theGamesDbKey) return NextResponse.json({ error: "no_key", source: "TheGamesDB" }, { status: 503 });
-      return NextResponse.json(await searchTheGamesDb(title, decrypt(settings.theGamesDbKey)));
+      // Security-relevant: the region comes from the signed-in person's own
+      // settings, looked up by session, never from a value the client sends.
+      const userId = await getUserId();
+      if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      const region = await resolveRegion(userId, collectionId);
+      return NextResponse.json(await searchTheGamesDb(title, decrypt(settings.theGamesDbKey), region));
     }
     if (mediaType === "VIDEO" || mediaType === "FILM") {
       if (!settings?.tmdbApiKey) return NextResponse.json({ error: "no_key", source: "TMDB" }, { status: 503 });

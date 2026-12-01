@@ -6,8 +6,9 @@ import { useTranslations } from "@/components/LanguageProvider";
 import { SaveButton, useSaveState } from "@/components/ui/SaveButton";
 import { errorText } from "@/lib/api/errorText";
 import { TagsTab } from "./_components/TagsTab";
+import { DEFAULT_REGION, REGIONS, isRegion, type Region } from "@/lib/region/region";
 
-type Profile = { id: string; name: string; email: string; role: string; preferredLanguage: string; mfaEnabled: boolean };
+type Profile = { id: string; name: string; email: string; role: string; preferredLanguage: string; preferredRegion: string; mfaEnabled: boolean };
 type Tab = "profil" | "sicherheit" | "tags";
 
 const LANGUAGES = [
@@ -41,6 +42,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState("");
   const [lang, setLang] = useState("de");
+  const [region, setRegion] = useState<Region>(DEFAULT_REGION);
   const profileSave = useSaveState();
   const [saveError, setSaveError] = useState("");
 
@@ -71,7 +73,7 @@ export default function ProfilePage() {
     fetch("/api/me")
       .then((r) => r.ok ? r.json() : null)
       .then((d: Profile | null) => {
-        if (d) { setProfile(d); setName(d.name); setLang(d.preferredLanguage); }
+        if (d) { setProfile(d); setName(d.name); setLang(d.preferredLanguage); if (isRegion(d.preferredRegion)) setRegion(d.preferredRegion); }
       });
     const storedTheme = localStorage.getItem("colorTheme") as "retro80s" | "retro90s" | "modern" | null;
     if (storedTheme) setColorTheme(storedTheme);
@@ -98,7 +100,7 @@ export default function ProfilePage() {
         const res = await fetch("/api/me", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, preferredLanguage: lang }),
+          body: JSON.stringify({ name, preferredLanguage: lang, preferredRegion: region }),
         });
         if (!res.ok) throw new Error(await errorText(res, t.common.error));
         setProfile((await res.json()) as Profile);
@@ -306,6 +308,15 @@ export default function ProfilePage() {
               <Field label={t.profile.language}>
                 <select value={lang} onChange={(e) => setLang(e.target.value)} className="retro-field w-full">
                   {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+                </select>
+              </Field>
+              <Field label={t.region.title} hint={t.region.profileHint}>
+                <select
+                  value={region}
+                  onChange={(e) => { if (isRegion(e.target.value)) setRegion(e.target.value); }}
+                  className="retro-field w-full"
+                >
+                  {REGIONS.map((r) => <option key={r} value={r}>{r} · {t.region.zones[r]}</option>)}
                 </select>
               </Field>
               <div className="flex items-center gap-3">

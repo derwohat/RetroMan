@@ -11,6 +11,7 @@ import { DangerZone } from "@/components/ui/DangerZone";
 import { DateField } from "@/components/ui/DateField";
 import { TrailingUnit } from "@/components/ui/TrailingUnit";
 import { useDeleteImpact } from "@/components/ui/useDeleteImpact";
+import { RegionGroups, useRegionMark, type RegionTagged } from "@/components/items/RegionGroups";
 import { errorText } from "@/lib/api/errorText";
 import type { Translations } from "@/lib/i18n";
 
@@ -65,7 +66,7 @@ type ItemDetail = {
 };
 
 type GradingInfo = { id: string; service: string; score: string; gradedAt: string | null };
-type CoverResult = { url: string; label: string; source: string };
+type CoverResult = { url: string; label: string; source: string } & RegionTagged;
 
 const STANDARD_GROUP_NAMES = ["Shops", "Lagerort"];
 
@@ -377,6 +378,7 @@ export default function ItemDetailPage() {
   const { collectionId, itemId } = useParams<{ collectionId: string; itemId: string }>();
   const router = useRouter();
   const { t, locale } = useTranslations();
+  const regionMark = useRegionMark();
   const CONDITIONS = CONDITION_KEYS.map((value) => ({ value, label: t.item.conditionsLong[value] }));
   const ITEM_STATUSES = ITEM_STATUS_KEYS.map((value) => ({ value, label: t.item.statuses[value] }));
 
@@ -569,7 +571,7 @@ export default function ItemDetailPage() {
     setShowCoverPicker(true);
     setCoverLoading(true);
     setCoverResults([]);
-    const p = new URLSearchParams({ title: item.title.trim(), mediaType: item.collection.mediaType ?? "CUSTOM" });
+    const p = new URLSearchParams({ title: item.title.trim(), mediaType: item.collection.mediaType ?? "CUSTOM", collectionId });
     try {
       const res = await fetch(`/api/cover-search?${p}`);
       if (res.ok) setCoverResults(await res.json());
@@ -824,15 +826,15 @@ export default function ItemDetailPage() {
                 {!coverLoading && coverResults.length > 0 && (
                   <>
                     <div className="grid grid-cols-4 gap-1.5 max-h-48 overflow-y-auto">
-                      {coverResults.map((r, i) => (
-                        <button key={i} type="button" title={r.label} onClick={() => { saveCoverUrl(r.url); setShowCoverPicker(false); }}
+                      <RegionGroups items={coverResults} renderItem={(r, i, showRegion) => (
+                        <button key={i} type="button" title={showRegion && regionMark(r.region) ? `${r.label} · ${regionMark(r.region)}` : r.label} onClick={() => { saveCoverUrl(r.url); setShowCoverPicker(false); }}
                           className="group relative aspect-[3/4] rounded overflow-hidden border border-border hover:border-primary transition"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={r.url} alt={r.label} className="w-full h-full object-cover" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
                           <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition" />
                         </button>
-                      ))}
+                      )} />
                     </div>
                     <p className="text-[9px] text-muted-foreground text-right">{t.item.source}: {[...new Set(coverResults.map((r) => r.source))].join(", ")}</p>
                   </>

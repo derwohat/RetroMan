@@ -15,6 +15,11 @@ damit ein Eintrag nicht aus zwanzig Feldern von Hand besteht.
 - **Eintrag anlegen über Titelsuche oder EAN/Barcode** — per Kamera gescannt
   oder eingetippt. Cover, Jahr, Beteiligte und Beschreibung kommen aus den
   angebundenen Datenbanken
+- **Spiele-Treffer und Cover passend zur eigenen Region** (PAL-EU, NTSC-U,
+  NTSC-J): Die Suche zeigt zuerst die Ausgabe der eigenen Region, danach
+  Einträge ohne Regionsangabe, die übrigen Regionen sind aufklappbar. Die
+  Region wird im Profil gewählt und lässt sich je Spiele-Sammlung ändern, etwa
+  für eine Sammlung mit US-Importen
 - **Zustand, Kaufdatum, Kaufpreis, Stückzahl, Notizen**, Bewertung und frei
   vergebbare Schlagworte
 - **Mehrbenutzerbetrieb** mit getrennten Sammlungen, Rollen und optionaler

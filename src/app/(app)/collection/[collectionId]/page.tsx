@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import { ItemForm } from "@/components/items/ItemForm";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { CollectionRegionButton } from "@/components/collection/CollectionRegionButton";
 import { ShelfView }  from "@/components/views/ShelfView";
 import { CdWallView } from "@/components/views/CdWallView";
 import { SpineView }  from "@/components/views/SpineView";
@@ -184,6 +185,9 @@ export default function CollectionPage() {
               </button>
             ))}
           </div>
+
+          {/* Region for hits and covers — only games have regional editions */}
+          {collection?.mediaType === "GAME" && <CollectionRegionButton collectionId={collectionId} />}
 
           {/* Tag/chip settings */}
           {(collection?.fields?.length ?? 0) > 0 && (

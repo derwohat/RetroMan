@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-11-30",
+  "asOf": "2026-12-01",
   "items": [
     {
       "phase": "Grundbau",
@@ -456,14 +456,18 @@
       }
     },
     {
-      "phase": "Geplant",
+      "phase": "Feinschliff und Pflege",
       "version": "1.14",
       "kind": "milestone",
-      "status": "open",
+      "status": "done",
       "short": "Cover und Treffer passend zur eigenen Region",
-      "long": "Spiele und Filme haben je nach Land eine andere Hülle, etwa die europäische statt der amerikanischen Fassung. Die Suche soll die eigene Region zuerst zeigen und andere aufklappbar dahinter, je Sammlung umstellbar – etwa für eine Sammlung mit US-Importen. Für Spiele kommt MobyGames als weitere Cover-Quelle dazu.",
-      "date": "",
-      "source": "PLAN.md:47 und :63 (Regionen); prisma/schema.prisma:99 und :371, Felder ohne Verwendung"
+      "long": "Spiele erschienen je nach Land mit anderer Hülle, etwa die europäische statt der amerikanischen Fassung. Die Suche zeigt jetzt die Ausgabe der eigenen Region zuerst, danach Einträge ohne Regionsangabe, die übrigen Regionen sind aufklappbar. Die Region wählt man im Profil und kann sie je Spiele-Sammlung ändern, etwa für eine Sammlung mit US-Importen.",
+      "date": "2026-12-01",
+      "source": "PLAN.md:47 und :63 (Regionen); prisma/schema.prisma:99 und :371; Entscheidung 01.12.2026",
+      "change": {
+        "type": "changed",
+        "date": "2026-12-01"
+      }
     },
     {
       "phase": "Geplant",
@@ -495,6 +499,21 @@
       "long": "Bewertete Sammlerstücke stecken in einer versiegelten Hülle mit Note (Grading, etwa von WATA oder VGA). Die Note lässt sich schon eintragen; dazu kommt ein Foto der Hülle als Nachweis.",
       "date": "",
       "source": "PLAN.md:249 (Foto des Cases); prisma/schema.prisma:345 caseImagePath ohne Verwendung"
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.18",
+      "kind": "milestone",
+      "status": "open",
+      "short": "MobyGames als weitere Cover-Quelle",
+      "long": "Für Spiele soll neben TheGamesDB eine zweite Datenbank Cover und Treffer liefern: MobyGames. Sie wird genauso nach der eigenen Region geordnet wie die Treffer aus 1.14.",
+      "date": "",
+      "blockedBy": "braucht einen Zugang zu MobyGames (Schlüssel)",
+      "source": "docs/Roadmap.md 1.18 (aus 1.14 herausgelöst am 01.12.2026); src/app/api/admin/settings/route.ts:10 speichert den Schlüssel, nichts liest ihn",
+      "change": {
+        "type": "added",
+        "date": "2026-12-01"
+      }
     }
   ]
 }

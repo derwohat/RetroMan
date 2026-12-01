@@ -345,6 +345,19 @@ const de = {
     fields: "Felder",
     showAsChip: "Als Chip anzeigen",
   },
+  // Region of a game release: which edition a search shows first.
+  region: {
+    title: "Region",
+    profileHint: "Welche Veröffentlichung bei Treffern und Covern zuerst kommt. Jede Spiele-Sammlung kann davon abweichen.",
+    zones: { "PAL-EU": "Europa", "NTSC-U": "Nordamerika", "NTSC-J": "Japan" },
+    followsProfile: "Wie im Profil",
+    popoverTitle: "Region für Treffer und Cover",
+    yourRegion: "deine Region",
+    unknown: "Region unbekannt",
+    others: "Weitere Regionen",
+    other: "Andere",
+    saveFailed: "Die Region konnte nicht gespeichert werden.",
+  },
   // View type labels
   views: {
     SHELF: "Regal",
@@ -1095,6 +1108,19 @@ export const translations: Record<Locale, Translations> = {
       fields: "Fields",
       showAsChip: "Show as chip",
     },
+    // Region of a game release: which edition a search shows first.
+    region: {
+      title: "Region",
+      profileHint: "Which release comes first in hits and covers. Each game collection can differ from this.",
+      zones: { "PAL-EU": "Europe", "NTSC-U": "North America", "NTSC-J": "Japan" },
+      followsProfile: "Same as profile",
+      popoverTitle: "Region for hits and covers",
+      yourRegion: "your region",
+      unknown: "Region unknown",
+      others: "Other regions",
+      other: "Other",
+      saveFailed: "The region could not be saved.",
+    },
     views: {
       SHELF: "Shelf",
       SIMPLE: "List",
@@ -1827,6 +1853,19 @@ export const translations: Record<Locale, Translations> = {
       visibleFields: "Champs visibles",
       fields: "Champs",
       showAsChip: "Afficher comme puce",
+    },
+    // Region of a game release: which edition a search shows first.
+    region: {
+      title: "Région",
+      profileHint: "Quelle édition vient en premier dans les résultats et les jaquettes. Chaque collection de jeux peut s'en écarter.",
+      zones: { "PAL-EU": "Europe", "NTSC-U": "Amérique du Nord", "NTSC-J": "Japon" },
+      followsProfile: "Comme le profil",
+      popoverTitle: "Région pour les résultats et les jaquettes",
+      yourRegion: "votre région",
+      unknown: "Région inconnue",
+      others: "Autres régions",
+      other: "Autre",
+      saveFailed: "La région n'a pas pu être enregistrée.",
     },
     views: {
       SHELF: "Étagère",

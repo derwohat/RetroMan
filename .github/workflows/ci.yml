@@ -64,6 +64,11 @@ jobs:
       - name: Test content security policy and HSTS
         run: node --test src/lib/security/csp.test.mjs
 
+      # Region of a game release (1.14): country before region, unknown never
+      # hidden, own region sorted first.
+      - name: Test region logic
+        run: node --test src/lib/region/region.test.mjs
+
       - name: Validate Prisma schema
         run: npx prisma validate
         env:

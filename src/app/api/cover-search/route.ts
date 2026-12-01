@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { decrypt } from "@/lib/crypto/encryption";
+import { getUserId } from "@/lib/api/auth";
+import { groupFor, limitVisible, regionOfEntry, sortByRegionGroup, type EntryRegion, type Region, type RegionGroup } from "@/lib/region/region";
+import { resolveRegion } from "@/lib/region/resolve";
 
 export type CoverResult = {
   url: string;
   label: string;
   source: string;
+  // Games only: where the entry was released, and how it stands to the region
+  // the person collects in.
+  region?: EntryRegion;
+  regionGroup?: RegionGroup;
 };
 
 async function searchDiscogsCover(query: string, apiKey: string): Promise<CoverResult[]> {
@@ -26,7 +33,10 @@ async function searchDiscogsCover(query: string, apiKey: string): Promise<CoverR
     }));
 }
 
-async function searchTheGamesDbCover(query: string, apiKey: string): Promise<CoverResult[]> {
+// Covers of the own and the unknown region; the other regions come on top, folded.
+const COVER_HIT_LIMIT = 10;
+
+async function searchTheGamesDbCover(query: string, apiKey: string, ownRegion: Region): Promise<CoverResult[]> {
   const params = new URLSearchParams({ apikey: apiKey, name: query, include: "boxart" });
   const res = await fetch(`https://api.thegamesdb.net/v1/Games/ByGameName?${params}`, {
     signal: AbortSignal.timeout(6000),
@@ -34,11 +44,22 @@ async function searchTheGamesDbCover(query: string, apiKey: string): Promise<Cov
   if (!res.ok) return [];
   const data = await res.json();
   if (data.code !== 200) return [];
-  const games = (data.data?.games ?? []) as Array<{ id: number; game_title: string; release_date?: string }>;
+  const rawGames = (data.data?.games ?? []) as Array<{
+    id: number; game_title: string; release_date?: string;
+    // Returned for every entry although the published description omits them.
+    region_id?: number; country_id?: number;
+  }>;
+  // Sort before cutting, so a cover of the own region is not lost at the end.
+  const games = sortByRegionGroup(
+    rawGames.map((g) => {
+      const region = regionOfEntry(g.region_id, g.country_id);
+      return { ...g, region, regionGroup: groupFor(region, ownRegion) };
+    }),
+  );
   const boxartBase: string = data.include?.boxart?.base_url?.large ?? "";
   const boxartData: Record<string, Array<{ type: string; side?: string; filename: string }>> = data.include?.boxart?.data ?? {};
   const results: CoverResult[] = [];
-  for (const g of games.slice(0, 10)) {
+  for (const g of limitVisible(games, COVER_HIT_LIMIT)) {
     const arts = boxartData[String(g.id)] ?? [];
     const front = arts.find((b) => b.type === "boxart" && b.side === "front") ?? arts[0];
     if (front && boxartBase) {
@@ -46,6 +67,8 @@ async function searchTheGamesDbCover(query: string, apiKey: string): Promise<Cov
         url: `${boxartBase}${front.filename}`,
         label: [g.game_title, g.release_date ? new Date(g.release_date).getFullYear() : null].filter(Boolean).join(" — "),
         source: "TheGamesDB",
+        region: g.region,
+        regionGroup: g.regionGroup,
       });
     }
   }
@@ -76,6 +99,7 @@ export async function GET(req: NextRequest) {
   const title     = searchParams.get("title")?.trim() ?? "";
   const year      = searchParams.get("year") ?? undefined;
   const mediaType = searchParams.get("mediaType") ?? "CUSTOM";
+  const collectionId = searchParams.get("collectionId");
 
   if (!title) return NextResponse.json([]);
 
@@ -84,8 +108,14 @@ export async function GET(req: NextRequest) {
   try {
     if (mediaType === "MUSIC" && settings?.discogsApiKey)
       return NextResponse.json(await searchDiscogsCover(title, decrypt(settings.discogsApiKey)));
-    if (mediaType === "GAME" && settings?.theGamesDbKey)
-      return NextResponse.json(await searchTheGamesDbCover(title, decrypt(settings.theGamesDbKey)));
+    if (mediaType === "GAME" && settings?.theGamesDbKey) {
+      // Security-relevant: the region comes from the signed-in person's own
+      // settings, looked up by session, never from a value the client sends.
+      const userId = await getUserId();
+      if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      const region = await resolveRegion(userId, collectionId);
+      return NextResponse.json(await searchTheGamesDbCover(title, decrypt(settings.theGamesDbKey), region));
+    }
     if (mediaType === "VIDEO" && settings?.tmdbApiKey)
       return NextResponse.json(await searchTmdbCover(title, year, decrypt(settings.tmdbApiKey)));
   } catch {

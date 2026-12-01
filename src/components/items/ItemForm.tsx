@@ -6,6 +6,7 @@ import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { BarcodeScanner } from "./BarcodeScanner";
 import { useTranslations } from "@/components/LanguageProvider";
 import { TrailingUnit } from "@/components/ui/TrailingUnit";
+import { RegionGroups, useRegionMark, type RegionTagged } from "./RegionGroups";
 
 type CollectionField = {
   id: string;
@@ -46,8 +47,8 @@ export type FormItem = {
   images: Array<{ url: string | null; isPrimary: boolean }>;
 };
 
-type CoverResult = { url: string; label: string; source: string };
-type MetadataResult = { title: string; year: number | null; description: string | null; imageUrl: string | null; externalId: string; externalSource: string; metadata: Record<string, unknown> | null };
+type CoverResult = { url: string; label: string; source: string } & RegionTagged;
+type MetadataResult = { title: string; year: number | null; description: string | null; imageUrl: string | null; externalId: string; externalSource: string; metadata: Record<string, unknown> | null } & RegionTagged;
 type TagValue = { id: string; value: string };
 type TagGroup = { id: string; name: string; values: TagValue[] };
 
@@ -68,6 +69,7 @@ const VIDEO_FORMATS = ["VHS", "DVD", "Blu-ray", "Ultra HD 4K", "LaserDisc", "HD 
 
 export function ItemForm({ collection, collectionId, item, onClose, onSaved }: Props) {
   const { t } = useTranslations();
+  const regionMark = useRegionMark();
   const CONDITIONS = CONDITION_KEYS.map((value) => ({ value, label: t.conditions[value] }));
   const ITEM_STATUSES = ITEM_STATUS_KEYS.map((value) => ({ value, label: t.item.statuses[value] }));
   const primaryImage = item?.images.find((i) => i.isPrimary) ?? item?.images[0];
@@ -155,7 +157,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
     setMetaLoading(true);
     setMetaResults([]);
     setMetaError(null);
-    const p = new URLSearchParams({ title: q, mediaType: collection.mediaType });
+    const p = new URLSearchParams({ title: q, mediaType: collection.mediaType, collectionId });
     if (form.year) p.set("year", form.year);
     try {
       const res = await fetch(`/api/metadata/search?${p}`, { signal: controller.signal });
@@ -175,7 +177,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
       if (!controller.signal.aborted) setMetaLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [collection.mediaType, form.year]);
+  }, [collection.mediaType, collectionId, form.year]);
 
   function handleTitleChange(value: string) {
     set("title", value);
@@ -207,7 +209,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
     setShowCoverPicker(true);
     setCoverLoading(true);
     setCoverResults([]);
-    const p = new URLSearchParams({ title: form.title.trim(), mediaType: collection.mediaType ?? "CUSTOM" });
+    const p = new URLSearchParams({ title: form.title.trim(), mediaType: collection.mediaType ?? "CUSTOM", collectionId });
     if (form.year) p.set("year", form.year);
     try {
       const res = await fetch(`/api/cover-search?${p}`);
@@ -457,7 +459,8 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                 {!metaLoading && !metaError && metaResults.length === 0 && (
                   <p className="text-xs text-muted-foreground py-4 text-center">{t.common.noResults}</p>
                 )}
-                {!metaLoading && metaResults.map((r, i) => (
+                {!metaLoading && (
+                  <RegionGroups items={metaResults} renderItem={(r, i, showRegion) => (
                   <button
                     key={i}
                     type="button"
@@ -479,13 +482,19 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                           ""
                         }
                       </p>
-                      <p className="text-[10px] text-muted-foreground">{r.year ?? "—"} · {r.externalSource}</p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {r.year ?? "—"} · {r.externalSource}
+                        {showRegion && regionMark(r.region) && (
+                          <span className="ml-1.5 rounded border border-border px-1 py-px font-mono text-[9.5px]">{regionMark(r.region)}</span>
+                        )}
+                      </p>
                       {r.description && (
                         <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{r.description}</p>
                       )}
                     </div>
                   </button>
-                ))}
+                  )} />
+                )}
               </div>
             )}
           </div>
@@ -543,11 +552,11 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                     {!coverLoading && coverResults.length > 0 && (
                       <>
                         <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-48 overflow-y-auto">
-                          {coverResults.map((r, i) => (
+                          <RegionGroups items={coverResults} renderItem={(r, i, showRegion) => (
                             <button
                               key={i}
                               type="button"
-                              title={r.label}
+                              title={showRegion && regionMark(r.region) ? `${r.label} · ${regionMark(r.region)}` : r.label}
                               onClick={() => { set("imageUrl", r.url); setShowCoverPicker(false); }}
                               className="group relative aspect-[3/4] rounded overflow-hidden border border-border hover:border-primary transition"
                             >
@@ -556,7 +565,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                                 onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
                               <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition" />
                             </button>
-                          ))}
+                          )} />
                         </div>
                         <p className="text-[9px] text-muted-foreground text-right">
                           {t.forms.source}: {[...new Set(coverResults.map((r) => r.source))].join(", ")}

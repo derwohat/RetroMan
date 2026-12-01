@@ -28,8 +28,8 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Mehrere Benutzer | 0.5–0.8 | erledigt, 12.07.–11.08.2026 |
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
-| Feinschliff und Pflege | 1.5–1.13 | erledigt, 04.–30.11.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(30.11.2026, 1.12)</span> |
-| Geplant | 1.14–1.17 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> |
+| Feinschliff und Pflege | 1.5–1.14 | erledigt, 04.11.–01.12.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(30.11.2026, 1.12)</span> <span style="color:red">(01.12.2026, 1.14)</span> |
+| Geplant | 1.15–1.18 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(01.12.2026, 1.18)</span> |
 
 ## Erledigt
 
@@ -246,15 +246,19 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   gewählt am 30.11.2026). **Nicht geprüft:** `next dev` (dort braucht React `unsafe-eval`, im Code vorgesehen, Entwicklungsserver nicht gestartet),
   HSTS hinter einem echten Reverse Proxy mit TLS (nur mit gesetztem Header geprüft).
 
-### 1.14 — Cover und Treffer passend zur eigenen Region, MobyGames
+### 1.14 — Cover und Treffer passend zur eigenen Region <span style="color:red">(01.12.2026, MobyGames als eigener Punkt 1.18)</span> <span style="color:red">(erledigt 01.12.2026, v1.14.0)</span>
 
-- [ ] Ist: `User.preferredRegion` ([schema.prisma:99](../prisma/schema.prisma#L99), Standard
+- [x] Ist: `User.preferredRegion` ([schema.prisma:99](../prisma/schema.prisma#L99), Standard
   `PAL-EU`) und `CollectionSettings.regionOverride` (:371) sind angelegt, aber ohne Verwendung.
-  `mobyGamesKey` wird gespeichert ([route.ts:10](../src/app/api/admin/settings/route.ts#L10)), aber
-  nicht gelesen.
-- [ ] Soll: Die Suche zeigt Treffer der eigenen Region zuerst, andere aufklappbar dahinter; je
-  Sammlung umstellbar (z. B. eine Sammlung mit US-Importen). MobyGames als weitere Cover-Quelle für
-  Spiele.
+- [x] Soll: Die Suche zeigt Treffer der eigenen Region zuerst, andere aufklappbar dahinter; je
+  Sammlung umstellbar (z. B. eine Sammlung mit US-Importen). <span style="color:red">(01.12.2026)</span>
+- Entschieden am 01.12.2026 <span style="color:red">(01.12.2026)</span>: drei Zonen (PAL-EU, NTSC-U, NTSC-J); Region im Profil und je Spiele-Sammlung
+  (Knopf in der Kopfzeile, „Wie im Profil“ als Standard); Reihenfolge eigene Region, dann „Region
+  unbekannt“ (rund die Hälfte aller Einträge in TheGamesDB hat keine Angabe, sie werden nie
+  ausgeblendet), dann die übrigen Regionen zugeklappt. Das Land eines Eintrags gilt vor seiner Region
+  (TheGamesDB führt die USA mal als NTSC, mal als NTSC-U). Region und Land liefert TheGamesDB je
+  Eintrag, stehen aber nicht in der veröffentlichten Beschreibung (am 01.12.2026 gegen 100 echte
+  Treffer geprüft). Nur Spiele; die übrigen Medienarten kennen keine Regionen.
 - Grundlage: `PLAN.md:47` und `:63`.
 
 ### 1.15 — Marktwert der Spiele über PriceCharting
@@ -280,6 +284,17 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   angelegt, aber ohne Verwendung; die Note selbst lässt sich schon eintragen.
 - [ ] Soll: Foto der Hülle über den seit 1.4 geschützten Bildweg hochladen und im Eintrag zeigen.
 - Grundlage: `PLAN.md:249`.
+
+### 1.18 — MobyGames als weitere Cover-Quelle für Spiele <span style="color:red">(01.12.2026, neu)</span>
+
+- [ ] Wartet auf: einen Zugang zu MobyGames (Schlüssel).
+- [ ] Ist: `mobyGamesKey` wird gespeichert ([route.ts:10](../src/app/api/admin/settings/route.ts#L10)),
+  aber nicht gelesen.
+- [ ] Soll: MobyGames als zweite Quelle für Cover und Treffer von Spielen, mit derselben
+  Regionsreihenfolge wie 1.14.
+- [ ] Vorher klären: Nutzungsbedingungen und Abfragegrenzen der Schnittstelle, ob sie Regionen je Cover
+  liefert.
+- Herausgelöst aus 1.14 am 01.12.2026, weil der Zugang fehlt und die Regionen ohne ihn fertig werden.
 
 ## Beim Abgleich nicht aufgenommen
 

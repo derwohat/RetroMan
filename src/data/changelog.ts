@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.14.0",
+    date: "01.12.2026",
+    changes: [
+      "**Spiele-Treffer und Cover passend zur eigenen Region.** Ein Spiel erschien je nach Land mit anderer Hülle und manchmal anderem Titel. Die Suche beim Anlegen eines Eintrags und die Cover-Auswahl zeigen jetzt zuerst die Ausgabe deiner Region, darunter „Region unbekannt“ (rund die Hälfte der Einträge in TheGamesDB hat keine Angabe, sie werden deshalb nie ausgeblendet), und die übrigen Regionen sind zugeklappt unter „Weitere Regionen“. Zur Wahl stehen drei Zonen: PAL-EU (Europa), NTSC-U (Nordamerika) und NTSC-J (Japan)",
+      "**Die Region stellst du im Profil ein und kannst sie je Spiele-Sammlung ändern.** Im Profil gibt es unter „Sprache“ ein neues Feld „Region“, Standard ist PAL-EU. In einer Spiele-Sammlung zeigt ein Knopf „Region“ neben „Felder“ die gerade gültige Region; dort lässt sich für diese Sammlung eine andere wählen, etwa für eine Sammlung mit US-Importen, oder „Wie im Profil“. Die Wahl wird sofort gespeichert. Andere Medienarten kennen keine Regionen und bleiben unverändert",
+      "**So wird die Region eines Treffers bestimmt.** TheGamesDB nennt zu jedem Eintrag ein Land und eine Region, die Angaben sind aber lückenhaft und widersprüchlich (die USA stehen mal als NTSC, mal als NTSC-U). Deshalb entscheidet zuerst das Land, die Region nur dort, wo kein Land steht. Eine allgemeine Angabe „NTSC“ ohne Land und „Andere“ gelten als unbekannt, nicht als geraten. Regionen außerhalb der drei Zonen, etwa Australien, stehen unter „Weitere Regionen“",
+      "**Technik:** Keine Datenbank-Migration, die beiden Felder (`preferredRegion`, `regionOverride`) gab es schon. Die Region kommt auf dem Server aus dem Konto und der Sammlung, nie aus einem Wert, den der Browser mitschickt; es werden nur die drei bekannten Zonen angenommen. Die Trefferzahl zählt jetzt nur eigene und unbekannte Treffer, die zugeklappten Regionen werden nicht abgeschnitten. Neue Tests in der CI für die Regionslogik. MobyGames als zweite Cover-Quelle ist als eigener Punkt 1.18 eingeplant und wartet auf einen Zugang",
+    ],
+  },
+  {
     version: "1.13.0",
     date: "30.11.2026",
     changes: [
