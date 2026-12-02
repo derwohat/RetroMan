@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
+import { removeFilesQuietly } from "@/lib/uploads/itemFiles";
 async function getUserId(): Promise<string | null> {
   if (authBypassEnabled()) {
     const user = await prisma.user.findFirst({ where: { deletedAt: null }, orderBy: { createdAt: "asc" } });
@@ -52,6 +53,9 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const item = await prisma.item.findFirst({ where: { id, userId } });
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+  // The photo of the case goes with the grading it belongs to.
+  const grading = await prisma.gradingInfo.findFirst({ where: { itemId: id }, select: { caseImagePath: true } });
   await prisma.gradingInfo.deleteMany({ where: { itemId: id } });
+  if (grading?.caseImagePath) await removeFilesQuietly([grading.caseImagePath]);
   return NextResponse.json({ success: true });
 }

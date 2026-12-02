@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserId } from "@/lib/api/auth";
 import { prisma } from "@/lib/db/prisma";
+import { collectItemFileUrls, removeFilesQuietly } from "@/lib/uploads/itemFiles";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -52,7 +53,11 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   }
 
   try {
+    // The entries go with the collection through the database's cascade; their
+    // files (images, photo of a grading case) did not and stayed on the disk.
+    const urls = await collectItemFileUrls({ collectionId: id, userId });
     await prisma.collection.delete({ where: { id } });
+    await removeFilesQuietly(urls);
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Fehler beim Löschen." }, { status: 500 });

@@ -22,6 +22,9 @@ damit ein Eintrag nicht aus zwanzig Feldern von Hand besteht.
   für eine Sammlung mit US-Importen
 - **Zustand, Kaufdatum, Kaufpreis, Stückzahl, Notizen**, Bewertung und frei
   vergebbare Schlagworte
+- **Grading mit Foto der Hülle:** Dienst, Wertung und Datum eines bewerteten Stücks,
+  dazu ein Foto des Gehäuses, das sich direkt im Eintrag hochladen, ersetzen und
+  entfernen lässt
 - **Mehrbenutzerbetrieb** mit getrennten Sammlungen, Rollen und optionaler
   Zwei-Faktor-Anmeldung (TOTP)
 - **Import und Export** der eigenen Bestände. Der Import nimmt auch Tabellen aus
@@ -154,8 +157,8 @@ Gesetzt werden sie in der Compose-Datei (Abschnitt `app:` → `environment:`).
 | `LOG_MAX_SIZE`, `LOG_MAX_FILES` | nein | Grenzen des Container-Logs, Vorgabe 10 MB × 3 |
 
 **API-Schlüssel gehören nicht hierher.** Die Zugänge zu den Medien-Datenbanken
-(TMDB, Discogs, IGDB, TheGamesDB, MobyGames, OMDb, ComicVine, Google Books,
-PriceCharting) trägt ein Administrator in der Oberfläche ein; sie liegen
+(TMDB, Discogs, IGDB, TheGamesDB, MobyGames, OMDb, ComicVine, Google Books)
+trägt ein Administrator in der Oberfläche ein; sie liegen
 verschlüsselt in der Datenbank. Ohne Schlüssel funktioniert RetroMan
 vollständig, nur die automatische Suche fällt auf die frei zugänglichen
 Quellen zurück.

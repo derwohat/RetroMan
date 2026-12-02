@@ -267,7 +267,11 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   Treffer geprüft). Nur Spiele; die übrigen Medienarten kennen keine Regionen.
 - Grundlage: `PLAN.md:47` und `:63`.
 
-### 1.15 — Marktwert der Spiele über PriceCharting
+### ~~1.15 — Marktwert der Spiele über PriceCharting~~ <span style="color:red">(02.12.2026, gestrichen)</span>
+
+- **Gestrichen am 02.12.2026 (Dennis):** <span style="color:red">(02.12.2026)</span> **keine kostenpflichtigen Abos in RetroMan.** Die Schnittstelle von PriceCharting gibt es nur mit dem Abo „Legendary“
+  (siehe unten), und sie liefert ohnehin nur Dollar. Die Nummer 1.15 bleibt frei, keine andere Version rückt auf (wie bei 1.11).
+  Der Schlüssel `pricechartingKey` in den App-Einstellungen bleibt vorerst ungenutzt. **Regel für künftige Quellen:** nur Dienste mit kostenlosem Zugang; vor jeder neuen Quelle klären, ob er kostenlos ist und bleibt.
 
 - [ ] Wartet auf: einen Zugang zu PriceCharting (Schlüssel).
 - [ ] Ist: `pricechartingKey` wird gespeichert, nichts liest ihn.
@@ -374,12 +378,15 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   einer geteilten oder eigenen Gruppe), fremder Eintrag → 404. Gegenprobe: 11 Prüfungen, vorher gegen 1.16.0 das Gegenteil.
   Dazu die Statusspalte der Importvorschau breiter (Fehlertexte brachen auf vier Zeilen um).
 
-### 1.17 — Foto der Grading-Hülle <span style="color:red">(02.12.2026, entschieden: ein Foto, wie das Feld es vorsieht)</span>
+### 1.17 — Foto der Grading-Hülle <span style="color:red">(02.12.2026, entschieden: ein Foto, wie das Feld es vorsieht)</span> <span style="color:red">(erledigt 02.12.2026, v1.17.0)</span>
 
-- [ ] Ist: `GradingInfo.caseImagePath` ([schema.prisma:345](../prisma/schema.prisma#L345)) ist
+- [x] Ist: `GradingInfo.caseImagePath` ([schema.prisma:345](../prisma/schema.prisma#L345)) ist
   angelegt, aber ohne Verwendung; die Note selbst lässt sich schon eintragen.
-- [ ] Soll: Foto der Hülle über den seit 1.4 geschützten Bildweg hochladen und im Eintrag zeigen.
+- [x] Soll: Foto der Hülle über den seit 1.4 geschützten Bildweg hochladen und im Eintrag zeigen. <span style="color:red">(02.12.2026, Variante A „Foto neben der Note“, Route [grading/photo/route.ts](../src/app/api/items/[id]/grading/photo/route.ts))</span>
 - Entschieden am 02.12.2026 <span style="color:red">(02.12.2026)</span>: **ein** Foto je Eintrag (`caseImagePath` ist ein einzelner Pfad), keine Migration; Hochladen über den geschützten Bildweg, im Grading-Block zeigen, ersetzen und löschen; beim Löschen des Eintrags und der Datei darf nichts liegen bleiben.
+- **Umgesetzt, mit Zusätzen** <span style="color:red">(02.12.2026)</span>: Was eine Datei ist, entscheidet ihr Inhalt (erste Bytes), nicht Name oder Typangabe; die Größe wird über die **ganze Anfrage**
+  begrenzt, weil Next Anfragen im Proxy nur bis 10 MB puffert und darüber still abschneidet. Das Foto fällt mit Wertung, Eintrag und Konto-Löschung weg; **neu aufgeräumt wird auch
+  beim Löschen einer Sammlung**: Dort blieben bisher alle Bilddateien der Einträge auf dem Server liegen (Fund beim Lesen). Bereits verwaiste Dateien werden nicht bereinigt.
 - Grundlage: `PLAN.md:249`.
 
 ### 1.19 — Status „Verkauft“ mit Verkaufspreis und -datum <span style="color:red">(02.12.2026, neu)</span>
@@ -400,7 +407,7 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
 - [ ] Soll: MobyGames als zweite Quelle für Cover und Treffer von Spielen, mit derselben
   Regionsreihenfolge wie 1.14.
 - [ ] Vorher klären: Nutzungsbedingungen und Abfragegrenzen der Schnittstelle, ob sie Regionen je Cover
-  liefert.
+  liefert, **und ob der Zugang kostenlos ist** <span style="color:red">(02.12.2026, keine bezahlten Abos in RetroMan; ist er es nicht, entfällt 1.18)</span>.
 - Herausgelöst aus 1.14 am 01.12.2026, weil der Zugang fehlt und die Regionen ohne ihn fertig werden.
 
 ## Beim Abgleich nicht aufgenommen

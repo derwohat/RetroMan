@@ -15,7 +15,15 @@
  * of value".
  */
 
-/** API keys and secrets; stored encrypted and never sent back to the client. */
+/**
+ * API keys and secrets; stored encrypted and never sent back to the client.
+ *
+ * `pricechartingKey` stays listed although nothing reads it any more (the
+ * price source was dropped on 02.12.2026: its API is a paid subscription, and
+ * RetroMan uses no paid services). The list is also what makes the settings
+ * answer report an encrypted column as set / not set; without the entry a
+ * stored value would be sent to the browser as it lies in the database.
+ */
 export const ENCRYPTED_FIELDS = [
   "tmdbApiKey", "igdbClientId", "igdbSecret",
   "discogsApiKey", "pricechartingKey", "theGamesDbKey", "mobyGamesKey",

@@ -65,7 +65,7 @@ type ItemDetail = {
   collection: Collection;
 };
 
-type GradingInfo = { id: string; service: string; score: string; gradedAt: string | null };
+type GradingInfo = { id: string; service: string; score: string; gradedAt: string | null; caseImagePath: string | null };
 type CoverResult = { url: string; label: string; source: string } & RegionTagged;
 
 const STANDARD_GROUP_NAMES = ["Shops", "Lagerort"];
@@ -390,6 +390,10 @@ export default function ItemDetailPage() {
 
   const [deleteImageId, setDeleteImageId] = useState<string | null>(null);
   const [confirmGradingDel, setConfirmGradingDel] = useState(false);
+  const [confirmCasePhotoDel, setConfirmCasePhotoDel] = useState(false);
+  const [casePhotoBusy, setCasePhotoBusy] = useState(false);
+  const [casePhotoError, setCasePhotoError] = useState("");
+  const casePhotoRef = useRef<HTMLInputElement>(null);
 
   const itemImpact = useDeleteImpact(confirmDel ? { type: "item", id: itemId } : null);
   const [gradingEdit, setGradingEdit] = useState(false);
@@ -470,6 +474,33 @@ export default function ItemDetailPage() {
       setGradingEdit(false);
     }
     setGradingSaving(false);
+  }
+
+  /** Photo of the grading case (1.17): saved at once, like the other switches of the page. */
+  async function uploadCasePhoto(file: File) {
+    setCasePhotoBusy(true);
+    setCasePhotoError("");
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch(`/api/items/${itemId}/grading/photo`, { method: "POST", body });
+      if (!res.ok) throw new Error(await errorText(res, t.item.gradingPhotoError));
+      const data: unknown = await res.json();
+      const path = typeof data === "object" && data !== null ? (data as { caseImagePath?: unknown }).caseImagePath : null;
+      if (typeof path !== "string") throw new Error(t.item.gradingPhotoError);
+      setItem((p) => (p && p.grading ? { ...p, grading: { ...p.grading, caseImagePath: path } } : p));
+    } catch (e) {
+      setCasePhotoError(e instanceof Error ? e.message : t.item.gradingPhotoError);
+    } finally {
+      setCasePhotoBusy(false);
+    }
+  }
+
+  async function removeCasePhoto() {
+    const res = await fetch(`/api/items/${itemId}/grading/photo`, { method: "DELETE" });
+    if (!res.ok) throw new Error(await errorText(res, t.common.error));
+    setItem((p) => (p && p.grading ? { ...p, grading: { ...p.grading, caseImagePath: null } } : p));
+    setConfirmCasePhotoDel(false);
   }
 
   async function deleteGrading() {
@@ -949,23 +980,73 @@ export default function ItemDetailPage() {
           )}
 
           {!gradingEdit && item.grading && (
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingService}</dt>
-                <dd className="font-medium text-foreground">{item.grading.service}</dd>
+            <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-3.5">
+              {/* Variant A "photo beside the grade" (chosen 02.12.2026): the portrait case gets its own column. */}
+              <div>
+                {item.grading.caseImagePath ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.grading.caseImagePath}
+                      alt={t.item.gradingPhotoAlt}
+                      className="h-32 w-24 cursor-zoom-in rounded-lg border border-border bg-muted object-contain p-1 transition hover:opacity-90"
+                      onClick={() => setLightboxUrl(item.grading?.caseImagePath ?? null)}
+                    />
+                    <div className="mt-1.5 flex justify-center gap-2">
+                      <button type="button" onClick={() => casePhotoRef.current?.click()} disabled={casePhotoBusy} className="text-[10px] text-muted-foreground hover:text-primary transition disabled:opacity-50">
+                        {casePhotoBusy ? t.item.gradingPhotoUploading : t.item.gradingPhotoChange}
+                      </button>
+                      <button type="button" onClick={() => setConfirmCasePhotoDel(true)} className="text-[10px] text-muted-foreground hover:text-destructive-text transition">
+                        {t.common.remove}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => casePhotoRef.current?.click()}
+                    disabled={casePhotoBusy}
+                    className="grid h-32 w-24 place-items-center gap-0.5 rounded-lg border border-dashed border-border p-1 text-center text-[11px] text-muted-foreground transition hover:border-primary hover:text-primary disabled:opacity-50"
+                  >
+                    <span aria-hidden className="text-xl leading-none text-accent">+</span>
+                    {casePhotoBusy ? t.item.gradingPhotoUploading : t.item.gradingPhotoAdd}
+                  </button>
+                )}
+                <input
+                  ref={casePhotoRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  aria-label={t.item.gradingPhotoAdd}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void uploadCasePhoto(f);
+                    e.target.value = "";
+                  }}
+                />
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingScore}</dt>
-                <dd className="font-medium text-primary neon-glow">{item.grading.score}</dd>
-              </div>
-              {item.grading.gradedAt && (
-                <div className="flex justify-between">
-                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingDate}</dt>
-                  <dd className="text-muted-foreground">{formatDate(item.grading.gradedAt, locale)}</dd>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingService}</dt>
+                  <dd className="font-medium text-foreground">{item.grading.service}</dd>
                 </div>
-              )}
-            </dl>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingScore}</dt>
+                  <dd className="font-medium text-primary neon-glow">{item.grading.score}</dd>
+                </div>
+                {item.grading.gradedAt && (
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingDate}</dt>
+                    <dd className="text-muted-foreground">{formatDate(item.grading.gradedAt, locale)}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
           )}
+          {!gradingEdit && item.grading && !item.grading.caseImagePath && !casePhotoError && (
+            <p className="text-[10.5px] text-muted-foreground/70">{t.item.gradingPhotoHint}</p>
+          )}
+          {casePhotoError && <p role="alert" className="text-xs text-destructive-text">{casePhotoError}</p>}
 
           {gradingEdit && (
             <div className="space-y-3">
@@ -1064,6 +1145,15 @@ export default function ItemDetailPage() {
         confirmLabel={t.danger.deleteImage}
         onConfirm={removeExtraImage}
         onCancel={() => setDeleteImageId(null)}
+      />
+
+      <DangerZone
+        open={confirmCasePhotoDel}
+        subject={item.title}
+        description={t.danger.casePhoto}
+        confirmLabel={t.danger.deleteCasePhoto}
+        onConfirm={removeCasePhoto}
+        onCancel={() => setConfirmCasePhotoDel(false)}
       />
 
       <DangerZone

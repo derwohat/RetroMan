@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.17.0",
+    date: "02.12.2026",
+    changes: [
+      "**Foto der Grading-Hülle.** Im Grading-Block eines Eintrags steht neben Dienst, Wertung und Datum jetzt ein Foto des Gehäuses. Es lässt sich direkt im Block hochladen (auf dem Handy mit der Kamera oder aus den Fotos), ersetzen und entfernen; ein Klick zeigt es groß. Ein Foto je Eintrag, JPEG, PNG, WebP oder GIF bis 10 MB. Das Foto setzt voraus, dass Dienst und Wertung schon eingetragen sind. Es liegt wie alle Bilder hinter der Anmeldung.",
+      "**Aufgeräumt: Dateien verschwinden mit dem, wozu sie gehören.** Beim Entfernen des Fotos, der Wertung, des Eintrags und beim endgültigen Löschen eines Kontos wird auch die Datei gelöscht. **Behoben:** Beim Löschen einer ganzen Sammlung blieben die Bilddateien ihrer Einträge bisher auf dem Server liegen, jetzt werden sie mit entfernt. Dateien, die bei früheren Löschungen liegen geblieben sind, werden nicht von selbst bereinigt.",
+      "**Sicherheit: Was eine Datei ist, entscheidet ihr Inhalt.** Für das Hüllenfoto prüft der Server die ersten Bytes (JPEG, PNG, WebP, GIF), nicht den Dateinamen und nicht die Typangabe des Browsers; die Endung der gespeicherten Datei richtet sich danach. Eine HTML- oder SVG-Datei mit Bildnamen wird abgewiesen. Die Größe wird über die ganze Anfrage begrenzt, weil der Server größere Anfragen sonst still abschneiden würde. Die Adresse des Fotos setzt der Server, nie die Anfrage; hochladen und entfernen geht nur für Einträge des eigenen Kontos.",
+      "**Technik:** Neue Route `/api/items/[id]/grading/photo` (POST, DELETE), Bausteine `src/lib/uploads/sniffImage.ts` (4 Tests, CI-Schritt) und `itemFiles.ts`; das Feld `GradingInfo.caseImagePath` gab es schon, keine Migration, keine neue Abhängigkeit. Außerdem: PriceCharting wird nicht mehr als Quelle geplant (RetroMan nutzt keine kostenpflichtigen Dienste) und steht nicht mehr im README.",
+    ],
+  },
+  {
     version: "1.16.1",
     date: "02.12.2026",
     changes: [

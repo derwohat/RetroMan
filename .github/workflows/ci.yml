@@ -75,6 +75,11 @@ jobs:
       - name: Test table import
         run: node --test src/lib/import/csv.test.mjs src/lib/import/convert.test.mjs src/lib/import/structure.test.mjs src/lib/import/plan.test.mjs
 
+      # Uploads (1.17): what a file is comes from its first bytes, not from the
+      # name or the type the sender claims.
+      - name: Test image detection
+        run: node --test src/lib/uploads/sniffImage.test.mjs
+
       - name: Validate Prisma schema
         run: npx prisma validate
         env:

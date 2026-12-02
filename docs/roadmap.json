@@ -485,17 +485,6 @@
     },
     {
       "phase": "Geplant",
-      "version": "1.15",
-      "kind": "milestone",
-      "status": "open",
-      "short": "Marktwert der Spiele über PriceCharting",
-      "long": "PriceCharting kennt aktuelle Marktpreise für Spiele, auch für europäische Fassungen. RetroMan holt den Wert zu jedem Spiel und zeigt in der Statistik, was die Sammlung heute wert ist – neben dem, was sie gekostet hat.",
-      "date": "",
-      "blockedBy": "braucht einen Zugang zu PriceCharting (Schlüssel)",
-      "source": "PLAN.md:39 (Pricecharting) und Statistiken (Gesamtwert); src/app/api/admin/settings/route.ts:10 speichert den Schlüssel, nichts liest ihn"
-    },
-    {
-      "phase": "Geplant",
       "version": "1.16",
       "kind": "milestone",
       "status": "done",
@@ -518,11 +507,11 @@
       "phase": "Geplant",
       "version": "1.17",
       "kind": "milestone",
-      "status": "open",
+      "status": "done",
       "short": "Foto der Grading-Hülle hochladen",
       "long": "Bewertete Sammlerstücke stecken in einer versiegelten Hülle mit Note (Grading, etwa von WATA oder VGA). Die Note lässt sich schon eintragen; dazu kommt ein Foto der Hülle als Nachweis.",
-      "date": "",
-      "source": "PLAN.md:249 (Foto des Cases); prisma/schema.prisma:345 caseImagePath ohne Verwendung"
+      "date": "2026-12-02",
+      "source": "PLAN.md:249 (Foto des Cases); prisma/schema.prisma:345 caseImagePath ohne Verwendung; Version 1.17.0, src/app/api/items/[id]/grading/photo/route.ts"
     },
     {
       "phase": "Geplant",
@@ -532,11 +521,11 @@
       "short": "MobyGames als weitere Cover-Quelle",
       "long": "Für Spiele soll neben TheGamesDB eine zweite Datenbank Cover und Treffer liefern: MobyGames. Sie wird genauso nach der eigenen Region geordnet wie die Treffer aus 1.14.",
       "date": "",
-      "blockedBy": "braucht einen Zugang zu MobyGames (Schlüssel)",
+      "blockedBy": "braucht einen Zugang zu MobyGames (Schlüssel) und muss kostenlos sein (keine bezahlten Abos in RetroMan)",
       "source": "docs/Roadmap.md 1.18 (aus 1.14 herausgelöst am 01.12.2026); src/app/api/admin/settings/route.ts:10 speichert den Schlüssel, nichts liest ihn",
       "change": {
-        "type": "added",
-        "date": "2026-12-01"
+        "type": "changed",
+        "date": "2026-12-02"
       }
     },
     {

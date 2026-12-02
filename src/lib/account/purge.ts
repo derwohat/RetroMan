@@ -36,6 +36,12 @@ export async function purgeDueAccounts(now: Date): Promise<PurgeSummary> {
         await removeUploadedFile(image.url);
         await removeUploadedFile(image.filePath);
       }
+      // The photo of a grading case is a file of the account, too (1.17).
+      const cases = await prisma.gradingInfo.findMany({
+        where: { item: { userId: id }, caseImagePath: { not: null } },
+        select: { caseImagePath: true },
+      });
+      for (const grading of cases) await removeUploadedFile(grading.caseImagePath);
       // Conditional again: an account restored in the meantime has lost both
       // fields and is no longer matched.
       const deleted = await prisma.user.deleteMany({

@@ -1,26 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { unlink } from "fs/promises";
-import { join } from "path";
-import { existsSync } from "fs";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
 import { parseItemFields } from "@/lib/api/itemFields";
 import { checkLinkedFieldValues } from "@/lib/tags/linkedField";
 import { checkCustomFieldIds, checkTagLinks } from "@/lib/api/itemRefs";
-
-const UPLOAD_DIR =
-  process.env.NODE_ENV === "production"
-    ? "/app/uploads"
-    : join(process.cwd(), "public", "uploads");
-
-async function deleteUploadFile(url: string) {
-  if (!url.startsWith("/api/uploads/") && !url.startsWith("/uploads/")) return;
-  const filename = url.split("/").pop();
-  if (!filename || filename.includes("..")) return;
-  const filePath = join(UPLOAD_DIR, filename);
-  if (existsSync(filePath)) await unlink(filePath).catch(() => {});
-}
+import { collectItemFileUrls, removeFilesQuietly } from "@/lib/uploads/itemFiles";
 
 async function getUserId(): Promise<string | null> {
   if (authBypassEnabled()) {
@@ -168,13 +153,11 @@ export async function DELETE(
 
   const { id } = await params;
 
-  const item = await prisma.item.findFirst({ where: { id, userId }, include: { images: true } });
-  if (item) {
-    for (const img of item.images) {
-      await deleteUploadFile(img.url ?? img.filePath ?? "");
-    }
-  }
+  // The files of the entry (its images and the photo of a grading case) are
+  // collected first, because their addresses go with the rows.
+  const urls = await collectItemFileUrls({ id, userId });
 
   await prisma.item.delete({ where: { id, userId } });
+  await removeFilesQuietly(urls);
   return NextResponse.json({ success: true });
 }
