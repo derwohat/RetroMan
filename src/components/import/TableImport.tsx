@@ -666,7 +666,7 @@ export function TableImport(): ReactNode {
             <thead>
               <tr>
                 <th className="sticky top-0 z-10 w-8 bg-muted px-2 py-1.5" />
-                <th className="sticky top-0 z-10 min-w-[11rem] bg-muted px-2 py-1.5 text-left font-medium text-muted-foreground">{ti.colStatus}</th>
+                <th className="sticky top-0 z-10 min-w-[16rem] bg-muted px-2 py-1.5 text-left font-medium text-muted-foreground">{ti.colStatus}</th>
                 <th className="sticky top-0 z-10 bg-muted px-2 py-1.5 text-left font-medium text-muted-foreground">{ti.colLine}</th>
                 {mappedColumns.map((i) => {
                   const tg = targets[i];

@@ -506,6 +506,16 @@
     },
     {
       "phase": "Geplant",
+      "version": "1.16.1",
+      "kind": "patch",
+      "status": "done",
+      "short": "Fremde Felder und Schlagworte werden abgewiesen",
+      "long": "Beim Bearbeiten eines Eintrags konnte ein Konto einen Wert in ein Feld einer fremden Sammlung schreiben und dessen Namen zurücklesen; ein fremder Eintrag antwortete mit einem Fehler statt mit „nicht gefunden“. Jetzt prüft RetroMan, dass Felder und Schlagworte zur eigenen Sammlung gehören. Das betraf nur Instanzen mit mehreren Konten.",
+      "date": "2026-12-02",
+      "source": "src/lib/api/itemRefs.ts; Gegenprobe mit zwei Konten, 11 Prüfungen; Version 1.16.1"
+    },
+    {
+      "phase": "Geplant",
       "version": "1.17",
       "kind": "milestone",
       "status": "open",
@@ -527,6 +537,20 @@
       "change": {
         "type": "added",
         "date": "2026-12-01"
+      }
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.19",
+      "kind": "milestone",
+      "status": "open",
+      "short": "Status „Verkauft“ mit Verkaufspreis und -datum",
+      "long": "Verkaufte Sachen sollen als verkauft gelten: Sie zählen nicht mehr zum Bestand und zum Gesamtwert, bleiben aber auffindbar, und die Statistik zeigt, was der Verkauf gebracht hat. Bisher stehen sie als normale Einträge im Bestand, ihre Verkaufsdaten liegen in eigenen Feldern.",
+      "date": "",
+      "source": "docs/Roadmap.md 1.19 (Fund beim Import 1.16 mit gaming.csv, entschieden am 02.12.2026)",
+      "change": {
+        "type": "added",
+        "date": "2026-12-02"
       }
     }
   ]

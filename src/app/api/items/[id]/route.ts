@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
 import { parseItemFields } from "@/lib/api/itemFields";
 import { checkLinkedFieldValues } from "@/lib/tags/linkedField";
+import { checkCustomFieldIds, checkTagLinks } from "@/lib/api/itemRefs";
 
 const UPLOAD_DIR =
   process.env.NODE_ENV === "production"
@@ -91,10 +92,28 @@ export async function PATCH(
     return NextResponse.json({ error: listen.message, field: listen.field }, { status: 422 });
   }
 
+  // Security-relevant: whose entry is this, and do the ids it carries belong to
+  // this person? A foreign entry answered 500 from the update below (nothing
+  // was changed); it is "not found". Field and tag ids are checked before
+  // anything is written (up to 1.16.0 an id of someone else's field was stored
+  // on one's own entry and its name came back with the answer).
+  const own = await prisma.item.findFirst({ where: { id, userId }, select: { collectionId: true } });
+  if (!own) return NextResponse.json({ error: "Nicht gefunden" }, { status: 404 });
+  if (Array.isArray(customFieldsInput)) {
+    const ids = (customFieldsInput as Array<{ fieldId?: unknown }>).map((cf) => cf?.fieldId).filter((x): x is string => typeof x === "string");
+    const fieldCheck = await checkCustomFieldIds(own.collectionId, ids);
+    if (!fieldCheck.ok) return NextResponse.json({ error: fieldCheck.message }, { status: 422 });
+  }
+  let tagLinks: Array<{ tagValueId: string; groupId: string }> = [];
+  if (Array.isArray(tags)) {
+    const tagCheck = await checkTagLinks(userId, tags);
+    if (!tagCheck.ok) return NextResponse.json({ error: tagCheck.message }, { status: 422 });
+    tagLinks = tagCheck.links;
+  }
+
   // tags as array of { tagValueId, groupId }
   let tagsUpdate = {};
   if (Array.isArray(tags)) {
-    const tagLinks: Array<{ tagValueId: string; groupId: string }> = tags;
     tagsUpdate = {
       tags: {
         deleteMany: {},

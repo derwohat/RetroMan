@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
 import { parseItemFields } from "@/lib/api/itemFields";
 import { checkLinkedFieldValues } from "@/lib/tags/linkedField";
+import { checkTagLinks } from "@/lib/api/itemRefs";
 
 async function getUserId(): Promise<string | null> {
   if (authBypassEnabled()) {
@@ -100,7 +101,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: listen.message, field: listen.field }, { status: 422 });
   }
 
-  const tagLinks: Array<{ tagValueId: string; groupId: string }> = Array.isArray(tags) ? tags : [];
+  // The tag ids come from the request: only values of shared groups or of the
+  // caller's own (the same rule as when an entry is edited).
+  let tagLinks: Array<{ tagValueId: string; groupId: string }> = [];
+  if (Array.isArray(tags)) {
+    const tagCheck = await checkTagLinks(userId, tags);
+    if (!tagCheck.ok) return NextResponse.json({ error: tagCheck.message }, { status: 422 });
+    tagLinks = tagCheck.links;
+  }
 
   try {
     const item = await prisma.item.create({

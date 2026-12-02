@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.16.1",
+    date: "02.12.2026",
+    changes: [
+      "**Sicherheit: Felder und Schlagworte eines Eintrags müssen zur eigenen Sammlung gehören.** Beim Bearbeiten eines Eintrags wurden Werte eigener Felder anhand einer Feld-Nummer gespeichert, ohne zu prüfen, ob das Feld zur Sammlung des Eintrags gehört. Ein zweites Konto konnte so einen Wert in ein Feld der Sammlung einer anderen Person schreiben und danach Name und Sammlung dieses Feldes zurücklesen. Schlagworte wurden beim Anlegen und Bearbeiten ebenso ungeprüft angehängt. Beides wird jetzt abgewiesen. Die Nummern sind nicht erratbar, aber eine einmal bekannt gewordene (ein Export, ein weitergegebenes Bildschirmfoto) darf nichts öffnen. Das betraf nur Instanzen mit mehreren Konten.",
+      "**Behoben: Ein fremder Eintrag antwortete mit einem Fehler statt mit „Nicht gefunden“.** Das Bearbeiten eines Eintrags einer anderen Person änderte nichts, die Route antwortete aber mit Fehler 500.",
+      "**Besser lesbar: Fehlerzeilen in der Importvorschau.** Die Statusspalte ist breiter, die Fehlertexte brachen sonst auf vier Zeilen um.",
+      "**Technik:** Neuer Baustein `src/lib/api/itemRefs.ts`, benutzt von `POST /api/items` und `PATCH /api/items/[id]`; geteilte Schlagwort-Gruppen (die vorgegebenen) und eigene bleiben erlaubt. Gegenprobe mit zwei Konten: 11 Prüfungen, gegen 1.16.0 gespeichert und zurückgelesen, jetzt 422. Keine Migration, keine neue Abhängigkeit.",
+    ],
+  },
+  {
     version: "1.16.0",
     date: "02.12.2026",
     changes: [

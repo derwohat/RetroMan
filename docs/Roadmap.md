@@ -274,6 +274,21 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
 - [ ] Soll: Marktwert je Spiel holen und zwischenspeichern; die Statistik zeigt „Wert heute“ neben
   dem Kaufpreis.
 - [ ] Vorher klären: Nutzungsbedingungen der Schnittstelle, wie oft aktualisiert wird.
+- **Kosten** <span style="color:red">(02.12.2026)</span>: Die Schnittstelle gibt es nur mit dem Abo „Legendary“ (Preisseite: 49 US-Dollar im Monat, Seite mehrere Jahre alt, Betrag vor dem
+  Abschluss prüfen); „Free“ und „Collector“ haben keinen Zugang, kostenlose Schlüssel gibt es nicht. Das Abo braucht Dennis' Entscheidung, bevor 1.15 gebaut wird.
+- **Anforderung von Dennis, 02.12.2026** <span style="color:red">(02.12.2026)</span>: PriceCharting zeigt nur die amerikanischen Preise, gebraucht werden deutsche oder europäische (Euro).
+  Recherche am 02.12.2026 (Webseiten von PriceCharting, nicht die Schnittstelle selbst ausprobiert, es fehlt der Schlüssel):
+  - Preise sind **US-Dollar**; die Seite hat einen Währungsumschalter, ob die Schnittstelle eine Währung oder Region als Parameter
+    kennt, ist **nicht belegt** (die Dokumentation nennt keinen).
+  - PriceCharting führt **PAL-Ausgaben als eigene Einträge** („PAL Playstation 5“ usw.), die Preise stammen aus verkauften Angeboten
+    auf eBay und anderen Märkten. Ein Spiel hat also eine eigene PAL-Zeile mit europäischer Preisbasis, nur in Dollar angegeben.
+  - Lizenz: Schnittstelle und CSV sind **nur für den internen Gebrauch**; Weitergabe an Dritte oder Einbau in eine Anwendung, die
+    andere nutzen, braucht eine kommerzielle Lizenz. Zum Zwischenspeichern steht dort nichts. Für eine selbst betriebene Instanz
+    eines Haushalts liegt „intern“ nahe, bei einer Instanz für mehrere Personen ist es offen.
+  - Ein **Euro-Preisführer mit Schnittstelle** (für Retro-Spiele, PAL) wurde nicht gefunden.
+  - Mögliche Wege: (A) PAL-Zeilen von PriceCharting holen und mit dem Referenzkurs der EZB in Euro umrechnen, in der Oberfläche als
+    „umgerechnet“ gekennzeichnet; (B) nur ein von Hand gepflegtes Feld „Marktwert“ ohne Schnittstelle; (C) 1.15 zurückstellen, bis
+    eine Euro-Quelle gefunden ist. ~~Noch nicht entschieden.~~ <span style="color:red">(02.12.2026, entschieden: Weg A. PAL-Zeilen holen, mit dem EZB-Referenzkurs in Euro umrechnen, als „umgerechnet“ kennzeichnen. Vor dem Bauen mit dem Schlüssel prüfen: kennt die Schnittstelle PAL, wie wird gecacht, ist die Nutzung der Instanz „intern“ im Sinne der Lizenz.)</span>
 - Grundlage: `PLAN.md:39` und Abschnitt Statistiken (Gesamtwert).
 
 ### 1.16 — Import aus Tabellen mit Spaltenzuordnung <span style="color:red">(01.12.2026, Konzept)</span> <span style="color:red">(erledigt 02.12.2026, v1.16.0)</span>
@@ -348,12 +363,34 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
     nachholen), andere Formate als CSV.
 - Grundlage: `PLAN.md:258`.
 
-### 1.17 — Foto der Grading-Hülle
+### 1.16.1 — Prüfung der Verweise beim Anlegen und Bearbeiten von Einträgen <span style="color:red">(02.12.2026)</span> <span style="color:red">(erledigt 02.12.2026, v1.16.1)</span>
+
+- Fund bei der Gegenprobe mit zwei Konten (02.12.2026): [items/[id]/route.ts](../src/app/api/items/[id]/route.ts) schrieb Feldwerte per
+  Feld-Nummer, ohne zu prüfen, ob das Feld zur Sammlung des Eintrags gehört. Ein zweites Konto legte so einen Wert in ein Feld
+  der Sammlung des Administrators und konnte danach Name und Sammlung dieses Feldes zurücklesen (Antwort 200, Wert gespeichert).
+  Das Bearbeiten eines **fremden** Eintrags änderte nichts, antwortete aber mit 500 statt 404. Schlagworte (`tags`) wurden beim Anlegen
+  und Bearbeiten ebenfalls ungeprüft angehängt.
+- Korrektur: neuer Baustein `src/lib/api/itemRefs.ts` (Feld-Nummern müssen zur Sammlung des Eintrags gehören, Schlagwort-Werte zu
+  einer geteilten oder eigenen Gruppe), fremder Eintrag → 404. Gegenprobe: 11 Prüfungen, vorher gegen 1.16.0 das Gegenteil.
+  Dazu die Statusspalte der Importvorschau breiter (Fehlertexte brachen auf vier Zeilen um).
+
+### 1.17 — Foto der Grading-Hülle <span style="color:red">(02.12.2026, entschieden: ein Foto, wie das Feld es vorsieht)</span>
 
 - [ ] Ist: `GradingInfo.caseImagePath` ([schema.prisma:345](../prisma/schema.prisma#L345)) ist
   angelegt, aber ohne Verwendung; die Note selbst lässt sich schon eintragen.
 - [ ] Soll: Foto der Hülle über den seit 1.4 geschützten Bildweg hochladen und im Eintrag zeigen.
+- Entschieden am 02.12.2026 <span style="color:red">(02.12.2026)</span>: **ein** Foto je Eintrag (`caseImagePath` ist ein einzelner Pfad), keine Migration; Hochladen über den geschützten Bildweg, im Grading-Block zeigen, ersetzen und löschen; beim Löschen des Eintrags und der Datei darf nichts liegen bleiben.
 - Grundlage: `PLAN.md:249`.
+
+### 1.19 — Status „Verkauft“ mit Verkaufspreis und -datum <span style="color:red">(02.12.2026, neu)</span>
+
+- [ ] Ist: `collectionStatus` kennt nur `OWNED` und `WISHLIST`. Verkaufte Geräte (Fund beim Import 1.16 mit `gaming.csv`, fünf Zeilen)
+  stehen mit Status und Verkaufsdaten in eigenen Feldern und zählen als Bestand in Zähler und Statistik.
+- [ ] Soll: dritter Status `SOLD` (Migration), dazu Verkaufspreis und Verkaufsdatum am Eintrag; Verkaufte zählen nicht mehr in Zähler,
+  Bestand und Gesamtwert, sind aber filterbar; die Statistik zeigt den Gewinn (Verkaufspreis minus Kaufpreis).
+- Entschieden am 02.12.2026 <span style="color:red">(02.12.2026)</span>: Variante „Dritter Status plus Verkaufspreis und -datum“. Das Aussehen (Markieren eines Eintrags als verkauft,
+  Filter, Statistik) kommt vor dem Bauen als Artifact mit Varianten.
+- [ ] Vorher klären: Wie werden bereits importierte Verkaufte (Felder „Status“, „Verkauft“, „Datum“) übernommen, von Hand oder per Hilfsfunktion?
 
 ### 1.18 — MobyGames als weitere Cover-Quelle für Spiele <span style="color:red">(01.12.2026, neu)</span>
 
