@@ -69,6 +69,12 @@ jobs:
       - name: Test region logic
         run: node --test src/lib/region/region.test.mjs
 
+      # Table import (1.16): the CSV reader (delimiters, quotes, encodings), the
+      # conversion of cell values, header and heading detection, the column
+      # mapping and the rows it sends to the server.
+      - name: Test table import
+        run: node --test src/lib/import/csv.test.mjs src/lib/import/convert.test.mjs src/lib/import/structure.test.mjs src/lib/import/plan.test.mjs
+
       - name: Validate Prisma schema
         run: npx prisma validate
         env:

@@ -276,12 +276,76 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
 - [ ] Vorher klären: Nutzungsbedingungen der Schnittstelle, wie oft aktualisiert wird.
 - Grundlage: `PLAN.md:39` und Abschnitt Statistiken (Gesamtwert).
 
-### 1.16 — Import aus Tabellen mit Spaltenzuordnung
+### 1.16 — Import aus Tabellen mit Spaltenzuordnung <span style="color:red">(01.12.2026, Konzept)</span> <span style="color:red">(erledigt 02.12.2026, v1.16.0)</span>
 
-- [ ] Ist: [import/route.ts](../src/app/api/import/route.ts) nimmt nur das eigene JSON-Format an.
-- [ ] Soll: CSV hochladen, Spalten der Datei anzeigen, jeder Spalte ein Feld zuordnen (auch eigene
-  Felder), Vorschau, dann importieren.
-- [ ] Vorher klären: eine neue Abhängigkeit zum Lesen von CSV nur nach Absprache.
+- [x] Ist: [import/route.ts](../src/app/api/import/route.ts) nimmt nur das eigene JSON-Format an.
+- [x] Soll: CSV hochladen, Spalten der Datei anzeigen, jeder Spalte ein Feld zuordnen (auch eigene
+  Felder), Vorschau, dann importieren. <span style="color:red">(02.12.2026, umgesetzt als Seite „Import aus einer Tabelle“ unter `/profile/import`, Variante B, Route [import/table/route.ts](../src/app/api/import/table/route.ts))</span>
+- ~~Vorher klären: eine neue Abhängigkeit zum Lesen von CSV nur nach Absprache.~~ <span style="color:red">(01.12.2026, entschieden: keine neue Abhängigkeit)</span>
+- Entschieden am 01.12.2026 <span style="color:red">(01.12.2026)</span>:
+  - **Eigener kleiner CSV-Leser**, keine neue Abhängigkeit. Erkennt Trennzeichen Komma, Semikolon (deutsches Excel) und
+    Tab, Anführungszeichen mit Zeilenumbruch in der Zelle und doppelte Anführungszeichen, ein BOM am Anfang, leere Zeilen.
+  - **Zeichensatz:** UTF-8, bei ungültigen Bytes Windows-1252. Die Vorschau nennt, was erkannt wurde.
+  - **Gelesen wird im Browser.** Vorschau und Spaltenzuordnung brauchen keinen Rundlauf; zum Server gehen nur fertige
+    Zeilen, und **der Server prüft jede Zeile erneut** (nie dem Browser vertrauen).
+  - **Ziel:** eine Zielsammlung wählen (nur eigene, seit 1.14.1); optional eine Spalte „Sammlung“, die je Zeile überschreibt.
+    Ein unbekannter Name wird in der Vorschau markiert, nie still in eine andere Sammlung gelegt.
+  - **Zielfelder:** die festen Felder (Titel, Jahr, Zustand, Status, Kaufpreis, Kaufdatum, Laden, Lagerort, Anzahl, Barcode,
+    Notizen, Beschreibung, Cover-Adresse, Favorit, Wunschliste) **plus die eigenen Felder der gewählten Sammlung**, je Feldtyp
+    geprüft (Zahl, Datum, Auswahl, Ja/Nein, Text). Vorschlag der Zuordnung aus den Spaltennamen, je Import änderbar.
+  - ~~**Doppelte:** gleicher Titel, gleiches Jahr, gleiche Sammlung (Groß-/Kleinschreibung egal). Die Vorschau markiert sie,
+    Standard „überspringen“, umschaltbar auf „trotzdem anlegen“.~~ <span style="color:red">(01.12.2026, ersetzt, siehe „Echte Tabelle“: verglichen wird nur mit dem, was schon in RetroMan liegt)</span>
+  - **Zuordnung wird nicht gemerkt** (keine neue Tabelle, keine Migration).
+- **Echte Tabelle als Vorlage** <span style="color:red">(01.12.2026)</span>: Dennis' Datei `gaming.csv` (Semikolon, Dezimalkomma, `1.999,00 €`, Datum mit Punkten) ist
+  keine flache Tabelle. Aus ihr folgen, entschieden am 01.12.2026:
+  - **Kopfzeile wählbar:** Sie steht dort in Zeile 4; davor Titelzeile mit Legende, Leerzeile und eine Gruppenzeile
+    („PRODUKT / EINKAUF / VERKAUF“). Die Seite rät die Zeile vor (erste Zeile, deren Zellen fast alle gefüllt und danach Daten
+    folgen), die Auswahl ist änderbar. Zeilen davor werden nie importiert.
+  - **Abschnittszeilen** (nur die erste Zelle gefüllt, z. B. „PS5“, „Switch“, „Bücher“) gelten für alle Zeilen darunter.
+    Der Abschnitt wird **Wert in einem Feld** (z. B. eigenes Feld „Plattform“, wählbar wie jede Spalte), und je Abschnitt ist die
+    **Zielsammlung wählbar** (z. B. Abschnitt „Bücher“ → Sammlung „Bücher“, der Rest → „Konsolenspiele“). Eine Abschnittszeile ist nie
+    ein Fehler.
+  - **Leerzeilen** werden still übersprungen. Eine **Summenzeile** („SUMME“ in der ersten Zelle) wird erkannt und vorab
+    abgewählt; in der Vorschau lässt sich jede Zeile an- und abwählen.
+  - **„Neues Feld anlegen“** in der Spaltenauswahl: Name und Typ (Text, Zahl, Datum, Auswahl, Ja/Nein) werden dort festgelegt, das Feld
+    wird beim Import **in derselben Transaktion** zur Sammlung angelegt und gehört danach zu ihr (nur eigene Sammlungen). Für
+    `gaming.csv`: Plattform, Lieferdatum, UVP, Amazon/eBay, Angeboten, Verkauft, Datum, NK, Überw., Gewinn, Status.
+  - **Mehrfach vorkommende Zeilen bleiben einzelne Einträge** (echte Mehrfachexemplare, z. B. dreimal „Horizon Zero Dawn Remastered“).
+    Die **Doppelt-Prüfung vergleicht nur mit dem, was schon in RetroMan liegt**: gleicher Titel, gleiches Jahr und, wenn zugeordnet,
+    gleicher Plattform-Wert (dasselbe Spiel auf PS5 und Switch ist nicht doppelt). Standard „überspringen“, umschaltbar. Zeilen
+    derselben Datei werden nie gegeneinander als doppelt markiert.
+  - **Verkaufte Zeilen** (Status „Verkauft“, hier fünf) werden **übernommen**, Status und Verkaufsdaten stehen in eigenen Feldern.
+    Sie zählen vorerst als Bestand in Zähler und Statistik. Ein echter Status „Verkauft“ ist ein eigener Vorschlag nach 1.16.
+  - **Wertumwandlung zusätzlich:** Euro-Zeichen und Tausenderpunkt im Preis (`1.999,00 €` → 1999.00), Leerzeichen am Rand
+    der Zellen werden abgeschnitten. <span style="color:red">(01.12.2026)</span>
+  - **Umgesetzt abweichend vom Entwurf** <span style="color:red">(02.12.2026)</span>: Der Server legt nur Felder an, für die mindestens eine Zeile der jeweiligen
+    Sammlung einen Wert hat (Entwurf: alle zugeordneten Spalten in jeder Zielsammlung). Mit `gaming.csv`: 9 neue Felder in
+    „Konsolenspiele“, 3 in „Bücher“, zusammen 12 statt 18. Die Vorschau kommt vom Server (Probelauf der echten Prüfung), sie kann
+    vom Import nicht abweichen. Neue Felder sind Text, Zahl oder Datum; Auswahl und Ja/Nein legt der Import nicht an.
+  - **Mit ausgeliefert, Sicherheit** <span style="color:red">(02.12.2026)</span>: Gegenprobe mit zwei Konten fand dieselbe Lücke wie in 1.14.1 im Weg für einzelne Einträge:
+    `POST /api/items` nahm die Sammlungsnummer ungeprüft ([items/route.ts](../src/app/api/items/route.ts)). Gegen 1.14.1 legte ein
+    zweites Konto einen Eintrag in der Sammlung des Administrators an (201, im Zähler dort mitgezählt); jetzt 404. Bereits so
+    angelegte Einträge werden nicht verschoben.
+- Aus der Konzeptprüfung, entschieden am 01.12.2026 <span style="color:red">(01.12.2026)</span>: **ja** zu Fehlerzeilen mit Transaktion, Serverlimits und Wertumwandlung;
+  **nein** zur Härtung des CSV-Exports (bleibt unverändert, siehe unten); der Rest ist Bedienung und Tests:
+  - **Fehlerzeilen vor dem Import sichtbar machen:** jede Zeile mit Zeilennummer und Grund („Jahr ist keine Zahl“,
+    „Titel fehlt“); Fehlerzeilen werden nicht importiert, der Rest läuft in **einer Datenbank-Transaktion** (alles oder nichts
+    für die gültigen Zeilen). Der JSON-Import schluckt Fehler dagegen still als „übersprungen“ und nennt keinen Grund.
+  - **Grenzen auf dem Server:** höchstens 5000 Zeilen (wie der JSON-Import), 5 MB, 100 Spalten, Zellen und Titel mit
+    Längenlimit; Cover-Adressen nur `http(s)`.
+  - **Wertumwandlung:** Dezimalkomma (12,50) und Punkt, Datum TT.MM.JJJJ und JJJJ-MM-TT, Zustand und Status auf Deutsch und
+    Englisch (Mint/Sehr gut/Gut/Gebraucht/Schlecht, CIB/Geöffnet/Versiegelt/Bewertet), Ja/Nein/1/0/true.
+  - **Laden und Lagerort:** unbekannte Werte werden wie im JSON-Import in die Liste eingetragen (Codebook `data-standards.md`
+    Regel 3) und im Ergebnis genannt.
+  - ~~**CSV-Export entschärfen (Formel-Einschleusung):** Zellen, die mit `=`, `+`, `-` oder `@` beginnen, führt Excel als Formel
+    aus. Ein importierter Titel wie `=HYPERLINK(…)` würde im Export zur Formel. Der Export setzt dann ein `'` davor
+    ([export/route.ts](../src/app/api/export/route.ts)). Der Export hat heute keine Absicherung. Eigene kleine Korrektur,
+    nicht Teil von 1.16, falls nicht gewünscht.~~ <span style="color:red">(01.12.2026, nicht gewünscht, der Export bleibt wie er ist)</span>
+  - **Bedienung:** Vorschau und Zuordnung auf dem Handy (390 px) in einem eigenen scrollbaren Bereich, jede Auswahl mit
+    Beschriftung, Texte in de, en, fr; Tests für den Leser (alle Trennzeichen, BOM, Zeilenumbruch in der Zelle, leere Zeilen,
+    Windows-1252), die Wertumwandlung und die Doppelterkennung, dazu ein Ende-zu-Ende-Lauf mit zwei Konten.
+  - **Nicht in 1.16:** Import rückgängig machen, Abgleich mit TheGamesDB/Discogs beim Import (Cover und Beschreibung
+    nachholen), andere Formate als CSV.
 - Grundlage: `PLAN.md:258`.
 
 ### 1.17 — Foto der Grading-Hülle

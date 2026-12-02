@@ -73,8 +73,17 @@ export async function POST(req: NextRequest) {
   // tags as array of { tagValueId, groupId }
   const { collectionId, title, imageUrl, tags, ...rest } = body;
 
-  if (!collectionId || !title?.trim()) {
+  if (!collectionId || typeof collectionId !== "string" || !title?.trim()) {
     return NextResponse.json({ error: "Sammlung und Titel erforderlich." }, { status: 400 });
+  }
+
+  // Security-relevant: the collection id comes from the request. Without this
+  // lookup an entry could be filed in someone else's collection (up to 1.14.1):
+  // it kept the sender's userId, counted in the other person's collection,
+  // never showed in their list, and went with it when they deleted it.
+  const ownCollection = await prisma.collection.findFirst({ where: { id: collectionId, userId }, select: { id: true } });
+  if (!ownCollection) {
+    return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   }
 
   const parsed = parseItemFields(rest);

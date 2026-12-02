@@ -24,7 +24,10 @@ damit ein Eintrag nicht aus zwanzig Feldern von Hand besteht.
   vergebbare Schlagworte
 - **Mehrbenutzerbetrieb** mit getrennten Sammlungen, Rollen und optionaler
   Zwei-Faktor-Anmeldung (TOTP)
-- **Import und Export** der eigenen Bestände
+- **Import und Export** der eigenen Bestände. Der Import nimmt auch Tabellen aus
+  Excel (CSV) an: Spalten den Feldern zuordnen, eigene Felder dabei neu anlegen,
+  Überschriftszeilen wie „PS5“ als Abschnitt lesen, vor dem Import eine Vorschau
+  mit Doppelten und Fehlerzeilen
 - **Dunkles und helles Erscheinungsbild**, Oberfläche auf Deutsch, Englisch
   und Französisch, auf dem Telefon genauso bedienbar wie am Schreibtisch
 

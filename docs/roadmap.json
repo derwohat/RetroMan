@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-12-01",
+  "asOf": "2026-12-02",
   "items": [
     {
       "phase": "Grundbau",
@@ -498,11 +498,11 @@
       "phase": "Geplant",
       "version": "1.16",
       "kind": "milestone",
-      "status": "open",
+      "status": "done",
       "short": "Import aus Tabellen mit Spaltenzuordnung",
-      "long": "Wer seine Sammlung bisher in einer Tabelle geführt hat (Excel, CSV), soll sie direkt übernehmen können: RetroMan zeigt die Spalten der Datei und lässt zuordnen, welche Spalte welches Feld ist. Bisher nimmt der Import nur sein eigenes Format an.",
-      "date": "",
-      "source": "PLAN.md:258 (CSV mit Spalten-Mapping-Dialog); src/app/api/import/route.ts nur JSON"
+      "long": "Wer seine Sammlung bisher in einer Tabelle geführt hat (Excel, CSV), soll sie direkt übernehmen können: RetroMan zeigt die Spalten der Datei und lässt zuordnen, welche Spalte welches Feld ist, auch für die eigenen Felder einer Sammlung, und fehlende Felder lassen sich dabei gleich anlegen. Auch Tabellen mit Überschriftszeilen (etwa je Konsole) und Verkaufsspalten werden verstanden. Vor dem Import zeigt eine Vorschau, was angelegt wird und welche Einträge es schon gibt. Mit ausgeliefert: Ein einzelner Eintrag lässt sich nicht mehr in der Sammlung einer anderen Person anlegen (betraf nur Instanzen mit mehreren Konten).",
+      "date": "2026-12-02",
+      "source": "PLAN.md:258 (CSV mit Spalten-Mapping-Dialog); Version 1.16.0, Seite /profile/import, src/app/api/import/table/route.ts"
     },
     {
       "phase": "Geplant",

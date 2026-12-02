@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, type FormEvent } from "react";
+import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useTranslations } from "@/components/LanguageProvider";
 import { SaveButton, useSaveState } from "@/components/ui/SaveButton";
@@ -377,6 +378,13 @@ export default function ProfilePage() {
                     </pre>
                   </div>
                 </div>
+              </div>
+
+              <div className="border-t border-border pt-4">
+                <p className="text-xs text-muted-foreground mb-3">{t.profile.importTableHint}</p>
+                <Link href="/profile/import" className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
+                  {t.profile.importTableBtn}
+                </Link>
               </div>
             </div>
           </Section>

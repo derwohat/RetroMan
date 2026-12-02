@@ -6,6 +6,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.16.0",
+    date: "02.12.2026",
+    changes: [
+      "**Import aus Tabellen (CSV) mit Spaltenzuordnung.** Wer seine Sammlung in Excel führt, übernimmt die Datei jetzt direkt: Profil › Daten Export & Import › „Aus Tabelle importieren“. RetroMan liest die Datei in deinem Browser (Trennzeichen, UTF-8 oder Windows-1252 werden erkannt), zeigt ihre Spalten und schlägt vor, welche Spalte welches Feld ist. Der Vorschlag prüft auch die Werte, nicht nur den Namen: Eine Spalte „Status“ mit „Lager“ und „Verkauft“ wird nicht zum Status (CIB, versiegelt …), sondern zu einem neuen Feld.",
+      "**Auch Tabellen, die nicht flach sind.** Die Kopfzeile darf irgendwo stehen (Titelzeilen davor werden nicht gelesen), Leerzeilen werden übersprungen, eine Summenzeile ist vorab abgewählt. Überschriftszeilen wie „PS5“ oder „Switch“ gelten für alle Zeilen darunter: Sie werden Wert in einem Feld (etwa „Plattform“), und jeder Abschnitt kann in eine andere Sammlung gehen oder übersprungen werden. Spalten ohne Gegenstück in RetroMan legt der Import als eigene Felder der Sammlung an, mit Name und Typ (Text, Zahl, Datum), und zwar nur, wenn mindestens eine Zeile dort einen Wert hat.",
+      "**Vorschau vor dem Anlegen.** Jede Zeile ist „neu“, „schon vorhanden“ oder hat einen Fehler mit Zeilennummer und Grund, etwa „Kaufdatum: „31.02.2026“ ist kein Datum“. Doppelte werden nur mit dem verglichen, was schon in RetroMan liegt (Titel, Jahr und Plattform): Dasselbe Spiel zweimal in der Datei bleibt zwei Einträge, wie in der Tabelle. Vorhandene werden übersprungen, auf Wunsch trotzdem angelegt. Preise wie „1.999,00 €“, Datum mit Punkten, Ja/Nein sowie Zustand und Status auf Deutsch, Englisch und Französisch werden umgewandelt.",
+      "**Verkaufte Geräte:** RetroMan kennt keinen Status „Verkauft“. Solche Zeilen werden übernommen, Status und Verkaufsdaten stehen in eigenen Feldern; sie zählen vorerst als Bestand in Zähler und Statistik. Ein echter Verkauft-Status wäre eine eigene Funktion.",
+      "**Sicherheit: Einträge lassen sich nicht mehr in die Sammlung einer anderen Person anlegen.** Die Route zum Anlegen eines einzelnen Eintrags nahm die Nummer der Sammlung aus der Anfrage, ohne zu prüfen, wem sie gehört (wie der Import bis 1.14.0). Der Eintrag blieb beim Absender, zählte aber in der fremden Sammlung mit, erschien dort nicht in der Liste und verschwand, wenn die Sammlung gelöscht wurde. Jetzt antwortet die Route mit „Nicht gefunden“. Bereits so angelegte Einträge wurden nicht verschoben.",
+      "**Technik:** Der Server prüft jede Zeile erneut und vertraut dem Browser nicht; nur eigene Sammlungen, höchstens 5000 Zeilen, 5 MB und 100 Spalten je Import. Alle gültigen Zeilen und die neuen Felder entstehen in einer Datenbank-Transaktion, Zeilen mit Fehlern nie. Keine Migration, keine neue Abhängigkeit. **Hinweis:** Der CSV-Export schützt Zellen, die mit `=`, `+`, `-` oder `@` beginnen, weiterhin nicht vor der Formelausführung in Excel; das bleibt wie es ist.",
+    ],
+  },
+  {
     version: "1.14.1",
     date: "01.12.2026",
     changes: [
