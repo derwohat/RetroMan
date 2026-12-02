@@ -49,7 +49,7 @@ const SAMPLE_ROW_LIMIT = 40;
 
 const PROBLEM_CODES: readonly ProblemCode[] = [
   "titleMissing", "tooLong", "notNumber", "notInteger", "notYear", "notDate", "notBool", "negative", "range",
-  "unknownCondition", "unknownStatus", "optionUnknown", "badUrl", "collectionUnknown",
+  "unknownCondition", "unknownStatus", "optionUnknown", "badUrl", "collectionUnknown", "unknownSaleStatus", "saleDataWithoutSold",
 ];
 
 const fill = (template: string, vars: Record<string, string | number>): string =>

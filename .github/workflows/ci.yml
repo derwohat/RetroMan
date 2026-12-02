@@ -80,6 +80,11 @@ jobs:
       - name: Test image detection
         run: node --test src/lib/uploads/sniffImage.test.mjs
 
+      # Sold entries (1.19): what an entry may carry once it is sold, and the
+      # sums the statistics show (exact to the cent, only sold entries).
+      - name: Test sale rules and statistics
+        run: node --test src/lib/api/itemFields.test.mjs src/lib/stats/sales.test.mjs
+
       - name: Validate Prisma schema
         run: npx prisma validate
         env:

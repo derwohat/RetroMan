@@ -87,8 +87,15 @@ test("a column name is only suggested when the values fit it", () => {
   assert.equal(suggestFixed("Preis (€)", ["12,50"]), "purchasePrice");
   assert.equal(suggestFixed("Lagerort", ["Zuhause"]), "location");
   assert.equal(suggestFixed("Shop", ["Versand"]), "store");
-  // The collector's own columns have no match in RetroMan.
-  assert.equal(suggestFixed("Status", ["Lager", "Verkauft"]), null);
+  // The collector's "Status" (Lager, Verkauft) is the status of the sale (1.19), not RetroMan's CIB / sealed.
+  assert.equal(suggestFixed("Status", ["Lager", "Verkauft"]), "saleStatus");
+  assert.equal(suggestFixed("Status", ["CIB", "Versiegelt"]), "itemStatus");
+  assert.equal(suggestFixed("Status", ["Lager", "CIB"]), null);   // mixed: neither reading fits
+  // "Verkauft" is the sale price in that sheet: the name only counts because the values are numbers.
+  assert.equal(suggestFixed("Verkauft", ["999,00 €", "320,00 €"]), "soldPrice");
+  assert.equal(suggestFixed("Verkauft", ["ja", "nein"]), null);
+  assert.equal(suggestFixed("Verkaufsdatum", ["10.01.2023"]), "soldDate");
+  // A bare "Datum" is not guessed: it could be any date.
   assert.equal(suggestFixed("Datum", ["10.01.2023"]), null);
   // The right name with values that do not convert is a coincidence.
   assert.equal(suggestFixed("Preis", ["kostenlos"]), null);
@@ -167,4 +174,39 @@ test("empty cells leave the entry bare", () => {
   assert.equal(r.ok, true);
   assert.deepEqual(r.item, {});
   assert.deepEqual(r.custom, []);
+});
+
+test("a row that is sold keeps its sale", () => {
+  const r = interpretRow({ title: "Konsole", saleStatus: "Verkauft", soldPrice: "999,00 €", soldDate: "10.01.2023" }, FIELDS);
+  assert.equal(r.ok, true);
+  assert.equal(r.item.collectionStatus, "SOLD");
+  assert.equal(r.item.soldPrice, 999);
+  assert.equal(r.item.soldDate, "2023-01-10");
+});
+
+test("a price or day without a status makes the row sold", () => {
+  const r = interpretRow({ title: "Konsole", soldPrice: "530" }, FIELDS);
+  assert.equal(r.ok, true);
+  assert.equal(r.item.collectionStatus, "SOLD");
+});
+
+test("Lager and Aktiv are still owned", () => {
+  assert.equal(interpretRow({ title: "A", saleStatus: "Lager" }, FIELDS).item.collectionStatus, "OWNED");
+  assert.equal(interpretRow({ title: "A", saleStatus: "Aktiv" }, FIELDS).item.collectionStatus, "OWNED");
+  assert.equal(interpretRow({ title: "A", saleStatus: "Wunsch" }, FIELDS).item.collectionStatus, "WISHLIST");
+});
+
+test("sale data next to another status is refused, not dropped", () => {
+  const r = interpretRow({ title: "A", saleStatus: "Lager", soldPrice: "10" }, FIELDS);
+  assert.equal(r.ok, false);
+  assert.equal(r.problem.code, "saleDataWithoutSold");
+});
+
+test("a status that is not a status is not guessed", () => {
+  const r = interpretRow({ title: "A", saleStatus: "Bestellt" }, FIELDS);
+  assert.equal(r.ok, false);
+  assert.equal(r.problem.code, "unknownSaleStatus");
+  assert.equal(interpretRow({ title: "A", soldPrice: "viel" }, FIELDS).problem.code, "notNumber");
+  assert.equal(interpretRow({ title: "A", soldPrice: "-5" }, FIELDS).problem.code, "negative");
+  assert.equal(interpretRow({ title: "A", soldDate: "31.02.2026" }, FIELDS).problem.code, "notDate");
 });

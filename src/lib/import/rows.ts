@@ -14,6 +14,7 @@ import {
   parseDecimal,
   parseInteger,
   parseItemStatus,
+  parseSaleStatus,
   parseYear,
 } from "./convert.ts";
 import type { FixedKey } from "./fields.ts";
@@ -32,7 +33,9 @@ export type ProblemCode =
   | "unknownStatus"
   | "optionUnknown"
   | "badUrl"
-  | "collectionUnknown";
+  | "collectionUnknown"
+  | "unknownSaleStatus"
+  | "saleDataWithoutSold";
 
 export type Problem = { code: ProblemCode; field: string; value: string };
 
@@ -158,6 +161,24 @@ export function interpretRow(values: Readonly<Record<string, string>>, fields: R
   const wishlist = parseBoolean(get("wishlist"));
   if (!wishlist.ok) return fail("notBool", "wishlist", get("wishlist"));
   if (wishlist.value !== null) item.collectionStatus = wishlist.value ? "WISHLIST" : "OWNED";
+
+  // The sale (1.19). The status column wins; without one, a sale price or day
+  // means the entry is sold. Sale data next to another status is refused, not
+  // dropped: it would be thrown away without a word.
+  const saleStatus = parseSaleStatus(get("saleStatus"));
+  if (!saleStatus.ok) return fail("unknownSaleStatus", "saleStatus", get("saleStatus"));
+  const soldPrice = parseDecimal(get("soldPrice"));
+  if (!soldPrice.ok) return fail("notNumber", "soldPrice", get("soldPrice"));
+  if (soldPrice.value !== null && soldPrice.value < 0) return fail("negative", "soldPrice", get("soldPrice"));
+  if (soldPrice.value !== null && soldPrice.value > MAX_PRICE) return fail("range", "soldPrice", get("soldPrice"));
+  const soldDate = parseDateValue(get("soldDate"));
+  if (!soldDate.ok) return fail("notDate", "soldDate", get("soldDate"));
+  const hasSaleData = soldPrice.value !== null || soldDate.value !== null;
+  if (saleStatus.value !== null) item.collectionStatus = saleStatus.value;
+  else if (hasSaleData) item.collectionStatus = "SOLD";
+  if (hasSaleData && item.collectionStatus !== "SOLD") return fail("saleDataWithoutSold", "saleStatus", get("saleStatus"));
+  if (soldPrice.value !== null) item.soldPrice = soldPrice.value;
+  if (soldDate.value !== null) item.soldDate = soldDate.value;
 
   for (const key of ["store", "location", "barcode"] as const) {
     const t = text(key, get(key), MAX_SHORT);

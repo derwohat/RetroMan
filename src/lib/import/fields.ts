@@ -14,6 +14,7 @@ import {
   parseDecimal,
   parseInteger,
   parseItemStatus,
+  parseSaleStatus,
   parseYear,
 } from "./convert.ts";
 
@@ -34,6 +35,9 @@ export const FIXED_KEYS = [
   "isFavorite",
   "wishlist",
   "collection",
+  "soldPrice",
+  "soldDate",
+  "saleStatus",
 ] as const;
 export type FixedKey = (typeof FIXED_KEYS)[number];
 
@@ -51,9 +55,13 @@ export function fitsFixed(key: FixedKey, value: string): boolean {
     case "itemStatus":
       return parseItemStatus(value).ok;
     case "purchasePrice":
+    case "soldPrice":
       return parseDecimal(value).ok;
     case "purchaseDate":
+    case "soldDate":
       return parseDateValue(value).ok;
+    case "saleStatus":
+      return parseSaleStatus(value).ok;
     case "quantity":
       return parseInteger(value).ok;
     case "isFavorite":
@@ -71,7 +79,7 @@ const ALIASES: Record<FixedKey, readonly string[]> = {
   title: ["titel", "title", "name", "produkt", "bezeichnung", "artikel", "spiel", "film", "album", "buch", "titre", "nom"],
   year: ["jahr", "erscheinungsjahr", "year", "release year", "année", "annee"],
   condition: ["zustand", "condition", "état", "etat"],
-  itemStatus: ["ausführung", "ausfuehrung", "edition", "completeness", "vollständigkeit", "complétude"],
+  itemStatus: ["status", "ausführung", "ausfuehrung", "edition", "completeness", "vollständigkeit", "complétude"],
   purchasePrice: ["kaufpreis", "preis", "einkauf", "einkaufspreis", "price", "purchase price", "prix", "prix d'achat"],
   purchaseDate: ["kaufdatum", "gekauft am", "gekauft", "purchase date", "bought", "date d'achat"],
   store: ["laden", "shop", "geschäft", "geschaeft", "händler", "haendler", "store", "vendor", "magasin"],
@@ -84,6 +92,10 @@ const ALIASES: Record<FixedKey, readonly string[]> = {
   isFavorite: ["favorit", "favorite", "favourite", "favori"],
   wishlist: ["wunschliste", "wunsch", "wishlist", "liste de souhaits"],
   collection: ["sammlung", "collection"],
+  // "Verkauft" is the price in the collector's sheet, so the name only counts if the values are numbers.
+  soldPrice: ["verkaufspreis", "erlös", "erloes", "verkauft für", "verkauft", "sale price", "sold price", "prix de vente"],
+  soldDate: ["verkaufsdatum", "verkauft am", "sale date", "sold date", "date de vente"],
+  saleStatus: ["status", "verkaufsstatus", "bestand"],
 };
 
 /** "Preis (€)" and "Preis" are the same column name. */

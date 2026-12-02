@@ -24,6 +24,8 @@ type ImportItem = {
   rating?: number | null;
   purchasePrice?: number | null;
   purchaseDate?: string | null;
+  soldPrice?: number | null;
+  soldDate?: string | null;
   store?: string | null;
   location?: string | null;
   quantity?: number;
@@ -94,7 +96,10 @@ export async function POST(req: NextRequest) {
           year: raw.year ?? null,
           condition: (raw.condition && VALID_CONDITIONS.has(raw.condition)) ? raw.condition as never : null,
           itemStatus: (raw.itemStatus && VALID_STATUSES.has(raw.itemStatus)) ? raw.itemStatus as never : null,
-          collectionStatus: raw.collectionStatus === "WISHLIST" ? "WISHLIST" : "OWNED",
+          collectionStatus: raw.collectionStatus === "WISHLIST" ? "WISHLIST" : raw.collectionStatus === "SOLD" ? "SOLD" : "OWNED",
+          // The sale only exists on a sold entry (1.19).
+          soldPrice: raw.collectionStatus === "SOLD" ? (raw.soldPrice ?? null) : null,
+          soldDate: raw.collectionStatus === "SOLD" && raw.soldDate ? new Date(raw.soldDate) : null,
           isFavorite: raw.isFavorite ?? false,
           rating: raw.rating ?? null,
           purchasePrice: raw.purchasePrice ?? null,

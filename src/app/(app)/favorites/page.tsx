@@ -15,6 +15,7 @@ type ItemWithCollection = {
   condition: string | null;
   purchasePrice: number | null;
   isFavorite: boolean;
+  collectionStatus?: string;
   images: Array<{ url: string | null; filePath: string | null; isPrimary: boolean }>;
   collection: { id: string; name: string; icon: string | null };
 };
@@ -32,7 +33,7 @@ export default function FavoritesPage() {
   useEffect(() => {
     fetch("/api/items?isFavorite=true")
       .then((r) => r.ok ? r.json() : [])
-      .then((data: ItemWithCollection[]) => { setItems(data); setLoading(false); })
+      .then((data: ItemWithCollection[]) => { setItems(data.filter((i) => i.collectionStatus !== "SOLD")); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
 

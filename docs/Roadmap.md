@@ -389,15 +389,20 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   beim Löschen einer Sammlung**: Dort blieben bisher alle Bilddateien der Einträge auf dem Server liegen (Fund beim Lesen). Bereits verwaiste Dateien werden nicht bereinigt.
 - Grundlage: `PLAN.md:249`.
 
-### 1.19 — Status „Verkauft“ mit Verkaufspreis und -datum <span style="color:red">(02.12.2026, neu)</span>
+### 1.19 — Status „Verkauft“ mit Verkaufspreis und -datum <span style="color:red">(02.12.2026, neu)</span> <span style="color:red">(erledigt 02.12.2026, v1.19.0)</span>
 
-- [ ] Ist: `collectionStatus` kennt nur `OWNED` und `WISHLIST`. Verkaufte Geräte (Fund beim Import 1.16 mit `gaming.csv`, fünf Zeilen)
+- [x] Ist: `collectionStatus` kennt nur `OWNED` und `WISHLIST`. Verkaufte Geräte (Fund beim Import 1.16 mit `gaming.csv`, fünf Zeilen)
   stehen mit Status und Verkaufsdaten in eigenen Feldern und zählen als Bestand in Zähler und Statistik.
-- [ ] Soll: dritter Status `SOLD` (Migration), dazu Verkaufspreis und Verkaufsdatum am Eintrag; Verkaufte zählen nicht mehr in Zähler,
+- [x] Soll: dritter Status `SOLD` (Migration), dazu Verkaufspreis und Verkaufsdatum am Eintrag; Verkaufte zählen nicht mehr in Zähler,
   Bestand und Gesamtwert, sind aber filterbar; die Statistik zeigt den Gewinn (Verkaufspreis minus Kaufpreis).
 - Entschieden am 02.12.2026 <span style="color:red">(02.12.2026)</span>: Variante „Dritter Status plus Verkaufspreis und -datum“. Das Aussehen (Markieren eines Eintrags als verkauft,
   Filter, Statistik) kommt vor dem Bauen als Artifact mit Varianten.
-- [ ] Vorher klären: Wie werden bereits importierte Verkaufte (Felder „Status“, „Verkauft“, „Datum“) übernommen, von Hand oder per Hilfsfunktion?
+- ~~Vorher klären: Wie werden bereits importierte Verkaufte (Felder „Status“, „Verkauft“, „Datum“) übernommen, von Hand oder per Hilfsfunktion?~~ <span style="color:red">(02.12.2026, entschieden: von Hand, keine Hilfsfunktion)</span>
+- **Entschieden am 02.12.2026 (Dennis)** <span style="color:red">(02.12.2026)</span>: Aussehen **A** (Karte „Verkauf“ mit Knopf), **D** (Verkaufte in der Liste ausgeblendet, Schalter „Verkaufte zeigen“), **F** (eine Kachel-Reihe mehr in der Statistik).
+  Vorgaben, die er stehen ließ: Gewinn gerechnet statt gespeichert; „Rückgängig“ löscht Preis und Datum; Zähler und Gesamtwert zählen nur den Bestand (`OWNED`), **auch die Wunschliste zählt dort nicht mehr mit**
+  (sie zählte bisher überall mit); der Import lernt „Verkauft“ (Zielfelder Verkaufspreis, Verkaufsdatum, Status; Lager und Aktiv gelten als Besitz).
+- **Umgesetzt** <span style="color:red">(02.12.2026)</span>: Migration `20261202120000_add_sold_status`; Regeln [itemFields.ts](../src/lib/api/itemFields.ts), Summen [sales.ts](../src/lib/stats/sales.ts); Karte auf der Eintragsseite; Plakette in allen fünf Ansichten;
+  Zähler in `/api/collections`, `/api/stats`, `/api/counts`. Mit `gaming.csv`: fünf verkaufte Zeilen, Erlös 2.689,00 €, Gewinn 1.343,61 € (wie in der Tabelle). Die Wunschliste ist in der Oberfläche weiterhin nicht wählbar (nur Import).
 
 ### 1.18 — MobyGames als weitere Cover-Quelle für Spiele <span style="color:red">(01.12.2026, neu)</span>
 

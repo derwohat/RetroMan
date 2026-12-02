@@ -45,6 +45,7 @@ enum ItemStatus {
 enum CollectionStatus {
   OWNED
   WISHLIST
+  SOLD
 }
 
 enum ViewType {
@@ -285,6 +286,8 @@ model Item {
   notes            String?
   rating           Int?
   collectionStatus CollectionStatus @default(OWNED)
+  soldPrice        Decimal?         @db.Decimal(10, 2)
+  soldDate         DateTime?
   isFavorite       Boolean          @default(false)
   videoFormat      String?
   externalId       String?

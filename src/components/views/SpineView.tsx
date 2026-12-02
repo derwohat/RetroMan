@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SoldChip } from "@/components/ui/SoldChip";
 import { CONDITION_COLORS, type ViewProps } from "./types";
 
 const SPINE_COLORS = [
@@ -40,7 +41,7 @@ export function SpineView({ items, visibleTags, chipGroups: _chipGroups }: ViewP
         return (
           <div
             key={item.id}
-            className="group relative flex items-stretch rounded-md border border-border bg-card overflow-hidden h-14 hover:h-16 transition-all duration-150"
+            className={`group relative flex items-stretch rounded-md border border-border bg-card overflow-hidden h-14 hover:h-16 transition-all duration-150 ${item.collectionStatus === "SOLD" ? "opacity-60" : ""}`}
           >
             {/* Spine strip */}
             <Link href={`/collection/${item.collectionId}/${item.id}`} className={`relative w-10 shrink-0 bg-gradient-to-b ${color} flex items-center justify-center overflow-hidden`}>
@@ -59,6 +60,7 @@ export function SpineView({ items, visibleTags, chipGroups: _chipGroups }: ViewP
                 <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground truncate hover:text-primary transition-colors">{item.title}</Link>
                 <div className="flex items-center gap-2 mt-0.5">
                   {item.year && <span className="text-[10px] text-muted-foreground">{item.year}</span>}
+                  {item.collectionStatus === "SOLD" && <SoldChip />}
                   {chips.map((chip, i) => (
                     <span key={i} className="text-[10px] text-muted-foreground">· {chip}</span>
                   ))}

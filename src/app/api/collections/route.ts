@@ -20,7 +20,9 @@ export async function GET() {
           // Without an order the database may return them differently each time.
           orderBy: { createdAt: "asc" },
         },
-        _count: { select: { items: true } },
+        // The number shown for a collection is its stock (1.19): sold entries and
+        // wishlist entries are not counted. Deleting still reports everything (deleteImpact).
+        _count: { select: { items: { where: { collectionStatus: "OWNED" } } } },
       },
       orderBy: [{ order: "asc" }, { createdAt: "asc" }],
     });

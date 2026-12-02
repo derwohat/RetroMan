@@ -42,6 +42,7 @@ export default function CollectionPage() {
   const [sizeLevel, setSizeLevel]      = useState<number>(3);
   const [showTagPanel, setShowTagPanel] = useState(false);
   const [showForm, setShowForm]        = useState(false);
+  const [showSold, setShowSold]        = useState(false);
   const tagPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -55,6 +56,7 @@ export default function CollectionPage() {
     if (stored) setActiveView(stored);
     const storedSize = localStorage.getItem(`view_size_${collectionId}`);
     if (storedSize) setSizeLevel(Number(storedSize));
+    try { setShowSold(localStorage.getItem(`show_sold_${collectionId}`) === "1"); } catch { /* a convenience, not a need */ }
 
     fetch(`/api/collection-settings/${collectionId}`)
       .then((r) => r.json())
@@ -102,6 +104,11 @@ export default function CollectionPage() {
     localStorage.setItem(`view_size_${collectionId}`, String(value));
   }
 
+  function handleShowSold(on: boolean) {
+    setShowSold(on);
+    try { localStorage.setItem(`show_sold_${collectionId}`, on ? "1" : "0"); } catch { /* ignore */ }
+  }
+
   function toggleTag(key: string) {
     const next = visibleTags.includes(key) ? visibleTags.filter((t) => t !== key) : [...visibleTags, key];
     setVisibleTags(next);
@@ -114,8 +121,15 @@ export default function CollectionPage() {
 
   const SLIDER_VIEWS: ViewType[] = ["CDWALL", "SHELF", "SIMPLE"];
 
+  // The stock (1.19): what the person owns. Sold entries stay out of the list and
+  // the count unless asked for, with a badge when they are shown.
+  const soldCount = items.filter((i) => i.collectionStatus === "SOLD").length;
+  const wishCount = items.filter((i) => i.collectionStatus === "WISHLIST").length;
+  const ownedCount = items.filter((i) => i.collectionStatus === "OWNED").length;
+  const shownItems = showSold ? items : items.filter((i) => i.collectionStatus !== "SOLD");
+
   const viewProps = {
-    items,
+    items: shownItems,
     categoryIcon: collection?.icon ?? "📦",
     visibleTags,
     fields: collection?.fields ?? [],
@@ -135,7 +149,13 @@ export default function CollectionPage() {
             {collection?.name ?? t.collection.fallbackName}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {loading ? t.common.loading : `${items.length} ${items.length === 1 ? t.collection.entry : t.collection.entries}`}
+            {loading
+              ? t.common.loading
+              : [
+                  `${ownedCount} ${ownedCount === 1 ? t.collection.entry : t.collection.entries}`,
+                  wishCount > 0 ? `${wishCount} ${t.stats.wishlist}` : null,
+                  showSold && soldCount > 0 ? t.collection.soldCount.replace("{n}", String(soldCount)) : null,
+                ].filter(Boolean).join(" · ")}
           </p>
         </div>
 
@@ -185,6 +205,14 @@ export default function CollectionPage() {
               </button>
             ))}
           </div>
+
+          {/* Sold entries are hidden by default (1.19); only offered where there are some. */}
+          {soldCount > 0 && (
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-muted px-3 text-xs text-foreground">
+              <input type="checkbox" checked={showSold} onChange={(e) => handleShowSold(e.target.checked)} className="accent-primary" />
+              {t.collection.showSold} ({soldCount})
+            </label>
+          )}
 
           {/* Region for hits and covers — only games have regional editions */}
           {collection?.mediaType === "GAME" && <CollectionRegionButton collectionId={collectionId} />}

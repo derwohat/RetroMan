@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
+import { HOLDING_STATUS, summarizeSales } from "@/lib/stats/sales";
 
 async function getUserId(): Promise<string | null> {
   if (authBypassEnabled()) {
@@ -16,7 +17,7 @@ export async function GET() {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const items = await prisma.item.findMany({
+  const all = await prisma.item.findMany({
     where: { userId },
     select: {
       id: true,
@@ -24,12 +25,24 @@ export async function GET() {
       isFavorite: true,
       collectionStatus: true,
       purchasePrice: true,
+      soldPrice: true,
       year: true,
       createdAt: true,
       collectionId: true,
       collection: { select: { id: true, name: true, icon: true } },
     },
   });
+
+  // The stock (1.19): only what the person owns counts in the figures below.
+  // Sold entries are summed up on their own; before 1.19 every entry counted.
+  const items = all.filter((i) => i.collectionStatus === HOLDING_STATUS);
+  const sold = summarizeSales(
+    all.map((i) => ({
+      collectionStatus: i.collectionStatus,
+      purchasePrice: i.purchasePrice === null ? null : Number(i.purchasePrice),
+      soldPrice: i.soldPrice === null ? null : Number(i.soldPrice),
+    })),
+  );
 
   // Items per collection
   const byCollection: Record<string, { name: string; icon: string | null; count: number; value: number }> = {};
@@ -73,6 +86,7 @@ export async function GET() {
     total: items.length,
     totalValue,
     favorites,
+    sold,
     byCollection: Object.values(byCollection).sort((a, b) => b.count - a.count),
     byCondition,
     byYear: Object.entries(byYear)

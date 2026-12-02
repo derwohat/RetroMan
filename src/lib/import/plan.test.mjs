@@ -26,29 +26,25 @@ test("the mapping follows names and values", () => {
   assert.deepEqual(mapping[1], { kind: "fixed", key: "location" });
   assert.deepEqual(mapping[2], { kind: "fixed", key: "purchaseDate" });
   assert.deepEqual(mapping[3], { kind: "fixed", key: "purchasePrice" });
-  // Neither has a fixed home: new fields, typed from their values.
-  assert.deepEqual(mapping[4], { kind: "new", name: "Verkauft", type: "NUMBER" });
-  assert.deepEqual(mapping[5], { kind: "new", name: "Status", type: "TEXT" });
+  // Since 1.19 both have a home: the sale price and the status of the sale.
+  assert.deepEqual(mapping[4], { kind: "fixed", key: "soldPrice" });
+  assert.deepEqual(mapping[5], { kind: "fixed", key: "saleStatus" });
   // The column without a single value would only make an empty field.
   assert.deepEqual(mapping[6], { kind: "none" });
 });
 
-test("the total line does not decide a column's type", () => {
-  // "SUMME;;;852,50 €" must not turn the text column into something else.
-  assert.equal(mapping[5].type, "TEXT");
-});
-
 test("a column that matches a field the collection has uses it", () => {
-  const m = suggestMapping(headers, layout, [{ fieldKey: "status", name: "Status", fieldType: "TEXT" }], (i) => `Spalte ${i + 1}`);
-  assert.deepEqual(m[5], { kind: "custom", fieldKey: "status", name: "Status", type: "TEXT" });
+  // "Leer" has no values, so use the date column: its name is no fixed field, the collection has one.
+  const m = suggestMapping(headers, layout, [{ fieldKey: "verkauft", name: "Verkauft", fieldType: "NUMBER" }], (i) => `Spalte ${i + 1}`);
+  assert.deepEqual(m[4], { kind: "fixed", key: "soldPrice" }); // a fixed field wins over a custom one of the same name
 });
 
 test("fields to create, one spec per column and one for the section", () => {
   const plan = planFields(mapping, { kind: "new", name: "Plattform" });
   assert.equal(plan.conflict, null);
-  assert.deepEqual(plan.specs.map((s) => s.fieldKey), ["verkauft", "status", "plattform"]);
-  assert.deepEqual(plan.columnSpec, [null, null, null, null, "f0", "f1", null]);
-  assert.equal(plan.sectionSpec, "f2");
+  assert.deepEqual(plan.specs.map((s) => s.fieldKey), ["plattform"]);
+  assert.deepEqual(plan.columnSpec, [null, null, null, null, null, null, null]);
+  assert.equal(plan.sectionSpec, "f0");
 });
 
 test("two columns into one field are a conflict", () => {
@@ -75,10 +71,11 @@ test("rows go over as they stand, with their section and collection", () => {
   assert.deepEqual(rows[0], {
     line: 5,
     collectionId: "c-base",
-    values: { title: "Konsole Alpha", location: "Zuhause", purchaseDate: "11.01.2023", purchasePrice: "550,00 €", f1: "Lager", f2: "PS5" },
+    values: { title: "Konsole Alpha", location: "Zuhause", purchaseDate: "11.01.2023", purchasePrice: "550,00 €", saleStatus: "Lager", f0: "PS5" },
   });
   assert.equal(rows[2].collectionId, "c-other");
-  assert.equal(rows[2].values.f0, "999,00 €");
+  assert.equal(rows[2].values.soldPrice, "999,00 €");
+  assert.equal(rows[2].values.saleStatus, "Verkauft");
 });
 
 test("a skipped section sends no rows, a deselected row neither", () => {

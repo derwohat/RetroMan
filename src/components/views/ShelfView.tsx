@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SoldChip } from "@/components/ui/SoldChip";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { CONDITION_COLORS, CONDITION_LABELS, type ViewProps } from "./types";
 
@@ -30,7 +31,7 @@ export function ShelfView({ items, categoryIcon, chipGroups, size = 3 }: ViewPro
         });
 
         return (
-          <div key={item.id} className="media-card group relative flex flex-col rounded-lg border border-border bg-card overflow-hidden">
+          <div key={item.id} className={`media-card group relative flex flex-col rounded-lg border border-border bg-card overflow-hidden ${item.collectionStatus === "SOLD" ? "opacity-60" : ""}`}>
             {/* Cover — clickable to detail */}
             <Link href={`/collection/${item.collectionId}/${item.id}`} className="relative aspect-[3/4] bg-muted flex items-center justify-center overflow-hidden block">
               {imageUrl ? (
@@ -49,6 +50,7 @@ export function ShelfView({ items, categoryIcon, chipGroups, size = 3 }: ViewPro
               <div className="space-y-1">
                 <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground line-clamp-2 leading-tight hover:text-primary transition-colors">{item.title}</Link>
                 {item.year && <p className="text-xs text-muted-foreground">{item.year}</p>}
+                {item.collectionStatus === "SOLD" && <SoldChip />}
                 {item.condition && (
                   <span className={`rounded-full border px-1.5 py-0.5 text-[9px] font-medium uppercase ${CONDITION_COLORS[item.condition] ?? "border-border text-muted-foreground"}`}>
                     {CONDITION_LABELS[item.condition] ?? item.condition}

@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
   if (format === "csv") {
     const headers = [
       "id", "title", "collection", "category", "year", "condition", "itemStatus",
-      "collectionStatus", "isFavorite", "purchasePrice", "purchaseDate",
+      "collectionStatus", "isFavorite", "purchasePrice", "purchaseDate", "soldPrice", "soldDate",
       "store", "location", "quantity", "barcode", "notes", "description", "imageUrl", "createdAt",
     ];
     const escape = (v: unknown) => {
@@ -72,6 +72,7 @@ export async function GET(req: NextRequest) {
         item.id, item.title, item.collection.name, item.collection.name,
         item.year, item.condition, item.itemStatus, item.collectionStatus,
         item.isFavorite, item.purchasePrice, item.purchaseDate?.toISOString().split("T")[0],
+        item.soldPrice, item.soldDate?.toISOString().split("T")[0],
         item.store, item.location, item.quantity, item.barcode,
         item.notes, item.description, img?.url ?? img?.filePath, item.createdAt.toISOString(),
       ].map(escape).join(",");
@@ -101,6 +102,8 @@ export async function GET(req: NextRequest) {
       isFavorite: item.isFavorite,
       purchasePrice: item.purchasePrice ? Number(item.purchasePrice) : null,
       purchaseDate: item.purchaseDate?.toISOString().split("T")[0] ?? null,
+      soldPrice: item.soldPrice ? Number(item.soldPrice) : null,
+      soldDate: item.soldDate?.toISOString().split("T")[0] ?? null,
       store: item.store,
       location: item.location,
       quantity: item.quantity,

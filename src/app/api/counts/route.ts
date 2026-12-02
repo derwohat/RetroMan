@@ -16,7 +16,7 @@ export async function GET() {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const favorites = await prisma.item.count({ where: { userId, isFavorite: true } });
+  const favorites = await prisma.item.count({ where: { userId, isFavorite: true, collectionStatus: { not: "SOLD" } } });
 
   return NextResponse.json({ favorites });
 }

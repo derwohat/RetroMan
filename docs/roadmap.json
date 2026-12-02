@@ -532,15 +532,11 @@
       "phase": "Geplant",
       "version": "1.19",
       "kind": "milestone",
-      "status": "open",
+      "status": "done",
       "short": "Status „Verkauft“ mit Verkaufspreis und -datum",
       "long": "Verkaufte Sachen sollen als verkauft gelten: Sie zählen nicht mehr zum Bestand und zum Gesamtwert, bleiben aber auffindbar, und die Statistik zeigt, was der Verkauf gebracht hat. Bisher stehen sie als normale Einträge im Bestand, ihre Verkaufsdaten liegen in eigenen Feldern.",
-      "date": "",
-      "source": "docs/Roadmap.md 1.19 (Fund beim Import 1.16 mit gaming.csv, entschieden am 02.12.2026)",
-      "change": {
-        "type": "added",
-        "date": "2026-12-02"
-      }
+      "date": "2026-12-02",
+      "source": "docs/Roadmap.md 1.19 (Fund beim Import 1.16 mit gaming.csv, entschieden am 02.12.2026); Version 1.19.0, src/lib/stats/sales.ts"
     }
   ]
 }

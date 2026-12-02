@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SoldChip } from "@/components/ui/SoldChip";
 import { formatPrice } from "@/lib/format";
 import { CONDITION_COLORS, CONDITION_LABELS, type ViewProps } from "./types";
 
@@ -81,7 +82,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
               return (
                 <tr
                   key={item.id}
-                  className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"}`}
+                  className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"} ${item.collectionStatus === "SOLD" ? "opacity-60" : ""}`}
                 >
                   {/* Thumbnail */}
                   <td className="px-3 py-2" data-card-media>
@@ -102,6 +103,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
                     <Link href={`/collection/${item.collectionId}/${item.id}`} className="tap-link flex items-center gap-1.5 hover:text-primary transition">
                       {item.isFavorite && <span className="text-xs">❤️</span>}
                       <span className="font-medium text-foreground truncate">{item.title}</span>
+                      {item.collectionStatus === "SOLD" && <SoldChip />}
                     </Link>
                   </td>
 

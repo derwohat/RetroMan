@@ -12,6 +12,8 @@ type StatsData = {
   total: number;
   totalValue: number;
   favorites: number;
+  /** Sold entries (1.19): summed up on their own, the figures around them count the stock. */
+  sold: { count: number; revenue: number; profit: number; withoutPrice: number };
   byCollection: Array<{ name: string; icon: string | null; count: number; value: number }>;
   byCondition: Record<string, number>;
   byYear: Array<{ year: number; count: number }>;
@@ -56,7 +58,7 @@ export default function StatsPage() {
     );
   }
 
-  if (!data || data.total === 0) {
+  if (!data || (data.total === 0 && data.sold.count === 0)) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <p className="text-sm text-muted-foreground">{t.stats.empty}</p>
@@ -83,9 +85,24 @@ export default function StatsPage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <StatCard label={t.stats.totalItems} value={data.total} />
-        <StatCard label={t.stats.totalValue} value={formatPrice(data.totalValue)} />
+        <StatCard label={t.stats.totalItems} value={data.total} sub={t.stats.inStock} />
+        <StatCard label={t.stats.totalValue} value={formatPrice(data.totalValue)} sub={t.stats.valueSub} />
         <StatCard label={t.stats.favorites} value={data.favorites} />
+        {/* Variant F "one more row of tiles" (chosen 02.12.2026): shown once something has been sold. */}
+        {data.sold.count > 0 && (
+          <>
+            <StatCard
+              label={t.stats.sold}
+              value={data.sold.count}
+              sub={data.sold.withoutPrice > 0 ? t.stats.soldNoPrice.replace("{n}", String(data.sold.withoutPrice)) : t.stats.soldEntries}
+            />
+            <StatCard
+              label={t.stats.profit}
+              value={`${data.sold.profit >= 0 ? "+" : ""}${formatPrice(data.sold.profit)}`}
+              sub={t.stats.revenue.replace("{amount}", formatPrice(data.sold.revenue))}
+            />
+          </>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

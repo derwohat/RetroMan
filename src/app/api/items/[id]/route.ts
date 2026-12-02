@@ -62,7 +62,13 @@ export async function PATCH(
   const body = await req.json();
   const { imageUrl, tags, customFields: customFieldsInput, collectionId: _colId, userId: _uid, ...rest } = body;
 
-  const parsed = parseItemFields(rest);
+  // Security-relevant: whose entry is this? A foreign entry answered 500 from the
+  // update below (nothing was changed); it is "not found". Looked up first
+  // because the sale rules need the entry's current status.
+  const own = await prisma.item.findFirst({ where: { id, userId }, select: { collectionId: true, collectionStatus: true } });
+  if (!own) return NextResponse.json({ error: "Nicht gefunden" }, { status: 404 });
+
+  const parsed = parseItemFields(rest, own.collectionStatus);
   if (!parsed.ok) {
     return NextResponse.json({ error: parsed.message, field: parsed.field }, { status: 422 });
   }
@@ -77,13 +83,9 @@ export async function PATCH(
     return NextResponse.json({ error: listen.message, field: listen.field }, { status: 422 });
   }
 
-  // Security-relevant: whose entry is this, and do the ids it carries belong to
-  // this person? A foreign entry answered 500 from the update below (nothing
-  // was changed); it is "not found". Field and tag ids are checked before
-  // anything is written (up to 1.16.0 an id of someone else's field was stored
-  // on one's own entry and its name came back with the answer).
-  const own = await prisma.item.findFirst({ where: { id, userId }, select: { collectionId: true } });
-  if (!own) return NextResponse.json({ error: "Nicht gefunden" }, { status: 404 });
+  // Do the ids the request carries belong to this person? Field and tag ids
+  // are checked before anything is written (up to 1.16.0 an id of someone
+  // else's field was stored on one's own entry and its name came back).
   if (Array.isArray(customFieldsInput)) {
     const ids = (customFieldsInput as Array<{ fieldId?: unknown }>).map((cf) => cf?.fieldId).filter((x): x is string => typeof x === "string");
     const fieldCheck = await checkCustomFieldIds(own.collectionId, ids);

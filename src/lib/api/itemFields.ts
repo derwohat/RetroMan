@@ -18,7 +18,7 @@
 
 const CONDITIONS = ["MINT", "VERY_GOOD", "GOOD", "USED", "POOR"] as const;
 const ITEM_STATUSES = ["OPENED", "CIB", "SEALED", "GRADED"] as const;
-const COLLECTION_STATUSES = ["OWNED", "WISHLIST"] as const;
+const COLLECTION_STATUSES = ["OWNED", "WISHLIST", "SOLD"] as const;
 
 /** Upper bounds that keep a pasted novel out of a one-line column. */
 const MAX_SHORT_TEXT = 500;
@@ -87,8 +87,10 @@ function toText(value: unknown, max: number): string | null | undefined {
 /**
  * @param input the raw request body, minus the keys the route handles itself
  *   (`collectionId`, `title`, `imageUrl`, `tags`)
+ * @param currentStatus the entry's status before this request (an update); a new
+ *   entry starts as "OWNED". It decides whether sale data is allowed.
  */
-export function parseItemFields(input: Record<string, unknown>): ItemFieldsResult {
+export function parseItemFields(input: Record<string, unknown>, currentStatus: string = "OWNED"): ItemFieldsResult {
   const data: Record<string, unknown> = {};
   const has = (key: string) => Object.prototype.hasOwnProperty.call(input, key);
 
@@ -112,6 +114,20 @@ export function parseItemFields(input: Record<string, unknown>): ItemFieldsResul
     if (price === undefined) return fail("purchasePrice", "Der Kaufpreis ist keine Zahl.");
     if (price !== null && price < 0) return fail("purchasePrice", "Der Kaufpreis darf nicht negativ sein.");
     data.purchasePrice = price;
+  }
+
+  // The sale (1.19): the price and the day exist only while the entry is sold.
+  // Leaving "sold" clears both, so an entry taken back does not keep a stale sale.
+  if (has("soldPrice")) {
+    const price = toDecimal(input.soldPrice);
+    if (price === undefined) return fail("soldPrice", "Der Verkaufspreis ist keine Zahl.");
+    if (price !== null && price < 0) return fail("soldPrice", "Der Verkaufspreis darf nicht negativ sein.");
+    data.soldPrice = price;
+  }
+  if (has("soldDate")) {
+    const date = toDate(input.soldDate);
+    if (date === undefined) return fail("soldDate", "Das Verkaufsdatum ist kein gültiges Datum.");
+    data.soldDate = date;
   }
 
   if (has("quantity")) {
@@ -169,6 +185,17 @@ export function parseItemFields(input: Record<string, unknown>): ItemFieldsResul
     if (typeof value === "string" && (COLLECTION_STATUSES as readonly string[]).includes(value)) {
       data.collectionStatus = value;
     } else return fail("collectionStatus", "Unbekannter Sammlungsstatus.");
+  }
+
+  const effectiveStatus = typeof data.collectionStatus === "string" ? data.collectionStatus : currentStatus;
+  if (effectiveStatus !== "SOLD") {
+    if (has("soldPrice") && data.soldPrice !== null) return fail("soldPrice", "Verkaufspreis und -datum gibt es nur bei verkauften Einträgen.");
+    if (has("soldDate") && data.soldDate !== null) return fail("soldDate", "Verkaufspreis und -datum gibt es nur bei verkauften Einträgen.");
+    // Taking an entry out of "sold" (or creating one that is not) leaves no sale behind.
+    if (typeof data.collectionStatus === "string") {
+      data.soldPrice = null;
+      data.soldDate = null;
+    }
   }
 
   if (has("isFavorite")) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SoldChip } from "@/components/ui/SoldChip";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { formatPrice } from "@/lib/format";
 import { CONDITION_COLORS, CONDITION_LABELS, type ViewProps } from "./types";
@@ -33,7 +34,7 @@ export function SimpleView({ items, categoryIcon, chipGroups, size = 3 }: ViewPr
         });
 
         return (
-          <div key={item.id} className="media-card group relative flex gap-3 rounded-lg border border-border bg-card p-3 overflow-hidden">
+          <div key={item.id} className={`media-card group relative flex gap-3 rounded-lg border border-border bg-card p-3 overflow-hidden ${item.collectionStatus === "SOLD" ? "opacity-60" : ""}`}>
             {/* Thumbnail */}
             <Link href={`/collection/${item.collectionId}/${item.id}`} className="relative shrink-0 rounded-md bg-muted overflow-hidden flex items-center justify-center" style={{ width: thumbW, height: thumbH }}>
               {imageUrl ? (
@@ -51,6 +52,7 @@ export function SimpleView({ items, categoryIcon, chipGroups, size = 3 }: ViewPr
                 <div className="flex items-center gap-1.5">
                   {item.year && <span className="text-[10px] text-muted-foreground">{item.year}</span>}
                   {item.isFavorite && <span className="text-xs">❤️</span>}
+                  {item.collectionStatus === "SOLD" && <SoldChip />}
                 </div>
                 {item.condition && (
                   <span className={`rounded-full border px-1.5 py-0.5 text-[9px] font-medium uppercase ${CONDITION_COLORS[item.condition] ?? "border-border text-muted-foreground"}`}>

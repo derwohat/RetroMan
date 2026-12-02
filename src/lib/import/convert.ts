@@ -222,3 +222,21 @@ const TOTAL_WORDS = new Set(["summe", "gesamt", "gesamtsumme", "total", "totals"
 export function isTotalLabel(cell: string): boolean {
   return TOTAL_WORDS.has(cell.trim().toLowerCase().replace(/[:.]+$/, ""));
 }
+
+const SALE_WORDS: Record<string, "OWNED" | "WISHLIST" | "SOLD"> = {
+  verkauft: "SOLD", sold: "SOLD", vendu: "SOLD", vendue: "SOLD",
+  besitz: "OWNED", "im besitz": "OWNED", owned: "OWNED", vorhanden: "OWNED", lager: "OWNED", aktiv: "OWNED", "in stock": "OWNED", possede: "OWNED", "possédé": "OWNED",
+  wunsch: "WISHLIST", wunschliste: "WISHLIST", wishlist: "WISHLIST", "wish list": "WISHLIST", souhait: "WISHLIST", "souhaité": "WISHLIST",
+};
+
+/**
+ * The status of an entry as a table writes it (1.19): sold, owned (also the
+ * collector's "Lager" = in stock and "Aktiv" = still listed, both still owned)
+ * or wishlist. Anything else is not guessed.
+ */
+export function parseSaleStatus(raw: string): Converted<"OWNED" | "WISHLIST" | "SOLD"> {
+  const w = word(raw);
+  if (w === "") return EMPTY;
+  const v = SALE_WORDS[w];
+  return v ? { ok: true, value: v } : INVALID;
+}

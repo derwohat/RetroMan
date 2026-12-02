@@ -6,6 +6,19 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.19.0",
+    date: "02.12.2026",
+    changes: [
+      "**Status „Verkauft“ mit Verkaufspreis und -datum.** Auf der Eintragsseite gibt es eine Karte „Verkauf“: Im Besitz steht dort „Als verkauft markieren“, das Preis und Datum abfragt (das Datum ist mit heute vorbelegt). Danach zeigt die Karte Gekauft für, Verkauft für, Verkauft am und den **Gewinn** (Verkaufspreis minus Kaufpreis, gerechnet und nicht gespeichert, auch ein Verlust). „Rückgängig“ nimmt den Verkauf nach einer Rückfrage zurück und löscht Preis und Datum. Ein Eintrag auf der Wunschliste hat keine Karte, ein verkaufter trägt eine Plakette „Verkauft“.",
+      "**Verkaufte stehen nicht mehr im Bestand.** In der Liste einer Sammlung sind sie ausgeblendet, ein Schalter „Verkaufte zeigen (n)“ blendet sie mit Plakette und abgeblendet ein (die Wahl wird je Sammlung gemerkt). Die Sammlungszähler (Seitenleiste, Dashboard, Einstellungen), „Einträge gesamt“, „Gesamtwert“ und die Diagramme zählen nur noch den **Besitz**; ein verkaufter Eintrag ist auch kein Favorit mehr. **Das ändert auch die Wunschliste:** Sie zählte bisher überall mit, jetzt steht sie neben dem Bestand („2 Einträge · 1 Wunschliste“). Gelöscht wird weiterhin alles; die Löschwarnung nennt alle Einträge.",
+      "**Statistik:** Zwei neue Kacheln, sobald etwas verkauft wurde: „Verkauft“ (Anzahl) und „Gewinn“ mit dem Erlös darunter. Verkäufe ohne Preis zählen mit, fließen aber nicht in Erlös und Gewinn ein; ohne Kaufpreis zählt der Verkauf zum Erlös, nicht zum Gewinn. Summiert wird in Cent, ohne Rundungsreste.",
+      "**Import kennt „Verkauft“.** Neue Zielfelder „Verkaufspreis“, „Verkaufsdatum“ und „Status (Besitz, Verkauft, Wunschliste)“, mit Vorschlag aus Namen und Werten: Eine Spalte „Status“ mit Lager, Aktiv oder Verkauft wird der Verkaufsstatus (Lager und Aktiv gelten als Besitz), eine Spalte „Verkauft“ mit Beträgen der Verkaufspreis. Ein Preis oder Datum ohne Status macht die Zeile zu einer verkauften; Verkaufsdaten neben einem anderen Status sind ein Fehler statt still weggelassen zu werden. Mit der echten Tabelle ergeben die fünf verkauften Zeilen genau 1.343,61 € Gewinn wie in der Tabelle selbst. JSON- und CSV-Export enthalten Preis und Datum, der JSON-Import nimmt sie an.",
+      "**Bereits importierte Verkäufe** (Status und Verkaufsdaten in eigenen Feldern, seit 1.16) werden nicht von selbst umgestellt; sie lassen sich einzeln als verkauft markieren.",
+      "**Korrigiert:** Das Bestätigungsfenster zum Entfernen des Hüllenfotos nannte den Eintrag („Pixel Quest“ wird dauerhaft gelöscht); es nennt jetzt das Foto.",
+      "**Technik:** Datenbank-Migration `20261202120000_add_sold_status` (neuer Wert `SOLD`, zwei neue leere Spalten `soldPrice`, `soldDate`, nichts Vorhandenes ändert sich). Regeln in `src/lib/api/itemFields.ts` (Verkaufsdaten nur bei verkauften Einträgen, Zurücknehmen löscht sie), Summen in `src/lib/stats/sales.ts`; 15 neue Tests, CI-Schritt. Keine neue Abhängigkeit.",
+    ],
+  },
+  {
     version: "1.17.0",
     date: "02.12.2026",
     changes: [

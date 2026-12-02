@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { ViewItem } from "@/components/views/types";
+import { SoldChip } from "@/components/ui/SoldChip";
 
 type SearchResult = ViewItem & { collectionIcon: string };
 
@@ -66,6 +67,7 @@ function SearchResults() {
               </p>
               <p className="text-sm font-medium text-foreground line-clamp-2 leading-tight">{item.title}</p>
               {item.year && <p className="text-xs text-muted-foreground">{item.year}</p>}
+              {item.collectionStatus === "SOLD" && <div><SoldChip /></div>}
             </div>
           </Link>
         );

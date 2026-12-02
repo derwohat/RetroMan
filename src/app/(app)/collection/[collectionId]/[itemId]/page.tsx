@@ -3,7 +3,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { formatDate, isoToDE, deToISO } from "@/lib/format";
+import { formatDate, formatPrice, isoToDE, deToISO } from "@/lib/format";
+import { profitOf } from "@/lib/stats/sales";
+import { SoldChip } from "@/components/ui/SoldChip";
 import { CONDITION_COLORS } from "@/components/views/types";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { useTranslations } from "@/components/LanguageProvider";
@@ -50,6 +52,9 @@ type ItemDetail = {
   notes: string | null;
   purchaseDate: string | null;
   purchasePrice: number | null;
+  /** The sale (1.19), only while the status is sold. Decimals arrive as text. */
+  soldPrice: number | string | null;
+  soldDate: string | null;
   store: string | null;
   rating: number | null;
   videoFormat: string | null;
@@ -391,6 +396,11 @@ export default function ItemDetailPage() {
   const [deleteImageId, setDeleteImageId] = useState<string | null>(null);
   const [confirmGradingDel, setConfirmGradingDel] = useState(false);
   const [confirmCasePhotoDel, setConfirmCasePhotoDel] = useState(false);
+  const [saleOpen, setSaleOpen] = useState(false);
+  const [saleForm, setSaleForm] = useState({ price: "", date: "" });
+  const [saleBusy, setSaleBusy] = useState(false);
+  const [saleError, setSaleError] = useState("");
+  const [saleUndoAsk, setSaleUndoAsk] = useState(false);
   const [casePhotoBusy, setCasePhotoBusy] = useState(false);
   const [casePhotoError, setCasePhotoError] = useState("");
   const casePhotoRef = useRef<HTMLInputElement>(null);
@@ -474,6 +484,55 @@ export default function ItemDetailPage() {
       setGradingEdit(false);
     }
     setGradingSaving(false);
+  }
+
+  /** Selling and taking back (1.19): saved at once. The server decides what the sale may hold. */
+  async function saveSale() {
+    setSaleBusy(true);
+    setSaleError("");
+    try {
+      const res = await fetch(`/api/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collectionStatus: "SOLD",
+          soldPrice: saleForm.price.trim() === "" ? null : saleForm.price.trim().replace(",", "."),
+          soldDate: saleForm.date || null,
+        }),
+      });
+      if (!res.ok) throw new Error(await errorText(res, t.item.saleError));
+      const saved: { soldPrice?: unknown; soldDate?: unknown } = await res.json();
+      setItem((p) => (p ? {
+        ...p,
+        collectionStatus: "SOLD",
+        soldPrice: typeof saved.soldPrice === "string" || typeof saved.soldPrice === "number" ? saved.soldPrice : null,
+        soldDate: typeof saved.soldDate === "string" ? saved.soldDate : null,
+      } : p));
+      setSaleOpen(false);
+    } catch (e) {
+      setSaleError(e instanceof Error ? e.message : t.item.saleError);
+    } finally {
+      setSaleBusy(false);
+    }
+  }
+
+  async function undoSale() {
+    setSaleBusy(true);
+    setSaleError("");
+    try {
+      const res = await fetch(`/api/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collectionStatus: "OWNED" }),
+      });
+      if (!res.ok) throw new Error(await errorText(res, t.item.saleError));
+      setItem((p) => (p ? { ...p, collectionStatus: "OWNED", soldPrice: null, soldDate: null } : p));
+      setSaleUndoAsk(false);
+    } catch (e) {
+      setSaleError(e instanceof Error ? e.message : t.item.saleError);
+    } finally {
+      setSaleBusy(false);
+    }
   }
 
   /** Photo of the grading case (1.17): saved at once, like the other switches of the page. */
@@ -759,7 +818,7 @@ export default function ItemDetailPage() {
           <div className="flex-1 p-5 space-y-3 min-w-0">
             <div className="space-y-1">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-lg font-semibold leading-tight">{item.title}</p>
+                <p className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight">{item.title}{item.collectionStatus === "SOLD" && <SoldChip />}</p>
                 {item.externalSource && (
                   <div className="flex items-center gap-1.5 shrink-0 mt-0.5">
                     <span className="rounded-full border border-status-ok/40 bg-status-ok/10 px-2 py-0.5 text-[10px] font-medium text-status-ok-text">
@@ -963,6 +1022,92 @@ export default function ItemDetailPage() {
           </div>
         )}
 
+        {/* Sale (1.19), variant A "card with a button" (chosen 02.12.2026). A wishlist entry cannot be sold. */}
+        {item.collectionStatus !== "WISHLIST" && (
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.saleTitle}</h3>
+
+            {item.collectionStatus === "SOLD" ? (
+              <>
+                {(() => {
+                  const bought = item.purchasePrice === null ? null : Number(item.purchasePrice);
+                  const sold = item.soldPrice === null ? null : Number(item.soldPrice);
+                  const profit = profitOf(bought, sold);
+                  return (
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleBoughtFor}</dt>
+                        <dd className="font-medium text-foreground">{formatPrice(bought)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleSoldFor}</dt>
+                        <dd className="font-medium text-foreground">{sold === null ? <span className="text-muted-foreground">{t.item.saleNoPrice}</span> : formatPrice(sold)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleSoldOn}</dt>
+                        <dd className="text-muted-foreground">{formatDate(item.soldDate, locale)}</dd>
+                      </div>
+                      {profit !== null && (
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleProfit}</dt>
+                          <dd className={`font-semibold ${profit >= 0 ? "text-status-ok-text" : "text-destructive-text"}`}>
+                            {profit >= 0 ? "+" : ""}{formatPrice(profit)}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  );
+                })()}
+                {!saleUndoAsk ? (
+                  <button type="button" onClick={() => setSaleUndoAsk(true)} className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
+                    {t.item.saleUndo}
+                  </button>
+                ) : (
+                  <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+                    <p className="text-xs text-foreground">{t.item.saleUndoAsk}</p>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={undoSale} disabled={saleBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">{t.item.saleUndoYes}</button>
+                      <button type="button" onClick={() => setSaleUndoAsk(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : !saleOpen ? (
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-foreground">{t.item.saleStillOwned}</span>
+                <button
+                  type="button"
+                  onClick={() => { setSaleForm({ price: "", date: new Date().toISOString().slice(0, 10) }); setSaleError(""); setSaleOpen(true); }}
+                  className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition"
+                >
+                  {t.item.saleMark}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground">{t.item.saleBoughtFor}: {formatPrice(item.purchasePrice === null ? null : Number(item.purchasePrice))}</p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <label htmlFor="sale-price" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.salePriceLabel}</label>
+                    <input id="sale-price" inputMode="decimal" value={saleForm.price} onChange={(e) => setSaleForm((f) => ({ ...f, price: e.target.value }))} className="retro-field w-full text-xs" placeholder="0,00" />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="sale-date" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleDateLabel}</label>
+                    <input id="sale-date" type="date" value={saleForm.date} onChange={(e) => setSaleForm((f) => ({ ...f, date: e.target.value }))} className="retro-field w-full text-xs" />
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={saveSale} disabled={saleBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">
+                    {saleBusy ? t.common.saving : t.common.save}
+                  </button>
+                  <button type="button" onClick={() => setSaleOpen(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                </div>
+              </div>
+            )}
+            {saleError && <p role="alert" className="text-xs text-destructive-text">{saleError}</p>}
+          </div>
+        )}
+
         {/* Grading */}
         {item.collection.gradingEnabled && (
         <div className="rounded-xl border border-border bg-card p-5 space-y-3">
@@ -1149,7 +1294,7 @@ export default function ItemDetailPage() {
 
       <DangerZone
         open={confirmCasePhotoDel}
-        subject={item.title}
+        subject={t.item.gradingPhotoAdd}
         description={t.danger.casePhoto}
         confirmLabel={t.danger.deleteCasePhoto}
         onConfirm={removeCasePhoto}
