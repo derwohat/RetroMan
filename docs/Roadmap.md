@@ -389,6 +389,13 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   beim Löschen einer Sammlung**: Dort blieben bisher alle Bilddateien der Einträge auf dem Server liegen (Fund beim Lesen). Bereits verwaiste Dateien werden nicht bereinigt.
 - Grundlage: `PLAN.md:249`.
 
+### 1.20 — Wunschliste in der Oberfläche wählbar <span style="color:red">(03.12.2026, neu)</span> <span style="color:red">(erledigt 03.12.2026, v1.20.0)</span>
+
+- [x] Ist: Der Status `WISHLIST` entstand nur durch den Import; in der Oberfläche gab es keine Wahl, und Wünsche standen unmarkiert zwischen dem Besitz (sie zählen seit 1.19.0 nicht mehr im Bestand).
+- [x] Soll: Wunsch beim Anlegen wählbar, „Gekauft“ macht ihn zum Besitz, die Liste trennt Besitz und Wunschliste.
+- **Entschieden am 03.12.2026 (Dennis)** <span style="color:red">(03.12.2026)</span>: Aussehen **B** (zwei Knöpfe „Zur Sammlung“ / „Auf die Wunschliste“ im Formular, Karte „Wunschliste“ mit „Gekauft …“ auf der Eintragsseite) und **F** (Reiter „Besitz · Wunschliste“ mit Zählern in der Sammlung).
+- **Umgesetzt** <span style="color:red">(03.12.2026)</span>: nur Oberfläche und Texte, keine Migration (Regeln und Status gab es seit 1.19.0). [ItemForm.tsx](../src/components/items/ItemForm.tsx), Karte und Plakette auf der Eintragsseite, Reiter in der Sammlungsseite, Plakette in Suche und Favoriten.
+
 ### 1.19 — Status „Verkauft“ mit Verkaufspreis und -datum <span style="color:red">(02.12.2026, neu)</span> <span style="color:red">(erledigt 02.12.2026, v1.19.0)</span>
 
 - [x] Ist: `collectionStatus` kennt nur `OWNED` und `WISHLIST`. Verkaufte Geräte (Fund beim Import 1.16 mit `gaming.csv`, fünf Zeilen)

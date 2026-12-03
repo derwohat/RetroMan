@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "items": [
     {
       "phase": "Grundbau",
@@ -537,6 +537,20 @@
       "long": "Verkaufte Sachen sollen als verkauft gelten: Sie zählen nicht mehr zum Bestand und zum Gesamtwert, bleiben aber auffindbar, und die Statistik zeigt, was der Verkauf gebracht hat. Bisher stehen sie als normale Einträge im Bestand, ihre Verkaufsdaten liegen in eigenen Feldern.",
       "date": "2026-12-02",
       "source": "docs/Roadmap.md 1.19 (Fund beim Import 1.16 mit gaming.csv, entschieden am 02.12.2026); Version 1.19.0, src/lib/stats/sales.ts"
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.20",
+      "kind": "milestone",
+      "status": "done",
+      "short": "Wunschliste in der Oberfläche wählbar",
+      "long": "Ein Wunsch lässt sich jetzt gleich beim Anlegen auf die Wunschliste setzen und später mit „Gekauft“ zum Besitz machen. In der Sammlung hat die Wunschliste einen eigenen Reiter, damit der Besitz übersichtlich bleibt.",
+      "date": "2026-12-03",
+      "source": "docs/Roadmap.md 1.20 (entschieden am 03.12.2026); Version 1.20.0, src/components/items/ItemForm.tsx",
+      "change": {
+        "type": "added",
+        "date": "2026-12-03"
+      }
     }
   ]
 }

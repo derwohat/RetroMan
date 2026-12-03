@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { WishChip } from "@/components/ui/WishChip";
 import { CONDITION_COLORS } from "@/components/views/types";
 import { formatPrice } from "@/lib/format";
 import { useTranslations } from "@/components/LanguageProvider";
@@ -87,6 +88,7 @@ export default function FavoritesPage() {
                     <p className="text-sm font-medium text-foreground line-clamp-2 leading-tight group-hover:text-primary transition">{item.title}</p>
                     <div className="flex items-center gap-1.5">
                       {item.year && <span className="text-[10px] text-muted-foreground">{item.year}</span>}
+                      {item.collectionStatus === "WISHLIST" && <WishChip />}
                     </div>
                   </div>
                   <div className="flex items-center justify-between mt-2">

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { ViewItem } from "@/components/views/types";
 import { SoldChip } from "@/components/ui/SoldChip";
+import { WishChip } from "@/components/ui/WishChip";
 
 type SearchResult = ViewItem & { collectionIcon: string };
 
@@ -68,6 +69,7 @@ function SearchResults() {
               <p className="text-sm font-medium text-foreground line-clamp-2 leading-tight">{item.title}</p>
               {item.year && <p className="text-xs text-muted-foreground">{item.year}</p>}
               {item.collectionStatus === "SOLD" && <div><SoldChip /></div>}
+              {item.collectionStatus === "WISHLIST" && <div><WishChip /></div>}
             </div>
           </Link>
         );

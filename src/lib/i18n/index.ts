@@ -348,6 +348,7 @@ const de = {
     showAsChip: "Als Chip anzeigen",
     showSold: "Verkaufte zeigen",
     soldCount: "{n} verkauft",
+    tabOwned: "Besitz",
   },
   // Region of a game release: which edition a search shows first.
   tableImport: {
@@ -561,6 +562,15 @@ const de = {
     saleUndoAsk: "Verkauf zurücknehmen? Preis und Datum werden gelöscht.",
     saleUndoYes: "Zurücknehmen",
     saleError: "Der Verkauf konnte nicht gespeichert werden.",
+    wishlist: "Wunschliste",
+    wishTitle: "Wunschliste",
+    wishNotOwned: "Noch nicht im Besitz. Er zählt nicht im Bestand und nicht im Gesamtwert.",
+    wishBought: "Gekauft …",
+    wishPriceLabel: "Kaufpreis (€)",
+    wishDateLabel: "Kaufdatum",
+    wishNowOwned: "Jetzt im Besitz.",
+    wishUndo: "Rückgängig",
+    wishError: "Die Änderung konnte nicht gespeichert werden.",
     condition: "Zustand",
     status: "Status",
     barcode: "Barcode",
@@ -696,6 +706,8 @@ const de = {
     markAsFavorite: "Als Favorit markieren",
     update: "Speichern",
     add: "Hinzufügen",
+    toCollection: "Zur Sammlung",
+    toWishlist: "Auf die Wunschliste",
   },
   // Dashboard page
   dashboard: {
@@ -1284,6 +1296,7 @@ export const translations: Record<Locale, Translations> = {
       showAsChip: "Show as chip",
       showSold: "Show sold",
       soldCount: "{n} sold",
+      tabOwned: "Owned",
     },
     // Region of a game release: which edition a search shows first.
     tableImport: {
@@ -1495,6 +1508,15 @@ export const translations: Record<Locale, Translations> = {
       saleUndoAsk: "Take the sale back? The price and the date will be deleted.",
       saleUndoYes: "Take back",
       saleError: "The sale could not be saved.",
+      wishlist: "Wishlist",
+      wishTitle: "Wishlist",
+      wishNotOwned: "Not owned yet. It counts in neither the stock nor the total value.",
+      wishBought: "Bought …",
+      wishPriceLabel: "Price paid (€)",
+      wishDateLabel: "Date bought",
+      wishNowOwned: "Now owned.",
+      wishUndo: "Undo",
+      wishError: "The change could not be saved.",
       condition: "Condition",
       status: "Status",
       barcode: "Barcode",
@@ -1628,6 +1650,8 @@ export const translations: Record<Locale, Translations> = {
       markAsFavorite: "Mark as favorite",
       update: "Save",
       add: "Add",
+      toCollection: "To the collection",
+      toWishlist: "To the wishlist",
     },
     dashboard: {
       title: "Dashboard",
@@ -2203,6 +2227,7 @@ export const translations: Record<Locale, Translations> = {
       showAsChip: "Afficher comme puce",
       showSold: "Afficher les vendus",
       soldCount: "{n} vendus",
+      tabOwned: "Possédés",
     },
     // Region of a game release: which edition a search shows first.
     tableImport: {
@@ -2414,6 +2439,15 @@ export const translations: Record<Locale, Translations> = {
       saleUndoAsk: "Annuler la vente ? Le prix et la date seront supprimés.",
       saleUndoYes: "Annuler la vente",
       saleError: "La vente n'a pas pu être enregistrée.",
+      wishlist: "Liste de souhaits",
+      wishTitle: "Liste de souhaits",
+      wishNotOwned: "Pas encore possédé. Il ne compte ni dans le stock ni dans la valeur totale.",
+      wishBought: "Acheté …",
+      wishPriceLabel: "Prix payé (€)",
+      wishDateLabel: "Date d'achat",
+      wishNowOwned: "Désormais possédé.",
+      wishUndo: "Annuler",
+      wishError: "La modification n'a pas pu être enregistrée.",
       condition: "État",
       status: "Statut",
       barcode: "Code-barres",
@@ -2547,6 +2581,8 @@ export const translations: Record<Locale, Translations> = {
       markAsFavorite: "Marquer comme favori",
       update: "Enregistrer",
       add: "Ajouter",
+      toCollection: "À la collection",
+      toWishlist: "À la liste de souhaits",
     },
     dashboard: {
       title: "Tableau de bord",

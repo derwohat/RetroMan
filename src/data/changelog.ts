@@ -6,6 +6,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.20.0",
+    date: "03.12.2026",
+    changes: [
+      "**Die Wunschliste ist wählbar.** Bisher entstand der Status „Wunschliste“ nur durch den Import. Im Formular „Neues Item“ stehen jetzt zwei Knöpfe: „Zur Sammlung“ und „Auf die Wunschliste“; beide speichern dasselbe Formular, nur mit anderem Status. Ein bestehender Eintrag behält seinen Status und ändert ihn auf der eigenen Seite.",
+      "**Wunsch erfüllt: „Gekauft …“.** Ein Eintrag auf der Wunschliste trägt eine Plakette „Wunschliste“ und zeigt statt der Karte „Verkauf“ eine Karte „Wunschliste“ mit dem Knopf „Gekauft …“. Er fragt Kaufpreis und Kaufdatum (das Datum ist mit heute vorbelegt, beides ist optional) und macht den Eintrag zum Besitz. Direkt danach steht „Jetzt im Besitz. · Rückgängig“; „Rückgängig“ macht ihn wieder zum Wunsch, mit Preis und Datum wie vorher. Der Hinweis verschwindet beim nächsten Öffnen der Seite.",
+      "**Reiter „Besitz · Wunschliste“ in der Sammlung.** Gibt es mindestens einen Wunsch, erscheinen über der Liste zwei Reiter mit Zählern; sie ersetzen die Zeile „n Einträge · n Wunschliste“ aus 1.19.0. Die Besitz-Liste enthält nur noch, was man besitzt (bisher stand die Wunschliste ohne Kennzeichnung mittendrin), der Schalter „Verkaufte zeigen“ gilt dort. Nach „Auf die Wunschliste“ öffnet sich der Reiter „Wunschliste“ von selbst, und sind alle Wünsche gekauft, verschwinden die Reiter. In Suche und Favoriten tragen Wünsche die Plakette „Wunschliste“.",
+      "**Wie bisher:** Wünsche zählen weder im Bestand noch im Gesamtwert noch in der Statistik, und ein Wunsch lässt sich nicht verkaufen. Der Import versteht „Wunschliste“ weiter.",
+      "**Behoben:** Schlug das Speichern im Formular wegen eines Netzfehlers fehl, blieb der Knopf gesperrt; jetzt erscheint eine Fehlermeldung.",
+      "**Technik:** Keine Migration, keine neue Abhängigkeit, kein neuer Endpunkt: Der Status `WISHLIST` und seine Regeln gab es seit 1.19.0 im Backend. Neu sind nur Oberfläche und Texte (de, en, fr).",
+    ],
+  },
+  {
     version: "1.19.0",
     date: "02.12.2026",
     changes: [

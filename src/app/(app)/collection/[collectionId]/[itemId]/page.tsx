@@ -6,6 +6,7 @@ import Link from "next/link";
 import { formatDate, formatPrice, isoToDE, deToISO } from "@/lib/format";
 import { profitOf } from "@/lib/stats/sales";
 import { SoldChip } from "@/components/ui/SoldChip";
+import { WishChip } from "@/components/ui/WishChip";
 import { CONDITION_COLORS } from "@/components/views/types";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { useTranslations } from "@/components/LanguageProvider";
@@ -400,6 +401,12 @@ export default function ItemDetailPage() {
   const [saleForm, setSaleForm] = useState({ price: "", date: "" });
   const [saleBusy, setSaleBusy] = useState(false);
   const [saleError, setSaleError] = useState("");
+  // Wish granted (1.20): the price and date asked when "Gekauft" is pressed, and what to put back on "Rückgängig".
+  const [buyOpen, setBuyOpen] = useState(false);
+  const [buyForm, setBuyForm] = useState({ price: "", date: "" });
+  const [buyBusy, setBuyBusy] = useState(false);
+  const [buyError, setBuyError] = useState("");
+  const [justBought, setJustBought] = useState<{ price: number | null; date: string | null } | null>(null);
   const [saleUndoAsk, setSaleUndoAsk] = useState(false);
   const [casePhotoBusy, setCasePhotoBusy] = useState(false);
   const [casePhotoError, setCasePhotoError] = useState("");
@@ -484,6 +491,60 @@ export default function ItemDetailPage() {
       setGradingEdit(false);
     }
     setGradingSaving(false);
+  }
+
+  /** A wish granted (1.20): the entry becomes stock. Price and date are optional; the server checks them. */
+  async function saveBought() {
+    if (!item) return;
+    setBuyBusy(true);
+    setBuyError("");
+    try {
+      const res = await fetch(`/api/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collectionStatus: "OWNED",
+          purchasePrice: buyForm.price.trim() === "" ? null : buyForm.price.trim().replace(",", "."),
+          purchaseDate: buyForm.date || null,
+        }),
+      });
+      if (!res.ok) throw new Error(await errorText(res, t.item.wishError));
+      const saved: { purchasePrice?: unknown; purchaseDate?: unknown } = await res.json();
+      const price = typeof saved.purchasePrice === "string" || typeof saved.purchasePrice === "number" ? Number(saved.purchasePrice) : null;
+      const date = typeof saved.purchaseDate === "string" ? saved.purchaseDate : null;
+      setJustBought({ price: item.purchasePrice, date: item.purchaseDate });
+      setItem((p) => (p ? { ...p, collectionStatus: "OWNED", purchasePrice: price, purchaseDate: date } : p));
+      setBuyOpen(false);
+    } catch (e) {
+      setBuyError(e instanceof Error ? e.message : t.item.wishError);
+    } finally {
+      setBuyBusy(false);
+    }
+  }
+
+  /** Takes the purchase back: the entry is a wish again, with the price and date it had before. */
+  async function undoBought() {
+    if (!justBought) return;
+    setBuyBusy(true);
+    setBuyError("");
+    try {
+      const res = await fetch(`/api/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collectionStatus: "WISHLIST",
+          purchasePrice: justBought.price,
+          purchaseDate: justBought.date,
+        }),
+      });
+      if (!res.ok) throw new Error(await errorText(res, t.item.wishError));
+      setItem((p) => (p ? { ...p, collectionStatus: "WISHLIST", purchasePrice: justBought.price, purchaseDate: justBought.date } : p));
+      setJustBought(null);
+    } catch (e) {
+      setBuyError(e instanceof Error ? e.message : t.item.wishError);
+    } finally {
+      setBuyBusy(false);
+    }
   }
 
   /** Selling and taking back (1.19): saved at once. The server decides what the sale may hold. */
@@ -818,7 +879,7 @@ export default function ItemDetailPage() {
           <div className="flex-1 p-5 space-y-3 min-w-0">
             <div className="space-y-1">
               <div className="flex items-start justify-between gap-2">
-                <p className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight">{item.title}{item.collectionStatus === "SOLD" && <SoldChip />}</p>
+                <p className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight">{item.title}{item.collectionStatus === "SOLD" && <SoldChip />}{item.collectionStatus === "WISHLIST" && <WishChip />}</p>
                 {item.externalSource && (
                   <div className="flex items-center gap-1.5 shrink-0 mt-0.5">
                     <span className="rounded-full border border-status-ok/40 bg-status-ok/10 px-2 py-0.5 text-[10px] font-medium text-status-ok-text">
@@ -1021,6 +1082,54 @@ export default function ItemDetailPage() {
             </dl>
           </div>
         )}
+
+        {/* Wishlist (1.20), variant B "card with Gekauft". A wish is not stock: it counts in no total. */}
+        {item.collectionStatus === "WISHLIST" && (
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.wishTitle}</h3>
+            {!buyOpen ? (
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-foreground">{t.item.wishNotOwned}</span>
+                <button
+                  type="button"
+                  onClick={() => { setBuyForm({ price: item.purchasePrice === null ? "" : String(item.purchasePrice).replace(".", ","), date: new Date().toISOString().slice(0, 10) }); setBuyError(""); setBuyOpen(true); }}
+                  className="retro-btn shrink-0 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90"
+                >
+                  {t.item.wishBought}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <label htmlFor="buy-price" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.wishPriceLabel}</label>
+                    <input id="buy-price" inputMode="decimal" value={buyForm.price} onChange={(e) => setBuyForm((f) => ({ ...f, price: e.target.value }))} className="retro-field w-full text-xs" placeholder="0,00" />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="buy-date" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.wishDateLabel}</label>
+                    <input id="buy-date" type="date" value={buyForm.date} onChange={(e) => setBuyForm((f) => ({ ...f, date: e.target.value }))} className="retro-field w-full text-xs" />
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={saveBought} disabled={buyBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">
+                    {buyBusy ? t.common.saving : t.common.save}
+                  </button>
+                  <button type="button" onClick={() => setBuyOpen(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                </div>
+              </div>
+            )}
+            {buyError && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
+          </div>
+        )}
+
+        {/* Right after buying: say so, and offer to take it back. Gone with the next visit of the page. */}
+        {item.collectionStatus === "OWNED" && justBought && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-status-ok/40 bg-status-ok/10 px-4 py-3 text-sm text-status-ok-text" role="status">
+            <span>{t.item.wishNowOwned}</span>
+            <button type="button" onClick={undoBought} disabled={buyBusy} className="text-xs underline underline-offset-2 transition hover:opacity-80 disabled:opacity-50">{t.item.wishUndo}</button>
+          </div>
+        )}
+        {buyError && item.collectionStatus === "OWNED" && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
 
         {/* Sale (1.19), variant A "card with a button" (chosen 02.12.2026). A wishlist entry cannot be sold. */}
         {item.collectionStatus !== "WISHLIST" && (

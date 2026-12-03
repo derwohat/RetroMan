@@ -57,7 +57,8 @@ interface Props {
   collectionId: string;
   item: FormItem | null;
   onClose: () => void;
-  onSaved: () => void;
+  /** Gets the status the entry was saved with, so the list can open on the right tab. */
+  onSaved: (savedStatus: string) => void;
 }
 
 const CONDITION_KEYS = ["MINT", "VERY_GOOD", "GOOD", "USED", "POOR"] as const;
@@ -334,8 +335,14 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, showScanner]);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    void save(form.collectionStatus);
+  }
+
+  /** The status is a parameter because "Auf die Wunschliste" saves the same form with another one. */
+  async function save(collectionStatus: string) {
+    if (saving) return;
     if (!form.title.trim()) { setError(t.forms.titleRequiredError); return; }
     setSaving(true);
     setError("");
@@ -346,7 +353,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
       year:             form.year ? parseInt(form.year) : null,
       condition:        form.condition || null,
       itemStatus:       form.itemStatus || null,
-      collectionStatus: form.collectionStatus,
+      collectionStatus,
       isFavorite:       form.isFavorite,
       location:         form.location || null,
       quantity:         parseInt(form.quantity) || 1,
@@ -371,15 +378,23 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
     const url    = item ? `/api/items/${item.id}` : "/api/items";
     const method = item ? "PATCH" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      // Offline or the server is away: say so instead of leaving the buttons disabled.
+      setSaving(false);
+      setError(t.common.error);
+      return;
+    }
 
     setSaving(false);
-    if (!res.ok) { setError((await res.json()).error ?? t.common.error); return; }
-    onSaved();
+    if (!res.ok) { setError((await res.json().catch(() => ({ error: null }))).error ?? t.common.error); return; }
+    onSaved(collectionStatus);
   }
 
   return (
@@ -400,7 +415,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
       >
         {/* Header */}
         <div className="flex flex-none items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest flex min-w-0 items-center gap-1.5">
+          <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest flex min-w-0 flex-wrap items-center gap-1.5">
             {item ? t.forms.editItem : (
               <>
                 {t.forms.newItem}
@@ -411,13 +426,28 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
           </h3>
           {/* No ✕ beside it: Abbrechen does the same and writes it out.
               Up here the button cannot scroll out of a long form. */}
-          <button
-            type="submit"
-            disabled={saving}
-            className="shrink-0 retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition"
-          >
-            {saving ? t.common.saving : item ? t.forms.update : t.forms.add}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Only when creating (1.20): the wish saves the very same form with
+                the status "wishlist". An existing entry keeps the status it has;
+                it is changed on its own page. */}
+            {!item && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void save("WISHLIST")}
+                className="retro-btn rounded-md border border-border px-3 py-2 text-xs text-muted-foreground transition hover:border-primary hover:text-primary disabled:opacity-50"
+              >
+                {t.forms.toWishlist}
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={saving}
+              className="retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition"
+            >
+              {saving ? t.common.saving : item ? t.forms.update : t.forms.toCollection}
+            </button>
+          </div>
         </div>
 
         {/* Scrollable fields */}

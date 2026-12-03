@@ -43,6 +43,7 @@ export default function CollectionPage() {
   const [showTagPanel, setShowTagPanel] = useState(false);
   const [showForm, setShowForm]        = useState(false);
   const [showSold, setShowSold]        = useState(false);
+  const [tab, setTab]                  = useState<"own" | "wish">("own");
   const tagPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -122,11 +123,16 @@ export default function CollectionPage() {
   const SLIDER_VIEWS: ViewType[] = ["CDWALL", "SHELF", "SIMPLE"];
 
   // The stock (1.19): what the person owns. Sold entries stay out of the list and
-  // the count unless asked for, with a badge when they are shown.
+  // the count unless asked for, with a badge when they are shown. Wishes (1.20)
+  // have a tab of their own, so the stock list holds nothing that is not owned.
   const soldCount = items.filter((i) => i.collectionStatus === "SOLD").length;
   const wishCount = items.filter((i) => i.collectionStatus === "WISHLIST").length;
   const ownedCount = items.filter((i) => i.collectionStatus === "OWNED").length;
-  const shownItems = showSold ? items : items.filter((i) => i.collectionStatus !== "SOLD");
+  // The tabs only exist while there is a wish; the last one bought sends the list back to the stock.
+  const activeTab: "own" | "wish" = tab === "wish" && wishCount > 0 ? "wish" : "own";
+  const shownItems = activeTab === "wish"
+    ? items.filter((i) => i.collectionStatus === "WISHLIST")
+    : items.filter((i) => i.collectionStatus === "OWNED" || (showSold && i.collectionStatus === "SOLD"));
 
   const viewProps = {
     items: shownItems,
@@ -151,11 +157,12 @@ export default function CollectionPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {loading
               ? t.common.loading
-              : [
-                  `${ownedCount} ${ownedCount === 1 ? t.collection.entry : t.collection.entries}`,
-                  wishCount > 0 ? `${wishCount} ${t.stats.wishlist}` : null,
-                  showSold && soldCount > 0 ? t.collection.soldCount.replace("{n}", String(soldCount)) : null,
-                ].filter(Boolean).join(" · ")}
+              : activeTab === "wish"
+                ? `${wishCount} ${t.stats.wishlist}`
+                : [
+                    `${ownedCount} ${ownedCount === 1 ? t.collection.entry : t.collection.entries}`,
+                    showSold && soldCount > 0 ? t.collection.soldCount.replace("{n}", String(soldCount)) : null,
+                  ].filter(Boolean).join(" · ")}
           </p>
         </div>
 
@@ -207,7 +214,7 @@ export default function CollectionPage() {
           </div>
 
           {/* Sold entries are hidden by default (1.19); only offered where there are some. */}
-          {soldCount > 0 && (
+          {soldCount > 0 && activeTab === "own" && (
             <label className="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-muted px-3 text-xs text-foreground">
               <input type="checkbox" checked={showSold} onChange={(e) => handleShowSold(e.target.checked)} className="accent-primary" />
               {t.collection.showSold} ({soldCount})
@@ -257,6 +264,32 @@ export default function CollectionPage() {
         </div>
       </div>
 
+      {/* Tabs "Besitz · Wunschliste" (1.20, variant F); same look as the tabs of the profile. */}
+      {wishCount > 0 && (
+        <div role="tablist" aria-label={collection?.name} className="flex gap-1.5">
+          {([
+            { id: "own", label: t.collection.tabOwned, count: ownedCount },
+            { id: "wish", label: t.stats.wishlist, count: wishCount },
+          ] as const).map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === entry.id}
+              onClick={() => setTab(entry.id)}
+              className={`flex-none whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm transition-colors ${
+                activeTab === entry.id
+                  ? "bg-primary/10 font-semibold text-primary-text-strong ring-1 ring-inset ring-primary/55"
+                  : "font-medium text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {entry.label}
+              <span className="ml-1.5 tabular-nums text-xs font-normal text-muted-foreground">{entry.count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* View */}
       {!loading && (
         <>
@@ -274,7 +307,7 @@ export default function CollectionPage() {
           collectionId={collection.id}
           item={null}
           onClose={() => setShowForm(false)}
-          onSaved={() => { setShowForm(false); loadItems(); }}
+          onSaved={(savedStatus) => { setShowForm(false); setTab(savedStatus === "WISHLIST" ? "wish" : "own"); loadItems(); }}
         />
       )}
     </div>
