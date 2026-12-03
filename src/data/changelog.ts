@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.21.0",
+    date: "03.12.2026",
+    changes: [
+      "**Ein Eintrag im Besitz lässt sich auf die Wunschliste zurücksetzen.** Die Karte „Verkauf“ hat neben „Als verkauft markieren“ einen zweiten Knopf „Auf die Wunschliste“. Eine Rückfrage nennt die Folgen: Der Eintrag zählt danach nicht mehr im Bestand, nicht im Gesamtwert und nicht in der Statistik. **Kaufpreis und Kaufdatum bleiben am Eintrag stehen** (sie lassen sich später ändern oder leeren, und beim nächsten „Gekauft …“ ist der alte Preis als Vorgabe da). Verkaufte Einträge gehen nicht direkt auf die Wunschliste: Erst „Rückgängig“ zu Besitz, dann zurücksetzen.",
+      "**Korrigiert: Die Löschfenster für Bild und Wertung nannten den Eintrag.** „Pixel Quest wird dauerhaft gelöscht“ beim Entfernen eines zusätzlichen Bildes oder der Wertung klang, als würde der ganze Eintrag gelöscht. Die Fenster nennen jetzt „Zusätzliches Bild“ bzw. „Grading“.",
+      "**Roadmap:** 1.18 (MobyGames als weitere Cover-Quelle) ist gestrichen. Der Zugang zur Schnittstelle ist seit September 2024 kostenpflichtig (ab 9,99 US-Dollar im Monat), und RetroMan nutzt keine kostenpflichtigen Dienste. Der Schlüssel `mobyGamesKey` in den App-Einstellungen bleibt vorerst ungenutzt.",
+      "**Technik:** Nur Oberfläche und Texte (de, en, fr): keine Migration, keine neue Abhängigkeit, kein neuer Endpunkt (der Server erlaubt den Wechsel auf `WISHLIST` seit 1.19.0).",
+    ],
+  },
+  {
     version: "1.20.0",
     date: "03.12.2026",
     changes: [

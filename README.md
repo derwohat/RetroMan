@@ -27,7 +27,8 @@ damit ein Eintrag nicht aus zwanzig Feldern von Hand besteht.
   auffindbar; die Statistik zeigt Anzahl, Erlös und Gewinn
 - **Wunschliste:** Ein Eintrag lässt sich gleich beim Anlegen auf die Wunschliste
   setzen und später mit „Gekauft“ zum Besitz machen. In der Sammlung hat die
-  Wunschliste einen eigenen Reiter; sie zählt nicht im Bestand
+  Wunschliste einen eigenen Reiter; sie zählt nicht im Bestand. Ein Eintrag im Besitz
+  lässt sich mit Rückfrage wieder auf die Wunschliste setzen
 - **Grading mit Foto der Hülle:** Dienst, Wertung und Datum eines bewerteten Stücks,
   dazu ein Foto des Gehäuses, das sich direkt im Eintrag hochladen, ersetzen und
   entfernen lässt

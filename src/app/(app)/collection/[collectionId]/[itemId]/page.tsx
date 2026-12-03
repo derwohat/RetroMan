@@ -406,6 +406,8 @@ export default function ItemDetailPage() {
   const [buyForm, setBuyForm] = useState({ price: "", date: "" });
   const [buyBusy, setBuyBusy] = useState(false);
   const [buyError, setBuyError] = useState("");
+  // Back to a wish (1.21): asked first, because the entry then leaves the stock, the total value and the statistics.
+  const [wishAsk, setWishAsk] = useState(false);
   const [justBought, setJustBought] = useState<{ price: number | null; date: string | null } | null>(null);
   const [saleUndoAsk, setSaleUndoAsk] = useState(false);
   const [casePhotoBusy, setCasePhotoBusy] = useState(false);
@@ -515,6 +517,27 @@ export default function ItemDetailPage() {
       setJustBought({ price: item.purchasePrice, date: item.purchaseDate });
       setItem((p) => (p ? { ...p, collectionStatus: "OWNED", purchasePrice: price, purchaseDate: date } : p));
       setBuyOpen(false);
+    } catch (e) {
+      setBuyError(e instanceof Error ? e.message : t.item.wishError);
+    } finally {
+      setBuyBusy(false);
+    }
+  }
+
+  /** An owned entry becomes a wish again (1.21). Price and date of the purchase stay on it. */
+  async function setBackToWish() {
+    setBuyBusy(true);
+    setBuyError("");
+    try {
+      const res = await fetch(`/api/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collectionStatus: "WISHLIST" }),
+      });
+      if (!res.ok) throw new Error(await errorText(res, t.item.wishError));
+      setItem((p) => (p ? { ...p, collectionStatus: "WISHLIST" } : p));
+      setJustBought(null);
+      setWishAsk(false);
     } catch (e) {
       setBuyError(e instanceof Error ? e.message : t.item.wishError);
     } finally {
@@ -1129,7 +1152,7 @@ export default function ItemDetailPage() {
             <button type="button" onClick={undoBought} disabled={buyBusy} className="text-xs underline underline-offset-2 transition hover:opacity-80 disabled:opacity-50">{t.item.wishUndo}</button>
           </div>
         )}
-        {buyError && item.collectionStatus === "OWNED" && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
+        {buyError && !wishAsk && item.collectionStatus === "OWNED" && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
 
         {/* Sale (1.19), variant A "card with a button" (chosen 02.12.2026). A wishlist entry cannot be sold. */}
         {item.collectionStatus !== "WISHLIST" && (
@@ -1182,16 +1205,38 @@ export default function ItemDetailPage() {
                 )}
               </>
             ) : !saleOpen ? (
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-foreground">{t.item.saleStillOwned}</span>
-                <button
-                  type="button"
-                  onClick={() => { setSaleForm({ price: "", date: new Date().toISOString().slice(0, 10) }); setSaleError(""); setSaleOpen(true); }}
-                  className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition"
-                >
-                  {t.item.saleMark}
-                </button>
-              </div>
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-sm text-foreground">{t.item.saleStillOwned}</span>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={wishAsk}
+                      onClick={() => { setBuyError(""); setWishAsk(true); }}
+                      className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50"
+                    >
+                      {t.item.wishBack}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setSaleForm({ price: "", date: new Date().toISOString().slice(0, 10) }); setSaleError(""); setSaleOpen(true); }}
+                      className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition"
+                    >
+                      {t.item.saleMark}
+                    </button>
+                  </div>
+                </div>
+                {wishAsk && (
+                  <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+                    <p className="text-xs text-foreground">{t.item.wishBackAsk.replace("{title}", item.title)}</p>
+                    <p className="text-xs text-muted-foreground">{t.item.wishBackKeeps}</p>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={setBackToWish} disabled={buyBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">{t.item.wishBackYes}</button>
+                      <button type="button" onClick={() => setWishAsk(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="space-y-3">
                 <p className="text-xs text-muted-foreground">{t.item.saleBoughtFor}: {formatPrice(item.purchasePrice === null ? null : Number(item.purchasePrice))}</p>
@@ -1214,6 +1259,7 @@ export default function ItemDetailPage() {
               </div>
             )}
             {saleError && <p role="alert" className="text-xs text-destructive-text">{saleError}</p>}
+            {wishAsk && buyError && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
           </div>
         )}
 
@@ -1394,7 +1440,7 @@ export default function ItemDetailPage() {
 
       <DangerZone
         open={deleteImageId !== null}
-        subject={item.title}
+        subject={t.item.extraImageSubject}
         description={t.danger.image}
         confirmLabel={t.danger.deleteImage}
         onConfirm={removeExtraImage}
@@ -1412,7 +1458,7 @@ export default function ItemDetailPage() {
 
       <DangerZone
         open={confirmGradingDel}
-        subject={item.title}
+        subject={t.item.grading}
         description={t.danger.grading}
         confirmLabel={t.danger.deleteGrading}
         onConfirm={deleteGrading}

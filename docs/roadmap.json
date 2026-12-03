@@ -515,21 +515,6 @@
     },
     {
       "phase": "Geplant",
-      "version": "1.18",
-      "kind": "milestone",
-      "status": "open",
-      "short": "MobyGames als weitere Cover-Quelle",
-      "long": "Für Spiele soll neben TheGamesDB eine zweite Datenbank Cover und Treffer liefern: MobyGames. Sie wird genauso nach der eigenen Region geordnet wie die Treffer aus 1.14.",
-      "date": "",
-      "blockedBy": "braucht einen Zugang zu MobyGames (Schlüssel) und muss kostenlos sein (keine bezahlten Abos in RetroMan)",
-      "source": "docs/Roadmap.md 1.18 (aus 1.14 herausgelöst am 01.12.2026); src/app/api/admin/settings/route.ts:10 speichert den Schlüssel, nichts liest ihn",
-      "change": {
-        "type": "changed",
-        "date": "2026-12-02"
-      }
-    },
-    {
-      "phase": "Geplant",
       "version": "1.19",
       "kind": "milestone",
       "status": "done",
@@ -547,6 +532,20 @@
       "long": "Ein Wunsch lässt sich jetzt gleich beim Anlegen auf die Wunschliste setzen und später mit „Gekauft“ zum Besitz machen. In der Sammlung hat die Wunschliste einen eigenen Reiter, damit der Besitz übersichtlich bleibt.",
       "date": "2026-12-03",
       "source": "docs/Roadmap.md 1.20 (entschieden am 03.12.2026); Version 1.20.0, src/components/items/ItemForm.tsx",
+      "change": {
+        "type": "added",
+        "date": "2026-12-03"
+      }
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.21",
+      "kind": "milestone",
+      "status": "done",
+      "short": "Eintrag auf die Wunschliste zurücksetzen",
+      "long": "Ein Eintrag im Besitz lässt sich jetzt jederzeit wieder auf die Wunschliste setzen, mit Rückfrage. Kaufpreis und Kaufdatum bleiben dabei erhalten. Mitgeliefert: Die Fenster zum Löschen eines Bildes oder einer Bewertung nennen jetzt, was gelöscht wird.",
+      "date": "2026-12-03",
+      "source": "docs/Roadmap.md 1.21 (entschieden am 03.12.2026); Version 1.21.0, src/app/(app)/collection/[collectionId]/[itemId]/page.tsx",
       "change": {
         "type": "added",
         "date": "2026-12-03"

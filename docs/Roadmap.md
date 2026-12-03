@@ -29,7 +29,7 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
 | Feinschliff und Pflege | 1.5–1.14 | erledigt, 04.11.–01.12.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(30.11.2026, 1.12)</span> <span style="color:red">(01.12.2026, 1.14)</span> |
-| Geplant | 1.15–1.18 | offen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(01.12.2026, 1.18)</span> |
+| Geplant | 1.15–1.21 | alles erledigt oder gestrichen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(01.12.2026, 1.18)</span> <span style="color:red">(03.12.2026, 1.18 gestrichen, 1.21)</span> |
 
 ## Erledigt
 
@@ -389,6 +389,13 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   beim Löschen einer Sammlung**: Dort blieben bisher alle Bilddateien der Einträge auf dem Server liegen (Fund beim Lesen). Bereits verwaiste Dateien werden nicht bereinigt.
 - Grundlage: `PLAN.md:249`.
 
+### 1.21 — Eintrag auf die Wunschliste zurücksetzen <span style="color:red">(03.12.2026, neu)</span> <span style="color:red">(erledigt 03.12.2026, v1.21.0)</span>
+
+- [x] Ist: Ein Eintrag im Besitz ließ sich nur über „Rückgängig“ direkt nach dem Kauf auf die Wunschliste setzen.
+- [x] Soll: dauerhaft möglich, mit Rückfrage; Kaufpreis und -datum bleiben.
+- **Entschieden am 03.12.2026 (Dennis)** <span style="color:red">(03.12.2026)</span>: Aussehen **A** (zweiter Knopf „Auf die Wunschliste“ in der Karte „Verkauf“) und **D** (Kaufpreis und Kaufdatum bleiben stehen, die Rückfrage sagt es offen). Verkaufte gehen nicht direkt auf die Wunschliste.
+- **Umgesetzt** <span style="color:red">(03.12.2026)</span>: nur Oberfläche und Texte, keine Migration. Dazu die Korrektur der Löschfenster für Bild und Wertung (nennen das Bild bzw. das Grading statt des Eintrags).
+
 ### 1.20 — Wunschliste in der Oberfläche wählbar <span style="color:red">(03.12.2026, neu)</span> <span style="color:red">(erledigt 03.12.2026, v1.20.0)</span>
 
 - [x] Ist: Der Status `WISHLIST` entstand nur durch den Import; in der Oberfläche gab es keine Wahl, und Wünsche standen unmarkiert zwischen dem Besitz (sie zählen seit 1.19.0 nicht mehr im Bestand).
@@ -411,16 +418,15 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
 - **Umgesetzt** <span style="color:red">(02.12.2026)</span>: Migration `20261202120000_add_sold_status`; Regeln [itemFields.ts](../src/lib/api/itemFields.ts), Summen [sales.ts](../src/lib/stats/sales.ts); Karte auf der Eintragsseite; Plakette in allen fünf Ansichten;
   Zähler in `/api/collections`, `/api/stats`, `/api/counts`. Mit `gaming.csv`: fünf verkaufte Zeilen, Erlös 2.689,00 €, Gewinn 1.343,61 € (wie in der Tabelle). Die Wunschliste ist in der Oberfläche weiterhin nicht wählbar (nur Import).
 
-### 1.18 — MobyGames als weitere Cover-Quelle für Spiele <span style="color:red">(01.12.2026, neu)</span>
+### ~~1.18 — MobyGames als weitere Cover-Quelle für Spiele~~ <span style="color:red">(01.12.2026, neu)</span> <span style="color:red">(03.12.2026, gestrichen)</span>
 
-- [ ] Wartet auf: einen Zugang zu MobyGames (Schlüssel).
-- [ ] Ist: `mobyGamesKey` wird gespeichert ([route.ts:10](../src/app/api/admin/settings/route.ts#L10)),
-  aber nicht gelesen.
-- [ ] Soll: MobyGames als zweite Quelle für Cover und Treffer von Spielen, mit derselben
-  Regionsreihenfolge wie 1.14.
-- [ ] Vorher klären: Nutzungsbedingungen und Abfragegrenzen der Schnittstelle, ob sie Regionen je Cover
-  liefert, **und ob der Zugang kostenlos ist** <span style="color:red">(02.12.2026, keine bezahlten Abos in RetroMan; ist er es nicht, entfällt 1.18)</span>.
-- Herausgelöst aus 1.14 am 01.12.2026, weil der Zugang fehlt und die Regionen ohne ihn fertig werden.
+- **Gestrichen am 03.12.2026 (Dennis)** <span style="color:red">(03.12.2026)</span>: **keine kostenpflichtigen Abos in RetroMan.** Die Schnittstelle von MobyGames ist seit September 2024 nur mit Abo zu haben
+  (günstigster Tarif „Hobbyist“ 9,99 US-Dollar im Monat, nur nicht-kommerziell; kostenlose Zugänge nur auf Antrag für Forschung und Non-Profits). Die Nummer 1.18 bleibt frei, keine andere Version rückt auf (wie bei 1.11 und 1.15).
+  Stand der Recherche: Die offiziellen Seiten ließen sich nicht lesen (Zugriff gesperrt), die Angaben stammen aus Suchtreffern der Seiten, der Dokumentation von RomM und Foren. Der Schlüssel `mobyGamesKey` in den App-Einstellungen bleibt vorerst ungenutzt.
+  Mögliche kostenlose Alternative, nicht geprüft: ScreenScraper (Bedingungen, Abfragegrenzen und Regionen je Cover wären zu klären).
+
+~~- [ ] Wartet auf: einen Zugang zu MobyGames (Schlüssel).~~
+~~- [ ] Soll: MobyGames als zweite Quelle für Cover und Treffer von Spielen, mit derselben Regionsreihenfolge wie 1.14.~~
 
 ## Beim Abgleich nicht aufgenommen
 
