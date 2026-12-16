@@ -100,8 +100,10 @@ jobs:
       # Session cookie and token run for exactly the idle window and are
       # re-issued on every guarded request; the invitation status in the user
       # list and the shared path that sends an invitation again.
-      - name: Test session cookie and invitations
-        run: node --test src/lib/auth/sessionCookie.test.mjs src/lib/invitationState.test.mjs
+      # proxy.test.mjs runs the real proxy against the real next-auth: the
+      # wrapper call that broke 1.22.0 passed type check and build.
+      - name: Test session cookie, proxy and invitations
+        run: node --test src/lib/auth/sessionCookie.test.mjs src/lib/auth/proxy.test.mjs src/lib/invitationState.test.mjs
 
       # Pages with more than three cards are split into tabs; the split is a
       # constant and this holds it to at most three cards per tab.

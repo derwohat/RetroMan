@@ -564,6 +564,20 @@
         "type": "added",
         "date": "2026-12-16"
       }
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.22.1",
+      "kind": "patch",
+      "status": "done",
+      "short": "Seiten nach dem Update wieder erreichbar",
+      "long": "Nach dem Update auf 1.22.0 ließ sich zwar anmelden, aber keine Seite öffnen. Die Korrektur behebt das; die gespeicherten Daten waren nie betroffen.",
+      "date": "2026-12-16",
+      "source": "docs/Roadmap.md 1.22 (Korrektur 1.22.1); Version 1.22.1, src/proxy.ts, src/lib/auth/proxy.test.mjs",
+      "change": {
+        "type": "added",
+        "date": "2026-12-16"
+      }
     }
   ]
 }
