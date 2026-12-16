@@ -96,7 +96,11 @@ test("cookie and token lifetime is the configured idle window, read per request"
 });
 
 test("guarded requests go through the Auth.js wrapper, which passes the fresh cookie on", () => {
-  assert.match(proxy, /await auth\(check\)\(req, event\)/);
+  // With the lazy config, auth(fn) resolves to the wrapper: it must be awaited
+  // before it is called. Calling it at once broke every signed-in page of
+  // 1.22.0. The behaviour itself is run in proxy.test.mjs; this pins the form.
+  assert.match(proxy, /const wrapped = await auth\(check\);\s*(?:\/\/[^\n]*\n\s*)*const response = await wrapped\(req, event\);/);
+  assert.doesNotMatch(proxy, /auth\(check\)\(/, "auth(check) is a promise here, calling it throws");
   assert.doesNotMatch(proxy, /await auth\(\)/, "a bare auth() drops the re-issued cookie");
 });
 

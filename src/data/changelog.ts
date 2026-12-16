@@ -6,6 +6,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.22.1",
+    date: "16.12.2026",
+    changes: [
+      "**Korrigiert: Nach dem Update auf 1.22.0 ließ sich keine Seite öffnen.** Die Anmeldung ging, danach antwortete jede Seite mit einem Serverfehler (500). Ursache war ein falscher Aufruf der Anmeldeprüfung, den weder die Typprüfung noch der Bau bemerkt hatten; gefunden hat ihn die Startprobe des veröffentlichten Abbilds. Daten waren nicht betroffen, 1.22.0 hatte keine Migration.",
+      "**Technik:** Ein neuer Test (`src/lib/auth/proxy.test.mjs`) fährt die echte Anmeldeprüfung gegen das echte next-auth und schlägt mit dem Stand von 1.22.0 fehl. Keine Migration, keine neue Abhängigkeit.",
+    ],
+  },
+  {
     version: "1.22.0",
     date: "16.12.2026",
     changes: [

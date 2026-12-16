@@ -162,7 +162,14 @@ async function guard(req: NextRequest, event: NextFetchEvent): Promise<Response>
   // copy would send someone who came in over the other way in (the plain port
   // beside the proxy, see cookieBinding.ts) to the configured name instead.
   const check: ProxyCheck = (signedIn) => admit(req, signedIn.auth);
-  const response = await auth(check)(req, event);
+  // The config is lazy (NextAuth(async (req) => …) in lib/auth/config.ts), and
+  // then auth(fn) resolves to the wrapper instead of returning it — its types
+  // say otherwise, next-auth covers the spot with @ts-expect-error. Calling the
+  // result directly threw "is not a function" on every signed-in page of
+  // 1.22.0 (found by the start probe of the published image, not by tsc or the
+  // build). Awaiting first is right for both shapes.
+  const wrapped = await auth(check);
+  const response = await wrapped(req, event);
   // The wrapper always answers; should it ever not, refusing is the safe way
   // to fail, never letting the request through unchecked.
   return response ?? refuse(req, "/login");
