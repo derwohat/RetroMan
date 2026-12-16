@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "@/components/LanguageProvider";
 import { CardPanel } from "@/components/ui/CardPanel";
+import { mailTriggerLabel } from "@/lib/mail/triggerLabel";
 
 // Codebook docs/operations.md, "Mailversand prüfbar machen": a failed
 // delivery looks from the inside exactly like a successful one. Four
@@ -95,8 +96,7 @@ export function MailProbe() {
         ? t.settings.mailStatusNotConfigured
         : t.settings.mailStatusFailed;
 
-  const triggerLabel = (trigger: string): string =>
-    trigger === "test" ? t.settings.mailTriggerTest : t.settings.mailTriggerPasswordReset;
+  const triggerLabel = (trigger: string): string => mailTriggerLabel(trigger, t.settings);
 
   return (
     <CardPanel as="section" title={t.settings.mail} level={3} bodyClassName="space-y-5">

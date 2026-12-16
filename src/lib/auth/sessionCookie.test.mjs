@@ -115,3 +115,29 @@ test("public paths, /api/auth among them, return before any session is read", ()
 test("answers are built from the request as it arrived, not the wrapper's re-based copy", () => {
   assert.match(proxy, /const check: ProxyCheck = \(signedIn\) => admit\(req, signedIn\.auth\);/);
 });
+
+// The browser's inactivity timer (AppShell) closes the page of someone who
+// walked away. Until 1.22.1 it used a fixed 30 minutes and ignored the
+// admin's setting, and it landed on the sign-in page without saying why.
+const shell = readFileSync(new URL("../../components/layout/AppShell.tsx", import.meta.url), "utf8");
+const appLayout = readFileSync(new URL("../../app/(app)/layout.tsx", import.meta.url), "utf8");
+const guard = readFileSync(new URL("../../components/SessionExpiryGuard.tsx", import.meta.url), "utf8");
+
+test("the browser timer follows the configured idle window, read on the server", () => {
+  assert.match(appLayout, /const \{ idleSeconds \} = await getSessionLimits\(\);/);
+  assert.match(appLayout, /<AppShell role=\{role\} idleSeconds=\{idleSeconds\}>/);
+  assert.match(shell, /setTimeout\(endSession, idleSeconds \* 1000\)/);
+  assert.match(shell, /\}, \[idleSeconds\]\);/, "a changed value must restart the timer");
+  assert.doesNotMatch(shell, /30 \* 60 \* 1000|IDLE_TIMEOUT_MS/, "the fixed 30 minutes must not come back");
+});
+
+test("the timer ends on the same sign-in page as an expired request, with the notice", () => {
+  assert.match(guard, /export function expiredLoginTarget\(back: string\): string/);
+  assert.match(guard, /abgelaufen: "1", redirect: safeReturnTarget\(back\)/);
+  assert.match(guard, /window\.location\.replace\(expiredLoginTarget\(back\)\);/);
+  assert.match(shell, /signOut\(\{ redirectTo: target \}\)/);
+  assert.match(shell, /expiredLoginTarget\(window\.location\.pathname \+ window\.location\.search\)/);
+  assert.doesNotMatch(shell, /callbackUrl: "\/login"/, "a bare /login hides why the session ended");
+  // A failed sign-out must neither vanish nor leave the page open.
+  assert.match(shell, /\.catch\(\(error: unknown\) => \{[\s\S]*?console\.error\([\s\S]*?window\.location\.replace\(target\);/);
+});

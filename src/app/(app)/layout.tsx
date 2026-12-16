@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth/config";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
 import { currentRole } from "@/lib/auth/currentRole";
+import { getSessionLimits } from "@/lib/auth/sessionLimits";
 import { DeletionRestoredNotice } from "@/components/layout/DeletionRestoredNotice";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -27,11 +28,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // instead of the administration entries arriving with a later request.
   const role = await currentRole();
 
+  // The browser's inactivity timer follows the same setting as the session
+  // cookie, instead of a number of its own.
+  const { idleSeconds } = await getSessionLimits();
+
   return (
     <LanguageProvider>
       <FontSizeProvider />
       {restoredFromDeletion && <DeletionRestoredNotice />}
-      <AppShell role={role}>{children}</AppShell>
+      <AppShell role={role} idleSeconds={idleSeconds}>{children}</AppShell>
     </LanguageProvider>
   );
 }

@@ -578,6 +578,20 @@
         "type": "added",
         "date": "2026-12-16"
       }
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.22.2",
+      "kind": "patch",
+      "status": "done",
+      "short": "Abmeldung folgt der Einstellung, offene Tabs enden",
+      "long": "Die automatische Abmeldung richtet sich jetzt nach der eingestellten Zeit und sagt danach, warum man abgemeldet wurde. Ein vergessener offener Tab hält die Anmeldung nicht mehr unbegrenzt offen. Im Mail-Verlauf heißen Einladungen jetzt auch so.",
+      "date": "2026-12-16",
+      "source": "docs/Roadmap.md 1.22 (Korrektur 1.22.2); src/components/layout/AppShell.tsx, src/lib/auth/activitySignal.ts, src/lib/version/liveVersion.ts, src/lib/mail/triggerLabel.ts",
+      "change": {
+        "type": "added",
+        "date": "2026-12-16"
+      }
     }
   ]
 }

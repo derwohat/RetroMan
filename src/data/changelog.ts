@@ -6,6 +6,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.22.2",
+    date: "16.12.2026",
+    changes: [
+      "**Die automatische Abmeldung im Browser folgt jetzt der Einstellung „Abmelden nach Untätigkeit“.** Bisher meldete der Browser fest nach 30 Minuten ab, egal was eingestellt war. Danach erscheint auf der Anmeldeseite der Hinweis „Sitzung abgelaufen“, und nach dem Anmelden geht es zur letzten Seite zurück.",
+      "**Sicherheit: Ein vergessener offener Tab endet jetzt auch auf dem Server.** Die Prüfung auf eine neue Version zählte bisher alle fünf Minuten als Aktivität und hielt die Sitzung so unbegrenzt offen; in seltenen Fällen machte sie sogar die automatische Abmeldung rückgängig. Jetzt zählt nur echte Arbeit in der Seite (Tippen, Klicken, Scrollen), höchstens einmal pro Minute gemeldet.",
+      "**Korrigiert:** Im Mail-Verlauf der Einstellungen stehen Einladungen jetzt als „Einladung“ statt „Passwort zurücksetzen“.",
+      "**Technik:** Die Versionsprüfung fragt `/api/health` statt `/api/changelog`. Neu `src/lib/auth/activitySignal.ts` und `src/lib/mail/triggerLabel.ts` mit Tests. Keine Migration, keine neue Abhängigkeit.",
+    ],
+  },
+  {
     version: "1.22.1",
     date: "16.12.2026",
     changes: [
