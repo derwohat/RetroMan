@@ -95,14 +95,14 @@ export function BarcodeScanner({ onDetected, onClose }: Props) {
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div className="relative w-full max-w-sm rounded-xl border border-border bg-card overflow-hidden shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <p className="font-heading text-[10px] text-primary uppercase tracking-widest">Barcode scannen</p>
+          <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">Barcode scannen</p>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl leading-none">✕</button>
         </div>
 
         {error ? (
           <div className="p-6 text-center space-y-2">
             <p className="text-sm text-destructive-text">{error}</p>
-            <button onClick={onClose} className="text-xs text-primary hover:underline">Schließen</button>
+            <button onClick={onClose} className="text-xs text-primary-text-strong hover:underline">Schließen</button>
           </div>
         ) : (
           <div className="relative">

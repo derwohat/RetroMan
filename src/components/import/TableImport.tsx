@@ -19,6 +19,7 @@ import {
 } from "@/lib/import/plan";
 import type { Problem, ProblemCode } from "@/lib/import/rows";
 import { guessHeaderIndex, walkTable, type TableRow } from "@/lib/import/structure";
+import { CardPanel } from "@/components/ui/CardPanel";
 
 type CollectionInfo = { id: string; name: string; fields: ExistingField[] };
 type LoadedFile = { name: string; parsed: ParsedCsv; encoding: CsvEncoding };
@@ -385,13 +386,14 @@ export function TableImport(): ReactNode {
     : "";
 
   const selectCls = "retro-field w-full";
-  const secondaryBtn = "retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50";
+  const secondaryBtn = "retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition disabled:opacity-50";
   const primaryBtn = "retro-btn rounded-md bg-primary px-5 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 transition disabled:opacity-50";
 
   const header = (
     <div>
-      <Link href="/profile" className="text-xs text-muted-foreground hover:text-primary">{ti.back}</Link>
-      <h2 className="mt-2 font-heading text-xs text-primary neon-glow uppercase tracking-widest">{ti.title}</h2>
+      {/* Back to where the import was started: the tab "Daten" since 1.22. */}
+      <Link href="/profile?tab=daten" className="text-xs text-muted-foreground hover:text-primary-text-strong">{ti.back}</Link>
+      <h2 className="mt-2 font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">{ti.title}</h2>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{ti.subtitle}</p>
     </div>
   );
@@ -584,8 +586,7 @@ export function TableImport(): ReactNode {
         )}
       </section>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5" aria-label={ti.columnsTitle}>
-        <h3 className="text-sm font-medium text-foreground">{ti.columnsTitle}</h3>
+      <CardPanel as="section" title={ti.columnsTitle} level={3} bodyClassName="space-y-3">
         <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.8fr)] sm:items-start">
           <div className="hidden text-[10px] uppercase tracking-wider text-muted-foreground sm:block">{ti.colName}</div>
           <div className="hidden text-[10px] uppercase tracking-wider text-muted-foreground sm:block">{ti.colSample}</div>
@@ -624,10 +625,9 @@ export function TableImport(): ReactNode {
             );
           })}
         </div>
-      </section>
+      </CardPanel>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5" aria-label={ti.previewTitle}>
-        <h3 className="text-sm font-medium text-foreground">{ti.previewTitle}</h3>
+      <CardPanel as="section" title={ti.previewTitle} level={3} bodyClassName="space-y-3">
 
         <div className="flex flex-wrap gap-2" aria-live="polite">
           <Chip tone="new">{fill(ti.chipNew, { n: preview.counts.new })}</Chip>
@@ -732,7 +732,7 @@ export function TableImport(): ReactNode {
             </button>
           </div>
         </div>
-      </section>
+      </CardPanel>
     </div>
   );
 }

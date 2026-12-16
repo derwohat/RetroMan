@@ -46,7 +46,7 @@ export default function PrivacyPage() {
       <article className="mx-auto w-full max-w-2xl space-y-6 rounded-xl border border-border bg-card p-6 shadow-xl sm:p-8">
         <header className="space-y-2">
           <p className="text-[28px] font-bold leading-tight tracking-tight" aria-hidden="true">
-            <span className="text-primary">Retro</span>
+            <span className="text-primary-text-strong">Retro</span>
             <span className="text-foreground">Man</span>
           </p>
           <h1 className="text-lg font-semibold text-foreground">{p.title}</h1>

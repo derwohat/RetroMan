@@ -58,7 +58,7 @@ export function RegionGroups<T extends RegionTagged>({ items, renderItem }: Prop
           type="button"
           aria-expanded={othersOpen}
           onClick={() => setOpenFor(othersOpen ? null : items)}
-          className="col-span-full flex w-full items-center justify-between rounded-md border border-dashed border-border px-2 py-1.5 text-[11px] text-muted-foreground transition hover:border-primary hover:text-primary"
+          className="col-span-full flex w-full items-center justify-between rounded-md border border-dashed border-border px-2 py-1.5 text-[11px] text-muted-foreground transition hover:border-primary hover:text-primary-text-strong"
         >
           <span>{t.region.others} ({others.length})</span>
           <span aria-hidden className={`transition-transform ${othersOpen ? "rotate-180" : ""}`}>▾</span>

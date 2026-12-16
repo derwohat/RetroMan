@@ -22,8 +22,28 @@
  *    suspicious can see where the button goes before clicking it.
  */
 
-/** Markup that has already been escaped or is trusted template text. */
-export type Html = string & { readonly __html: unique symbol };
+// Not exported: only htmlText() below can hand it to the Html constructor.
+const TRUSTED_TEMPLATE: unique symbol = Symbol("trusted mail template");
+
+/**
+ * Markup that has already been escaped or is trusted template text.
+ *
+ * An object on purpose, not a branded string: at run time a branded string is
+ * still a string, so `typeof p === "string"` escaped it a second time and the
+ * greeting arrived as a literal "<strong>Hallo …,</strong>" (Codebook
+ * docs/operations.md "Gestaltete Mails", point 7). Created by htmlText() only;
+ * any other caller fails at once instead of slipping raw markup into a mail.
+ */
+export class Html {
+  readonly html: string;
+
+  constructor(token: typeof TRUSTED_TEMPLATE, html: string) {
+    if (token !== TRUSTED_TEMPLATE) {
+      throw new Error("Mail markup must come from htmlText(), which escapes every inserted value.");
+    }
+    this.html = html;
+  }
+}
 
 export function escapeHtml(value: unknown): string {
   return String(value)
@@ -40,9 +60,10 @@ export function escapeHtml(value: unknown): string {
  * `<b>` arrives as text.
  */
 export function htmlText(template: string, values: Record<string, unknown> = {}): Html {
-  return template.replace(/\{(\w+)\}/g, (_, key) =>
-    key in values ? escapeHtml(values[key]) : `{${key}}`,
-  ) as Html;
+  return new Html(
+    TRUSTED_TEMPLATE,
+    template.replace(/\{(\w+)\}/g, (_, key) => (key in values ? escapeHtml(values[key]) : `{${key}}`)),
+  );
 }
 
 export type MailFact = {
@@ -127,7 +148,7 @@ export function renderMailHtml(content: MailContent): string {
     .map(
       (p) =>
         `<p style="margin:0 0 12px 0;font-family:${FONT};font-size:15px;line-height:1.6;color:${C.ink};" class="rm-ink">${
-          typeof p === "string" ? escapeHtml(p) : p
+          p instanceof Html ? p.html : escapeHtml(p)
         }</p>`,
     )
     .join("");
@@ -208,6 +229,17 @@ ${note}<p style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;col
 </body></html>`;
 }
 
+/** Markup from htmlText() as plain text: tags dropped, entities decoded. */
+function htmlToText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
 /**
  * The text version, written on its own terms — "Über diesen Link", never
  * "Über den Knopf". Whoever turns HTML off reads this one.
@@ -215,19 +247,11 @@ ${note}<p style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;col
 export function renderMailText(content: MailContent): string {
   const teile: string[] = [content.heading, ""];
   for (const p of content.paragraphs) {
-    // The HTML version may carry <strong> and escaped entities; the text
-    // version carries neither. Without the second step a name with an
-    // ampersand arrived in the text mail as "Meyer &amp; Sohn".
-    teile.push(
-      String(p)
-        .replace(/<[^>]+>/g, "")
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'"),
-      "",
-    );
+    // A plain string is already text and stays exactly as written. Html may
+    // carry <strong> and escaped entities; the text version carries neither.
+    // Without the decoding a name with an ampersand arrived in the text mail
+    // as "Meyer &amp; Sohn".
+    teile.push(p instanceof Html ? htmlToText(p.html) : p, "");
   }
   if (content.facts?.length) {
     for (const f of content.facts) teile.push(`${f.label}: ${f.value}`);

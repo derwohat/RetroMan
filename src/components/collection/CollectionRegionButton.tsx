@@ -80,7 +80,7 @@ export function CollectionRegionButton({ collectionId }: { collectionId: string 
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         title={t.region.popoverTitle}
-        className={`h-9 flex items-center gap-1.5 rounded-md border px-3 text-xs transition ${open ? "border-primary text-primary" : "border-border text-muted-foreground hover:border-primary hover:text-primary"}`}
+        className={`h-9 flex items-center gap-1.5 rounded-md border px-3 text-xs transition ${open ? "border-primary text-primary-text-strong" : "border-border text-muted-foreground hover:border-primary hover:text-primary-text-strong"}`}
       >
         <span>{t.region.title}</span>
         <span className="font-semibold text-foreground">{state.effective}</span>

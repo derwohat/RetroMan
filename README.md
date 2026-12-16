@@ -33,13 +33,19 @@ damit ein Eintrag nicht aus zwanzig Feldern von Hand besteht.
   dazu ein Foto des Gehäuses, das sich direkt im Eintrag hochladen, ersetzen und
   entfernen lässt
 - **Mehrbenutzerbetrieb** mit getrennten Sammlungen, Rollen und optionaler
-  Zwei-Faktor-Anmeldung (TOTP)
+  Zwei-Faktor-Anmeldung (TOTP). Neue Konten bekommen eine Einladung per Mail mit
+  einem Link, der sieben Tage gilt; die Benutzerverwaltung zeigt, ob sie offen,
+  abgelaufen oder nicht zugestellt ist, und schickt sie auf Knopfdruck erneut
 - **Import und Export** der eigenen Bestände. Der Import nimmt auch Tabellen aus
   Excel (CSV) an: Spalten den Feldern zuordnen, eigene Felder dabei neu anlegen,
   Überschriftszeilen wie „PS5“ als Abschnitt lesen, vor dem Import eine Vorschau
   mit Doppelten und Fehlerzeilen
 - **Dunkles und helles Erscheinungsbild**, Oberfläche auf Deutsch, Englisch
-  und Französisch, auf dem Telefon genauso bedienbar wie am Schreibtisch
+  und Französisch, auf dem Telefon genauso bedienbar wie am Schreibtisch.
+  Seiten mit vielen Karten (Eintrag, Statistik, Profil, Einstellungen) sind in
+  Reiter mit höchstens drei Karten geteilt
+- **Zustandsabfrage** unter `/api/health`: nennt ohne Anmeldung die laufende
+  Version und ob die Datenbank antwortet, für Überwachung und Docker-Host
 
 ## Installation
 

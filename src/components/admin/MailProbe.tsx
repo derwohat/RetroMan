@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "@/components/LanguageProvider";
+import { CardPanel } from "@/components/ui/CardPanel";
 
 // Codebook docs/operations.md, "Mailversand prüfbar machen": a failed
 // delivery looks from the inside exactly like a successful one. Four
@@ -98,12 +99,7 @@ export function MailProbe() {
     trigger === "test" ? t.settings.mailTriggerTest : t.settings.mailTriggerPasswordReset;
 
   return (
-    <section className="space-y-3">
-      <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground border-b border-border pb-2">
-        {t.settings.mail}
-      </h3>
-
-      <div className="rounded-lg border border-border bg-card px-4 py-4 space-y-5">
+    <CardPanel as="section" title={t.settings.mail} level={3} bodyClassName="space-y-5">
         {/* What the application tries to send with, so looking for a fault
             does not start with a climb into the env file. Never which
             credentials, only whether they are set. */}
@@ -224,7 +220,6 @@ export function MailProbe() {
             </ul>
           )}
         </div>
-      </div>
-    </section>
+    </CardPanel>
   );
 }

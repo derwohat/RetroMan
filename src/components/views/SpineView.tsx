@@ -57,7 +57,7 @@ export function SpineView({ items, visibleTags, chipGroups: _chipGroups }: ViewP
             {/* Title (rotated) — visible as vertical text strip concept: just show normal horizontally here since rows are horizontal */}
             <div className="flex flex-1 items-center gap-3 px-3 min-w-0">
               <div className="flex-1 min-w-0">
-                <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground truncate hover:text-primary transition-colors">{item.title}</Link>
+                <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground truncate hover:text-primary-text-strong transition-colors">{item.title}</Link>
                 <div className="flex items-center gap-2 mt-0.5">
                   {item.year && <span className="text-[10px] text-muted-foreground">{item.year}</span>}
                   {item.collectionStatus === "SOLD" && <SoldChip />}

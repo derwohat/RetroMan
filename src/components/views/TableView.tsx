@@ -49,7 +49,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
     return (
       <th
         onClick={sortable && sk ? () => toggleSort(sk) : undefined}
-        className={`px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground whitespace-nowrap select-none ${sortable ? "cursor-pointer hover:text-foreground" : ""} ${active ? "text-primary" : ""}`}
+        className={`px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground whitespace-nowrap select-none ${sortable ? "cursor-pointer hover:text-foreground" : ""} ${active ? "text-primary-text-strong" : ""}`}
       >
         {label}
         {active && <span className="ml-1">{sortAsc ? "↑" : "↓"}</span>}
@@ -100,7 +100,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
 
                   {/* Title */}
                   <td className="px-3 py-2 max-w-[220px]" data-card-title>
-                    <Link href={`/collection/${item.collectionId}/${item.id}`} className="tap-link flex items-center gap-1.5 hover:text-primary transition">
+                    <Link href={`/collection/${item.collectionId}/${item.id}`} className="tap-link flex items-center gap-1.5 hover:text-primary-text-strong transition">
                       {item.isFavorite && <span className="text-xs">❤️</span>}
                       <span className="font-medium text-foreground truncate">{item.title}</span>
                       {item.collectionStatus === "SOLD" && <SoldChip />}

@@ -5,7 +5,12 @@ import { AuthCard, AuthHeader } from "@/components/auth/AuthHeader";
 import Link from "next/link";
 import { useStandaloneTranslations } from "@/hooks/useStandaloneTranslations";
 
-export function ResetPasswordForm({ token }: { token: string }) {
+/**
+ * @param invitation the link came from an invitation: same form, own words
+ *   (Codebook docs/operations.md, "Die Landeseite trägt andere Worte als das
+ *   Zurücksetzen").
+ */
+export function ResetPasswordForm({ token, invitation }: { token: string; invitation: boolean }) {
   const { t } = useStandaloneTranslations();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -52,14 +57,21 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <div className="min-h-viewport flex items-center justify-center bg-background grid-bg px-4 py-6">
       <AuthCard>
         <AuthHeader slogan={t.auth.slogan} />
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-muted-foreground text-xs">{t.auth.resetTitle}</p>
-        </div>
+        {invitation ? (
+          <div className="flex flex-col items-center gap-2 text-center">
+            <h1 className="font-heading text-xs leading-normal uppercase tracking-wider text-foreground">{t.auth.inviteTitle}</h1>
+            <p className="text-xs leading-relaxed text-muted-foreground">{t.auth.inviteLead}</p>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3">
+            <p className="text-muted-foreground text-xs">{t.auth.resetTitle}</p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="password" className="text-xs text-muted-foreground uppercase tracking-wider">
-              {t.auth.newPassword}
+              {invitation ? t.auth.invitePassword : t.auth.newPassword}
             </label>
             <input
               id="password"
@@ -75,7 +87,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
           <div className="space-y-2">
             <label htmlFor="confirm" className="text-xs text-muted-foreground uppercase tracking-wider">
-              {t.auth.resetConfirmPassword}
+              {invitation ? t.auth.inviteConfirmPassword : t.auth.resetConfirmPassword}
             </label>
             <input
               id="confirm"
@@ -96,7 +108,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
             disabled={loading}
             className="w-full retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider transition hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? t.auth.resetSaving : t.auth.resetSubmit}
+            {loading ? t.auth.resetSaving : invitation ? t.auth.inviteSubmit : t.auth.resetSubmit}
           </button>
 
           <div className="text-center">

@@ -73,7 +73,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="font-heading text-xs text-primary neon-glow uppercase tracking-widest">
+          <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">
             {t.dashboard.title}
           </h2>
           {!loading && (
@@ -137,7 +137,7 @@ export default function DashboardPage() {
             >
               <CategoryIcon icon={col.icon} className={ICON_CLASSES[step]} />
               <div className="min-w-0 max-w-full text-center">
-                <p className="break-words text-sm font-medium text-foreground group-hover:text-primary transition">{col.name}</p>
+                <p className="break-words text-sm font-medium text-foreground group-hover:text-primary-text-strong transition">{col.name}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {col._count.items} {col._count.items === 1 ? t.dashboard.entry : t.dashboard.entries}
                 </p>
@@ -149,7 +149,7 @@ export default function DashboardPage() {
             <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
               <CategoryIcon icon={null} className="h-16 w-16 opacity-20 mb-4" />
               <p className="text-sm text-muted-foreground">{t.dashboard.emptyTitle}</p>
-              <Link href="/settings/collections" className="mt-3 text-xs text-primary hover:underline">
+              <Link href="/settings/collections" className="mt-3 text-xs text-primary-text-strong hover:underline">
                 {t.dashboard.emptyLink}
               </Link>
             </div>

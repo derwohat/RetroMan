@@ -16,7 +16,11 @@ export const metadata: Metadata = {
   // convention, so the home-screen icon has to be named explicitly here.
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+      // First, and with all four sizes it carries: the icon service of a
+      // self-hosted password manager reads /favicon.ico only (Codebook
+      // product-standards.md "favicon.ico für jede App"). Because `icons` is
+      // set here, Next ignores src/app/icon.png, so nothing is put before it.
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48 64x64", type: "image/x-icon" },
       // public/icon.png is the 2167px logo artwork, not a tab icon — the
       // old entry pointed here and declared it 64x64, which is why Firefox
       // showed nothing usable.

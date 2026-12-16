@@ -86,7 +86,7 @@ export function SearchBox() {
       <form onSubmit={handleSearch} className="flex items-center gap-2 rounded-md border border-border bg-muted px-2 py-1.5">
         <button
           type="submit"
-          className="tap-target grid h-7 w-7 shrink-0 place-items-center text-muted-foreground hover:text-primary transition"
+          className="tap-target grid h-7 w-7 shrink-0 place-items-center text-muted-foreground hover:text-primary-text-strong transition"
           aria-label={t.common.search}
         >
           {searching ? (
@@ -136,7 +136,7 @@ export function SearchBox() {
             <button
               type="button"
               onClick={() => { setShowDrop(false); router.push(`/search?q=${encodeURIComponent(query.trim())}`); }}
-              className="text-xs text-primary hover:underline"
+              className="text-xs text-primary-text-strong hover:underline"
             >
               {t.header.allResultsFor} „{query.trim()}" {t.header.showAll}
             </button>

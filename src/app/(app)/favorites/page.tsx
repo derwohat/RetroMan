@@ -41,7 +41,7 @@ export default function FavoritesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-heading text-xs text-primary neon-glow uppercase tracking-widest">
+        <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">
           {t.favorites.title}
         </h2>
         {!loading && (
@@ -85,7 +85,7 @@ export default function FavoritesPage() {
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-foreground line-clamp-2 leading-tight group-hover:text-primary transition">{item.title}</p>
+                    <p className="text-sm font-medium text-foreground line-clamp-2 leading-tight group-hover:text-primary-text-strong transition">{item.title}</p>
                     <div className="flex items-center gap-1.5">
                       {item.year && <span className="text-[10px] text-muted-foreground">{item.year}</span>}
                       {item.collectionStatus === "WISHLIST" && <WishChip />}

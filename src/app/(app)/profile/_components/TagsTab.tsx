@@ -40,7 +40,7 @@ function SortableValue({ tagValue, groupId, onDelete, onRename, t }: {
             onKeyDown={(e) => { if (e.key === "Enter") confirmEdit(); if (e.key === "Escape") { setEditing(false); setDraft(tagValue.value); } }}
             className="retro-field py-0.5 px-1.5 text-xs w-full" autoFocus />
         ) : (
-          <span className="text-sm text-foreground cursor-pointer hover:text-primary transition-colors" onClick={startEdit}>{tagValue.value}</span>
+          <span className="text-sm text-foreground cursor-pointer hover:text-primary-text-strong transition-colors" onClick={startEdit}>{tagValue.value}</span>
         )}
       </div>
       <button onClick={() => onDelete(groupId, tagValue.id)} className="opacity-0 group-hover/value:opacity-100 text-[10px] text-muted-foreground hover:text-destructive-text transition ml-1 shrink-0">✕</button>
@@ -288,7 +288,7 @@ export function TagsTab() {
       {showCreateGroup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-2xl space-y-5">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.adminTags.createTitle}</h3>
+            <h3 className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.adminTags.createTitle}</h3>
             <form onSubmit={handleCreateGroup} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.adminTags.nameRequired}</label>

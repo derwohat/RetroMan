@@ -119,7 +119,7 @@ export function ChangelogModal({ forceOpen = false, onClose }: Props) {
       <div className="relative flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         <div className="flex flex-none items-center justify-between gap-4 border-b border-border px-5 py-4">
           <div>
-            <p className="font-heading text-[10px] text-primary neon-glow uppercase tracking-widest">
+            <p className="font-heading text-[10px] text-primary-text-strong neon-glow uppercase tracking-widest">
               {isFullHistory ? t.header.changelogHistory : t.header.changelogWhatsNew}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">RetroMan v{currentVersion}</p>
@@ -138,7 +138,7 @@ export function ChangelogModal({ forceOpen = false, onClose }: Props) {
           {visibleEntries.map((entry) => (
             <div key={entry.version}>
               <div className="flex items-baseline gap-3 mb-2">
-                <span className="font-heading text-xs font-semibold text-primary">v{entry.version}</span>
+                <span className="font-heading text-xs font-semibold text-primary-text-strong">v{entry.version}</span>
                 <span className="text-[10px] text-muted-foreground">{entry.date}</span>
               </div>
               <ul className="space-y-1.5">
