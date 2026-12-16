@@ -48,7 +48,7 @@ export function SimpleView({ items, categoryIcon, chipGroups, size = 3 }: ViewPr
             {/* Info */}
             <div className="flex-1 min-w-0 flex flex-col justify-between">
               <div className="space-y-1">
-                <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground line-clamp-2 leading-tight pr-14 hover:text-primary transition-colors">{item.title}</Link>
+                <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground line-clamp-2 leading-tight pr-14 hover:text-primary-text-strong transition-colors">{item.title}</Link>
                 <div className="flex items-center gap-1.5">
                   {item.year && <span className="text-[10px] text-muted-foreground">{item.year}</span>}
                   {item.isFavorite && <span className="text-xs">❤️</span>}

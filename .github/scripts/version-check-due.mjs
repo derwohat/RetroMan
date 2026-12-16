@@ -17,6 +17,14 @@
  *
  * Exit codes: 0 checked (due or not), 2 protocol missing, empty or invalid.
  * A date in the future counts as invalid: it would silence the reminder forever.
+ *
+ * Partial checks (Codebook, "Teil-Checks zählen nicht für die Fälligkeit",
+ * after HRMan's PARTIAL_CHECK_PREFIX): a row whose column "Ergebnis" begins
+ * with "Teil-Check:" (bold markers in front are allowed) was only a partial
+ * look, for example the packages after an `npm audit`. Its date must still be
+ * valid and not in the future, but the due date counts from the newest FULL
+ * check only — a partial check must not postpone the full one. A protocol with
+ * partial checks only exits 2.
  */
 
 import { appendFileSync, readFileSync } from "node:fs";
@@ -27,6 +35,11 @@ export const EXIT_OK = 0;
 export const EXIT_INVALID = 2;
 const PROTOCOL_HEADING = "## Protokoll";
 const DATE_CELL = /^\|\s*(\d{2})\.(\d{2})\.(\d{4})\s*\|/;
+// Columns of the protocol table: Datum | Durch | Ergebnis | Entscheidung | Release
+const RESULT_COLUMN = 2;
+export const PARTIAL_CHECK_PREFIX = "Teil-Check:";
+// A pipe inside a cell is written as \| in Markdown and does not end the cell.
+const CELL_SEPARATOR = /(?<!\\)\|/;
 const DEFAULT_PROTOCOL = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "docs", "Versionspflege.md");
 
 /** The protocol cannot tell when the last check was; the message says why. */
@@ -60,34 +73,59 @@ export function addOneMonth(date) {
   return new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), lastDay)));
 }
 
-/** All dates in the first column of the table under "## Protokoll". */
-export function protocolDates(markdown) {
+/** True when the cell "Ergebnis" marks the row as a partial check. */
+export function isPartialCheck(resultCell) {
+  return resultCell.trim().replace(/^[*_]+/, "").startsWith(PARTIAL_CHECK_PREFIX);
+}
+
+/** Every row of the table under "## Protokoll": its date and whether it was only a partial check. */
+export function protocolEntries(markdown) {
   const lines = markdown.split(/\r?\n/);
   const start = lines.findIndex((line) => line.trim() === PROTOCOL_HEADING);
   if (start === -1) throw new ProtocolError(`Abschnitt „${PROTOCOL_HEADING}“ fehlt.`);
-  const dates = [];
+  const entries = [];
   for (const line of lines.slice(start + 1)) {
     if (line.startsWith("## ")) break;
-    const match = DATE_CELL.exec(line.trim());
+    const row = line.trim();
+    const match = DATE_CELL.exec(row);
     if (!match) continue;
+    const label = `${match[1]}.${match[2]}.${match[3]}`;
     const date = makeDate(Number(match[1]), Number(match[2]), Number(match[3]));
-    if (!date) throw new ProtocolError(`Ungültiges Datum im Protokoll: ${match[1]}.${match[2]}.${match[3]}`);
-    dates.push(date);
+    if (!date) throw new ProtocolError(`Ungültiges Datum im Protokoll: ${label}`);
+    // Without the column the row cannot say whether it was a full check, and
+    // guessing "full" would postpone the reminder: say so instead.
+    const cells = row.split(CELL_SEPARATOR).slice(1, -1);
+    if (cells.length <= RESULT_COLUMN) {
+      throw new ProtocolError(`Der Eintrag vom ${label} hat keine Spalte „Ergebnis“.`);
+    }
+    entries.push({ date, partial: isPartialCheck(cells[RESULT_COLUMN]) });
   }
-  return dates;
+  return entries;
 }
 
-/** The newest protocol date; fails if there is none or it lies in the future. */
+/** All dates in the first column of the table under "## Protokoll", partial checks included. */
+export function protocolDates(markdown) {
+  return protocolEntries(markdown).map((entry) => entry.date);
+}
+
+/**
+ * The date of the newest full check. Fails if there is no entry, if any entry
+ * (partial ones included) lies in the future, or if there are only partial checks.
+ */
 export function newestCheck(markdown, today) {
-  const dates = protocolDates(markdown);
-  if (dates.length === 0) throw new ProtocolError("Das Protokoll hat noch keinen Eintrag.");
-  const newest = new Date(Math.max(...dates.map((d) => d.getTime())));
-  if (newest > today) {
+  const entries = protocolEntries(markdown);
+  if (entries.length === 0) throw new ProtocolError("Das Protokoll hat noch keinen Eintrag.");
+  const newestOfAll = new Date(Math.max(...entries.map((e) => e.date.getTime())));
+  if (newestOfAll > today) {
     throw new ProtocolError(
-      `Der neueste Eintrag (${formatDate(newest)}) liegt in der Zukunft; so bliebe die Erinnerung für immer stumm.`,
+      `Der neueste Eintrag (${formatDate(newestOfAll)}) liegt in der Zukunft; so bliebe die Erinnerung für immer stumm.`,
     );
   }
-  return newest;
+  const fullChecks = entries.filter((e) => !e.partial).map((e) => e.date.getTime());
+  if (fullChecks.length === 0) {
+    throw new ProtocolError(`Kein voller Versions-Check im Protokoll (nur Einträge mit „${PARTIAL_CHECK_PREFIX}“).`);
+  }
+  return new Date(Math.max(...fullChecks));
 }
 
 function writeOutputs(values) {

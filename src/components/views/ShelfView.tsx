@@ -48,7 +48,7 @@ export function ShelfView({ items, categoryIcon, chipGroups, size = 3 }: ViewPro
             {/* Info */}
             <div className="p-2 flex flex-col flex-1">
               <div className="space-y-1">
-                <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground line-clamp-2 leading-tight hover:text-primary transition-colors">{item.title}</Link>
+                <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-sm font-medium text-foreground line-clamp-2 leading-tight hover:text-primary-text-strong transition-colors">{item.title}</Link>
                 {item.year && <p className="text-xs text-muted-foreground">{item.year}</p>}
                 {item.collectionStatus === "SOLD" && <SoldChip />}
                 {item.condition && (

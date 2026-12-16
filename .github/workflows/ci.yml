@@ -85,6 +85,29 @@ jobs:
       - name: Test sale rules and statistics
         run: node --test src/lib/api/itemFields.test.mjs src/lib/stats/sales.test.mjs
 
+      # /api/health is open to anyone: it must say the version, keep the reason
+      # of a failure to itself, and not hang when the database does.
+      - name: Test health answer
+        run: node --test src/lib/health/health.test.mjs
+
+      # Update round of 16.12.2026: the brand colour as text and on the card
+      # heading band (contrast in all six themes), the mail layout (markup only
+      # from htmlText, the user name in the reset mail), the favicon sizes and
+      # the timeout of the version check.
+      - name: Test brand colours, mail layout, favicon and version check
+        run: node --test src/components/ui/brandColors.test.mjs src/lib/mail/layout.test.mjs scripts/favicon-ico.test.mjs src/lib/version/liveVersion.test.mjs
+
+      # Session cookie and token run for exactly the idle window and are
+      # re-issued on every guarded request; the invitation status in the user
+      # list and the shared path that sends an invitation again.
+      - name: Test session cookie and invitations
+        run: node --test src/lib/auth/sessionCookie.test.mjs src/lib/invitationState.test.mjs
+
+      # Pages with more than three cards are split into tabs; the split is a
+      # constant and this holds it to at most three cards per tab.
+      - name: Test page tabs
+        run: node --test src/lib/tabs/pageTabs.test.mjs
+
       - name: Validate Prisma schema
         run: npx prisma validate
         env:

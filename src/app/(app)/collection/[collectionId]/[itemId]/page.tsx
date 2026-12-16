@@ -12,6 +12,10 @@ import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { useTranslations } from "@/components/LanguageProvider";
 import { DangerZone } from "@/components/ui/DangerZone";
 import { DateField } from "@/components/ui/DateField";
+import { CardPanel } from "@/components/ui/CardPanel";
+import { TabBar } from "@/components/ui/TabBar";
+import { useTabParam } from "@/hooks/useTabParam";
+import { ITEM_TABS } from "@/lib/tabs/pageTabs";
 import { TrailingUnit } from "@/components/ui/TrailingUnit";
 import { useDeleteImpact } from "@/components/ui/useDeleteImpact";
 import { RegionGroups, useRegionMark, type RegionTagged } from "@/components/items/RegionGroups";
@@ -389,6 +393,7 @@ export default function ItemDetailPage() {
   const ITEM_STATUSES = ITEM_STATUS_KEYS.map((value) => ({ value, label: t.item.statuses[value] }));
 
   const [item, setItem]             = useState<ItemDetail | null>(null);
+  const [tab, setTab]               = useTabParam(ITEM_TABS);
   const [tagGroups, setTagGroups]   = useState<TagGroup[]>([]);
   const [loading, setLoading]       = useState(true);
   const [deleting, setDeleting]     = useState(false);
@@ -820,7 +825,7 @@ export default function ItemDetailPage() {
     return (
       <div className="text-center py-20">
         <p className="text-muted-foreground text-sm">{t.item.notFound}</p>
-        <Link href={`/collection/${collectionId}`} className="mt-3 text-xs text-primary hover:underline block">{t.common.back}</Link>
+        <Link href={`/collection/${collectionId}`} className="mt-3 text-xs text-primary-text-strong hover:underline block">{t.common.back}</Link>
       </div>
     );
   }
@@ -838,9 +843,9 @@ export default function ItemDetailPage() {
     <div className="max-w-3xl space-y-6">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Link href="/dashboard" className="tap-link hover:text-primary transition">{t.item.breadcrumbCollections}</Link>
+        <Link href="/dashboard" className="tap-link hover:text-primary-text-strong transition">{t.item.breadcrumbCollections}</Link>
         <span>/</span>
-        <Link href={`/collection/${collectionId}`} className="tap-link hover:text-primary transition flex items-center gap-1">
+        <Link href={`/collection/${collectionId}`} className="tap-link hover:text-primary-text-strong transition flex items-center gap-1">
           <CategoryIcon icon={category.icon} className="h-3.5 w-3.5" />
           {item.collection.name}
         </Link>
@@ -913,7 +918,7 @@ export default function ItemDetailPage() {
                         onClick={handleRefetch}
                         disabled={refetching}
                         title={t.item.refetch}
-                        className="flex items-center justify-center h-5 w-5 rounded text-muted-foreground hover:text-primary transition disabled:opacity-50"
+                        className="flex items-center justify-center h-5 w-5 rounded text-muted-foreground hover:text-primary-text-strong transition disabled:opacity-50"
                       >
                         {refetching
                           ? <span className="h-3 w-3 animate-spin rounded-full border border-primary border-t-transparent inline-block" />
@@ -958,475 +963,493 @@ export default function ItemDetailPage() {
         })()}
       </div>
 
-      {/* Cover management */}
-      <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-        <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.cover}</h3>
-        <div className="flex gap-3 items-start">
-          <div ref={pickerRef} className="relative shrink-0">
-            <button type="button" onClick={searchCovers} title={t.item.clickToSearchCover}
-              className="group relative w-16 h-20 rounded border border-border bg-muted flex items-center justify-center overflow-hidden hover:border-primary transition"
-            >
-              {imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageUrl} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <CategoryIcon icon={category.icon} className="h-8 w-8 opacity-20" />
-              )}
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
-            </button>
+      {/* Tabs (artifact section G, variant G1): at most three cards per tab,
+          split in lib/tabs/pageTabs.ts. The head card above stays on every tab.
+          Only the open tab is mounted; an unsaved form on another tab (the
+          grading editor, say) is dropped on switching, as in AssetMan. */}
+      <TabBar
+        label={item.title}
+        tabs={[
+          { id: "uebersicht", label: t.item.tabOverview },
+          { id: "wert", label: t.item.tabValue },
+          { id: "inhalt", label: t.item.tabContent },
+          { id: "verwalten", label: t.item.tabManage },
+        ]}
+        active={tab}
+        onSelect={setTab}
+      />
 
-            {showCoverPicker && (
-              <div className="absolute left-0 top-[88px] z-30 w-72 rounded-lg border border-border bg-card shadow-2xl p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.coverSuggestions}</p>
-                  <button type="button" onClick={() => setShowCoverPicker(false)} className="text-muted-foreground hover:text-foreground text-xs">✕</button>
+      {tab === "uebersicht" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <CardPanel title={t.item.general}>
+              <dl className="space-y-3">
+                {(category.mediaType === "VIDEO" || category.mediaType === "FILM" || category.mediaType === "SERIE") && (
+                  <InlineEditableField label={t.item.mediaType} value={item.videoFormat ?? ""} type="select"
+                    options={["VHS", "DVD", "Blu-ray", "Ultra HD 4K", "LaserDisc", "HD DVD"].map((f) => ({ value: f, label: f }))}
+                    onSave={(v) => saveField("videoFormat", v)}
+                  />
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <InlineEditableField label={t.item.condition} value={item.condition ?? ""} type="select" options={CONDITIONS} onSave={(v) => saveField("condition", v)} />
+                  <InlineEditableField label={t.item.status} value={item.itemStatus ?? ""} type="select" options={ITEM_STATUSES} onSave={(v) => saveField("itemStatus", v)} />
                 </div>
-                {coverLoading && (
-                  <div className="flex items-center justify-center py-6">
-                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                    <span className="ml-2 text-xs text-muted-foreground">{t.common.searching}</span>
-                  </div>
-                )}
-                {!coverLoading && coverResults.length === 0 && (
-                  <div className="py-4 text-center space-y-1">
-                    <p className="text-xs text-muted-foreground">{t.item.noCovers}</p>
-                    <button type="button" onClick={searchCovers} className="mt-1 text-[10px] text-primary hover:underline">{t.item.searchAgain}</button>
-                  </div>
-                )}
-                {!coverLoading && coverResults.length > 0 && (
-                  <>
-                    <div className="grid grid-cols-4 gap-1.5 max-h-48 overflow-y-auto">
-                      <RegionGroups items={coverResults} renderItem={(r, i, showRegion) => (
-                        <button key={i} type="button" title={showRegion && regionMark(r.region) ? `${r.label} · ${regionMark(r.region)}` : r.label} onClick={() => { saveCoverUrl(r.url); setShowCoverPicker(false); }}
-                          className="group relative aspect-[3/4] rounded overflow-hidden border border-border hover:border-primary transition"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={r.url} alt={r.label} className="w-full h-full object-cover" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
-                          <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition" />
-                        </button>
-                      )} />
-                    </div>
-                    <p className="text-[9px] text-muted-foreground text-right">{t.item.source}: {[...new Set(coverResults.map((r) => r.source))].join(", ")}</p>
-                  </>
-                )}
-              </div>
-            )}
+                <InlineEditableField label={t.item.barcode} value={item.barcode} onSave={(v) => saveField("barcode", v)} />
+                <InlineEditableField label={t.item.location} value={item.location ?? ""} type="select" options={lagerortGroup?.values.map((v) => ({ value: v.value, label: v.value })) ?? []} onSave={(v) => saveField("location", v)} />
+              </dl>
+            </CardPanel>
+
+            <CardPanel title={t.item.purchase}>
+              <dl className="space-y-3">
+                <InlineEditableField label={t.item.purchasePrice} value={item.purchasePrice != null ? item.purchasePrice.toString().replace(".", ",") : ""} type="text" placeholder="0,00" suffix="€" onSave={(v) => saveField("purchasePrice", v ? v.replace(",", ".") : null)} />
+                <InlineDateField label={t.item.purchaseDate} value={toDateInput(item.purchaseDate)} onSave={(v) => saveField("purchaseDate", v)} />
+                <InlineEditableField label={t.item.purchasedAt} value={item.store ?? ""} type="select" options={shopsGroup?.values.map((v) => ({ value: v.value, label: v.value })) ?? []} onSave={(v) => saveField("store", v)} />
+              </dl>
+            </CardPanel>
           </div>
 
-          <div className="flex-1 space-y-2">
-            <input type="url" value={imageUrlDraft} onChange={(e) => setImageUrlDraft(e.target.value)} onBlur={() => { if ((imageUrlDraft || null) !== (imageUrl || null)) saveCoverUrl(imageUrlDraft || null); }} className="retro-field w-full" placeholder={t.item.coverUrlPlaceholder} />
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50">
-                {uploading ? t.item.uploading : t.item.uploadFile}
-              </button>
-              <button type="button" onClick={searchCovers} className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
-                {t.forms.searchBtn}
-              </button>
-              {imageUrl && <button type="button" onClick={() => saveCoverUrl(null)} className="text-xs text-destructive-text hover:underline">{t.common.remove}</button>}
-              {!imageUrl && item.externalSource && item.externalId && (
-                <button type="button" onClick={handleRefetch} disabled={refetching}
-                  className="rounded border border-primary/40 px-3 py-1.5 text-xs text-primary hover:bg-primary/10 transition disabled:opacity-50">
-                  {refetching ? "…" : t.item.restoreCover}
-                </button>
-              )}
-            </div>
-            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
-          </div>
-        </div>
-      </div>
-
-      {/* Tracklist */}
-      {Array.isArray(item.metadata?.tracklist) && (item.metadata.tracklist as TrackEntry[]).length > 0 && (
-        <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-          <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.tracklist}</h3>
-          <ol className="pl-8">
-            {(item.metadata.tracklist as TrackEntry[]).map((t, i) => (
-              <li key={i} className="group relative flex items-center gap-2 text-xs py-1">
-                <span className="absolute -left-8 w-6 text-right font-mono text-[10px] text-muted-foreground shrink-0 select-none">{t.pos || String(i + 1)}</span>
-                <span className="flex-1 text-foreground truncate transition-colors duration-150 group-hover:text-primary">{t.title}</span>
-                {t.dur && <span className="font-mono text-[10px] text-muted-foreground shrink-0 transition-colors duration-150 group-hover:text-primary">{t.dur}</span>}
-              </li>
-            ))}
-          </ol>
+          {category.fields.length > 0 && (
+            <CardPanel title={<><CategoryIcon icon={category.icon} className="h-4 w-4" />{category.name}</>}>
+              <dl className="space-y-3">
+                {category.fields.map((f) => {
+                  const cf = item.customFields.find((c) => c.field.id === f.id);
+                  const val = cf?.value ?? "";
+                  if (f.fieldType === "SELECT") return <InlineEditableField key={f.id} label={f.name} value={val} type="select" options={f.options.map((o) => ({ value: o, label: o }))} onSave={(v) => saveCustomField(f.id, v)} />;
+                  if (f.fieldType === "TEXTAREA") return <InlineEditableField key={f.id} label={f.name} value={val} type="textarea" onSave={(v) => saveCustomField(f.id, v)} />;
+                  if (f.fieldType === "NUMBER") return <InlineEditableField key={f.id} label={f.name} value={val} type="number" onSave={(v) => saveCustomField(f.id, v)} />;
+                  if (f.fieldType === "DATE") return <InlineDateField key={f.id} label={f.name} value={val} onSave={(v) => saveCustomField(f.id, v)} />;
+                  return <InlineEditableField key={f.id} label={f.name} value={val} onSave={(v) => saveCustomField(f.id, v)} />;
+                })}
+              </dl>
+            </CardPanel>
+          )}
         </div>
       )}
 
-      {/* Details */}
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.general}</h3>
-            <dl className="space-y-3">
-              {(category.mediaType === "VIDEO" || category.mediaType === "FILM" || category.mediaType === "SERIE") && (
-                <InlineEditableField label={t.item.mediaType} value={item.videoFormat ?? ""} type="select"
-                  options={["VHS", "DVD", "Blu-ray", "Ultra HD 4K", "LaserDisc", "HD DVD"].map((f) => ({ value: f, label: f }))}
-                  onSave={(v) => saveField("videoFormat", v)}
-                />
-              )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <InlineEditableField label={t.item.condition} value={item.condition ?? ""} type="select" options={CONDITIONS} onSave={(v) => saveField("condition", v)} />
-                <InlineEditableField label={t.item.status} value={item.itemStatus ?? ""} type="select" options={ITEM_STATUSES} onSave={(v) => saveField("itemStatus", v)} />
-              </div>
-              <InlineEditableField label={t.item.barcode} value={item.barcode} onSave={(v) => saveField("barcode", v)} />
-              <InlineEditableField label={t.item.location} value={item.location ?? ""} type="select" options={lagerortGroup?.values.map((v) => ({ value: v.value, label: v.value })) ?? []} onSave={(v) => saveField("location", v)} />
-            </dl>
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.purchase}</h3>
-            <dl className="space-y-3">
-              <InlineEditableField label={t.item.purchasePrice} value={item.purchasePrice != null ? item.purchasePrice.toString().replace(".", ",") : ""} type="text" placeholder="0,00" suffix="€" onSave={(v) => saveField("purchasePrice", v ? v.replace(",", ".") : null)} />
-              <InlineDateField label={t.item.purchaseDate} value={toDateInput(item.purchaseDate)} onSave={(v) => saveField("purchaseDate", v)} />
-              <InlineEditableField label={t.item.purchasedAt} value={item.store ?? ""} type="select" options={shopsGroup?.values.map((v) => ({ value: v.value, label: v.value })) ?? []} onSave={(v) => saveField("store", v)} />
-            </dl>
-          </div>
-        </div>
-
-        {category.fields.length > 0 && (
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest flex items-center gap-1.5">
-              <CategoryIcon icon={category.icon} className="h-4 w-4" />
-              {category.name}
-            </h3>
-            <dl className="space-y-3">
-              {category.fields.map((f) => {
-                const cf = item.customFields.find((c) => c.field.id === f.id);
-                const val = cf?.value ?? "";
-                if (f.fieldType === "SELECT") return <InlineEditableField key={f.id} label={f.name} value={val} type="select" options={f.options.map((o) => ({ value: o, label: o }))} onSave={(v) => saveCustomField(f.id, v)} />;
-                if (f.fieldType === "TEXTAREA") return <InlineEditableField key={f.id} label={f.name} value={val} type="textarea" onSave={(v) => saveCustomField(f.id, v)} />;
-                if (f.fieldType === "NUMBER") return <InlineEditableField key={f.id} label={f.name} value={val} type="number" onSave={(v) => saveCustomField(f.id, v)} />;
-                if (f.fieldType === "DATE") return <InlineDateField key={f.id} label={f.name} value={val} onSave={(v) => saveCustomField(f.id, v)} />;
-                return <InlineEditableField key={f.id} label={f.name} value={val} onSave={(v) => saveCustomField(f.id, v)} />;
-              })}
-            </dl>
-          </div>
-        )}
-
-        {/* Wishlist (1.20), variant B "card with Gekauft". A wish is not stock: it counts in no total. */}
-        {item.collectionStatus === "WISHLIST" && (
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.wishTitle}</h3>
-            {!buyOpen ? (
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-foreground">{t.item.wishNotOwned}</span>
-                <button
-                  type="button"
-                  onClick={() => { setBuyForm({ price: item.purchasePrice === null ? "" : String(item.purchasePrice).replace(".", ","), date: new Date().toISOString().slice(0, 10) }); setBuyError(""); setBuyOpen(true); }}
-                  className="retro-btn shrink-0 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90"
-                >
-                  {t.item.wishBought}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <div className="space-y-1">
-                    <label htmlFor="buy-price" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.wishPriceLabel}</label>
-                    <input id="buy-price" inputMode="decimal" value={buyForm.price} onChange={(e) => setBuyForm((f) => ({ ...f, price: e.target.value }))} className="retro-field w-full text-xs" placeholder="0,00" />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="buy-date" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.wishDateLabel}</label>
-                    <input id="buy-date" type="date" value={buyForm.date} onChange={(e) => setBuyForm((f) => ({ ...f, date: e.target.value }))} className="retro-field w-full text-xs" />
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <button type="button" onClick={saveBought} disabled={buyBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">
-                    {buyBusy ? t.common.saving : t.common.save}
-                  </button>
-                  <button type="button" onClick={() => setBuyOpen(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
-                </div>
-              </div>
-            )}
-            {buyError && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
-          </div>
-        )}
-
-        {/* Right after buying: say so, and offer to take it back. Gone with the next visit of the page. */}
-        {item.collectionStatus === "OWNED" && justBought && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-status-ok/40 bg-status-ok/10 px-4 py-3 text-sm text-status-ok-text" role="status">
-            <span>{t.item.wishNowOwned}</span>
-            <button type="button" onClick={undoBought} disabled={buyBusy} className="text-xs underline underline-offset-2 transition hover:opacity-80 disabled:opacity-50">{t.item.wishUndo}</button>
-          </div>
-        )}
-        {buyError && !wishAsk && item.collectionStatus === "OWNED" && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
-
-        {/* Sale (1.19), variant A "card with a button" (chosen 02.12.2026). A wishlist entry cannot be sold. */}
-        {item.collectionStatus !== "WISHLIST" && (
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.saleTitle}</h3>
-
-            {item.collectionStatus === "SOLD" ? (
-              <>
-                {(() => {
-                  const bought = item.purchasePrice === null ? null : Number(item.purchasePrice);
-                  const sold = item.soldPrice === null ? null : Number(item.soldPrice);
-                  const profit = profitOf(bought, sold);
-                  return (
-                    <dl className="space-y-2 text-sm">
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleBoughtFor}</dt>
-                        <dd className="font-medium text-foreground">{formatPrice(bought)}</dd>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleSoldFor}</dt>
-                        <dd className="font-medium text-foreground">{sold === null ? <span className="text-muted-foreground">{t.item.saleNoPrice}</span> : formatPrice(sold)}</dd>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleSoldOn}</dt>
-                        <dd className="text-muted-foreground">{formatDate(item.soldDate, locale)}</dd>
-                      </div>
-                      {profit !== null && (
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleProfit}</dt>
-                          <dd className={`font-semibold ${profit >= 0 ? "text-status-ok-text" : "text-destructive-text"}`}>
-                            {profit >= 0 ? "+" : ""}{formatPrice(profit)}
-                          </dd>
-                        </div>
-                      )}
-                    </dl>
-                  );
-                })()}
-                {!saleUndoAsk ? (
-                  <button type="button" onClick={() => setSaleUndoAsk(true)} className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
-                    {t.item.saleUndo}
-                  </button>
-                ) : (
-                  <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
-                    <p className="text-xs text-foreground">{t.item.saleUndoAsk}</p>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={undoSale} disabled={saleBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">{t.item.saleUndoYes}</button>
-                      <button type="button" onClick={() => setSaleUndoAsk(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : !saleOpen ? (
-              <>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-sm text-foreground">{t.item.saleStillOwned}</span>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={wishAsk}
-                      onClick={() => { setBuyError(""); setWishAsk(true); }}
-                      className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50"
-                    >
-                      {t.item.wishBack}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setSaleForm({ price: "", date: new Date().toISOString().slice(0, 10) }); setSaleError(""); setSaleOpen(true); }}
-                      className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition"
-                    >
-                      {t.item.saleMark}
-                    </button>
-                  </div>
-                </div>
-                {wishAsk && (
-                  <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
-                    <p className="text-xs text-foreground">{t.item.wishBackAsk.replace("{title}", item.title)}</p>
-                    <p className="text-xs text-muted-foreground">{t.item.wishBackKeeps}</p>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={setBackToWish} disabled={buyBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">{t.item.wishBackYes}</button>
-                      <button type="button" onClick={() => setWishAsk(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-xs text-muted-foreground">{t.item.saleBoughtFor}: {formatPrice(item.purchasePrice === null ? null : Number(item.purchasePrice))}</p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <div className="space-y-1">
-                    <label htmlFor="sale-price" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.salePriceLabel}</label>
-                    <input id="sale-price" inputMode="decimal" value={saleForm.price} onChange={(e) => setSaleForm((f) => ({ ...f, price: e.target.value }))} className="retro-field w-full text-xs" placeholder="0,00" />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="sale-date" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleDateLabel}</label>
-                    <input id="sale-date" type="date" value={saleForm.date} onChange={(e) => setSaleForm((f) => ({ ...f, date: e.target.value }))} className="retro-field w-full text-xs" />
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <button type="button" onClick={saveSale} disabled={saleBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">
-                    {saleBusy ? t.common.saving : t.common.save}
-                  </button>
-                  <button type="button" onClick={() => setSaleOpen(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
-                </div>
-              </div>
-            )}
-            {saleError && <p role="alert" className="text-xs text-destructive-text">{saleError}</p>}
-            {wishAsk && buyError && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
-          </div>
-        )}
-
-        {/* Grading */}
-        {item.collection.gradingEnabled && (
-        <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.grading}</h3>
-            {!gradingEdit && (
-              <button onClick={openGradingEdit} className="text-[10px] text-muted-foreground hover:text-primary transition">
-                {item.grading ? t.common.edit : t.collection.add}
-              </button>
-            )}
-          </div>
-
-          {!gradingEdit && !item.grading && (
-            <p className="text-xs text-muted-foreground/60">{t.item.gradingNone}</p>
-          )}
-
-          {!gradingEdit && item.grading && (
-            <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-3.5">
-              {/* Variant A "photo beside the grade" (chosen 02.12.2026): the portrait case gets its own column. */}
-              <div>
-                {item.grading.caseImagePath ? (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.grading.caseImagePath}
-                      alt={t.item.gradingPhotoAlt}
-                      className="h-32 w-24 cursor-zoom-in rounded-lg border border-border bg-muted object-contain p-1 transition hover:opacity-90"
-                      onClick={() => setLightboxUrl(item.grading?.caseImagePath ?? null)}
-                    />
-                    <div className="mt-1.5 flex justify-center gap-2">
-                      <button type="button" onClick={() => casePhotoRef.current?.click()} disabled={casePhotoBusy} className="text-[10px] text-muted-foreground hover:text-primary transition disabled:opacity-50">
-                        {casePhotoBusy ? t.item.gradingPhotoUploading : t.item.gradingPhotoChange}
-                      </button>
-                      <button type="button" onClick={() => setConfirmCasePhotoDel(true)} className="text-[10px] text-muted-foreground hover:text-destructive-text transition">
-                        {t.common.remove}
-                      </button>
-                    </div>
-                  </>
-                ) : (
+      {tab === "wert" && (
+        <div className="space-y-4">
+          {/* Wishlist (1.20), variant B "card with Gekauft". A wish is not stock: it counts in no total. */}
+          {item.collectionStatus === "WISHLIST" && (
+            <CardPanel title={t.item.wishTitle} bodyClassName="space-y-3">
+              {!buyOpen ? (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-foreground">{t.item.wishNotOwned}</span>
                   <button
                     type="button"
-                    onClick={() => casePhotoRef.current?.click()}
-                    disabled={casePhotoBusy}
-                    className="grid h-32 w-24 place-items-center gap-0.5 rounded-lg border border-dashed border-border p-1 text-center text-[11px] text-muted-foreground transition hover:border-primary hover:text-primary disabled:opacity-50"
+                    onClick={() => { setBuyForm({ price: item.purchasePrice === null ? "" : String(item.purchasePrice).replace(".", ","), date: new Date().toISOString().slice(0, 10) }); setBuyError(""); setBuyOpen(true); }}
+                    className="retro-btn shrink-0 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90"
                   >
-                    <span aria-hidden className="text-xl leading-none text-accent">+</span>
-                    {casePhotoBusy ? t.item.gradingPhotoUploading : t.item.gradingPhotoAdd}
+                    {t.item.wishBought}
                   </button>
-                )}
-                <input
-                  ref={casePhotoRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  className="hidden"
-                  aria-label={t.item.gradingPhotoAdd}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void uploadCasePhoto(f);
-                    e.target.value = "";
-                  }}
-                />
-              </div>
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between gap-2">
-                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingService}</dt>
-                  <dd className="font-medium text-foreground">{item.grading.service}</dd>
                 </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingScore}</dt>
-                  <dd className="font-medium text-primary neon-glow">{item.grading.score}</dd>
+              ) : (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <label htmlFor="buy-price" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.wishPriceLabel}</label>
+                      <input id="buy-price" inputMode="decimal" value={buyForm.price} onChange={(e) => setBuyForm((f) => ({ ...f, price: e.target.value }))} className="retro-field w-full text-xs" placeholder="0,00" />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="buy-date" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.wishDateLabel}</label>
+                      <input id="buy-date" type="date" value={buyForm.date} onChange={(e) => setBuyForm((f) => ({ ...f, date: e.target.value }))} className="retro-field w-full text-xs" />
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={saveBought} disabled={buyBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">
+                      {buyBusy ? t.common.saving : t.common.save}
+                    </button>
+                    <button type="button" onClick={() => setBuyOpen(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                  </div>
                 </div>
-                {item.grading.gradedAt && (
+              )}
+              {buyError && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
+            </CardPanel>
+          )}
+
+          {/* Right after buying: say so, and offer to take it back. Gone with the next visit of the page. */}
+          {item.collectionStatus === "OWNED" && justBought && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-status-ok/40 bg-status-ok/10 px-4 py-3 text-sm text-status-ok-text" role="status">
+              <span>{t.item.wishNowOwned}</span>
+              <button type="button" onClick={undoBought} disabled={buyBusy} className="text-xs underline underline-offset-2 transition hover:opacity-80 disabled:opacity-50">{t.item.wishUndo}</button>
+            </div>
+          )}
+          {buyError && !wishAsk && item.collectionStatus === "OWNED" && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
+
+          {/* Sale (1.19), variant A "card with a button" (chosen 02.12.2026). A wishlist entry cannot be sold. */}
+          {item.collectionStatus !== "WISHLIST" && (
+            <CardPanel title={t.item.saleTitle} bodyClassName="space-y-3">
+
+              {item.collectionStatus === "SOLD" ? (
+                <>
+                  {(() => {
+                    const bought = item.purchasePrice === null ? null : Number(item.purchasePrice);
+                    const sold = item.soldPrice === null ? null : Number(item.soldPrice);
+                    const profit = profitOf(bought, sold);
+                    return (
+                      <dl className="space-y-2 text-sm">
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleBoughtFor}</dt>
+                          <dd className="font-medium text-foreground">{formatPrice(bought)}</dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleSoldFor}</dt>
+                          <dd className="font-medium text-foreground">{sold === null ? <span className="text-muted-foreground">{t.item.saleNoPrice}</span> : formatPrice(sold)}</dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleSoldOn}</dt>
+                          <dd className="text-muted-foreground">{formatDate(item.soldDate, locale)}</dd>
+                        </div>
+                        {profit !== null && (
+                          <div className="flex justify-between gap-2">
+                            <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleProfit}</dt>
+                            <dd className={`font-semibold ${profit >= 0 ? "text-status-ok-text" : "text-destructive-text"}`}>
+                              {profit >= 0 ? "+" : ""}{formatPrice(profit)}
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                    );
+                  })()}
+                  {!saleUndoAsk ? (
+                    <button type="button" onClick={() => setSaleUndoAsk(true)} className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition">
+                      {t.item.saleUndo}
+                    </button>
+                  ) : (
+                    <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+                      <p className="text-xs text-foreground">{t.item.saleUndoAsk}</p>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={undoSale} disabled={saleBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">{t.item.saleUndoYes}</button>
+                        <button type="button" onClick={() => setSaleUndoAsk(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : !saleOpen ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-sm text-foreground">{t.item.saleStillOwned}</span>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={wishAsk}
+                        onClick={() => { setBuyError(""); setWishAsk(true); }}
+                        className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition disabled:opacity-50"
+                      >
+                        {t.item.wishBack}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setSaleForm({ price: "", date: new Date().toISOString().slice(0, 10) }); setSaleError(""); setSaleOpen(true); }}
+                        className="retro-btn rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition"
+                      >
+                        {t.item.saleMark}
+                      </button>
+                    </div>
+                  </div>
+                  {wishAsk && (
+                    <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+                      <p className="text-xs text-foreground">{t.item.wishBackAsk.replace("{title}", item.title)}</p>
+                      <p className="text-xs text-muted-foreground">{t.item.wishBackKeeps}</p>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={setBackToWish} disabled={buyBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">{t.item.wishBackYes}</button>
+                        <button type="button" onClick={() => setWishAsk(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-xs text-muted-foreground">{t.item.saleBoughtFor}: {formatPrice(item.purchasePrice === null ? null : Number(item.purchasePrice))}</p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <label htmlFor="sale-price" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.salePriceLabel}</label>
+                      <input id="sale-price" inputMode="decimal" value={saleForm.price} onChange={(e) => setSaleForm((f) => ({ ...f, price: e.target.value }))} className="retro-field w-full text-xs" placeholder="0,00" />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="sale-date" className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.saleDateLabel}</label>
+                      <input id="sale-date" type="date" value={saleForm.date} onChange={(e) => setSaleForm((f) => ({ ...f, date: e.target.value }))} className="retro-field w-full text-xs" />
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={saveSale} disabled={saleBusy} className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90">
+                      {saleBusy ? t.common.saving : t.common.save}
+                    </button>
+                    <button type="button" onClick={() => setSaleOpen(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                  </div>
+                </div>
+              )}
+              {saleError && <p role="alert" className="text-xs text-destructive-text">{saleError}</p>}
+              {wishAsk && buyError && <p role="alert" className="text-xs text-destructive-text">{buyError}</p>}
+            </CardPanel>
+          )}
+
+          {/* Grading */}
+          {item.collection.gradingEnabled && (
+          <CardPanel
+            title={t.item.grading}
+            bodyClassName="space-y-3"
+            actions={
+              !gradingEdit && (
+                <button onClick={openGradingEdit} className="text-[10px] text-foreground underline-offset-2 hover:underline">
+                  {item.grading ? t.common.edit : t.collection.add}
+                </button>
+              )
+            }
+          >
+            {!gradingEdit && !item.grading && (
+              <p className="text-xs text-muted-foreground/60">{t.item.gradingNone}</p>
+            )}
+
+            {!gradingEdit && item.grading && (
+              <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-3.5">
+                {/* Variant A "photo beside the grade" (chosen 02.12.2026): the portrait case gets its own column. */}
+                <div>
+                  {item.grading.caseImagePath ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.grading.caseImagePath}
+                        alt={t.item.gradingPhotoAlt}
+                        className="h-32 w-24 cursor-zoom-in rounded-lg border border-border bg-muted object-contain p-1 transition hover:opacity-90"
+                        onClick={() => setLightboxUrl(item.grading?.caseImagePath ?? null)}
+                      />
+                      <div className="mt-1.5 flex justify-center gap-2">
+                        <button type="button" onClick={() => casePhotoRef.current?.click()} disabled={casePhotoBusy} className="text-[10px] text-muted-foreground hover:text-primary-text-strong transition disabled:opacity-50">
+                          {casePhotoBusy ? t.item.gradingPhotoUploading : t.item.gradingPhotoChange}
+                        </button>
+                        <button type="button" onClick={() => setConfirmCasePhotoDel(true)} className="text-[10px] text-muted-foreground hover:text-destructive-text transition">
+                          {t.common.remove}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => casePhotoRef.current?.click()}
+                      disabled={casePhotoBusy}
+                      className="grid h-32 w-24 place-items-center gap-0.5 rounded-lg border border-dashed border-border p-1 text-center text-[11px] text-muted-foreground transition hover:border-primary hover:text-primary-text-strong disabled:opacity-50"
+                    >
+                      <span aria-hidden className="text-xl leading-none text-accent">+</span>
+                      {casePhotoBusy ? t.item.gradingPhotoUploading : t.item.gradingPhotoAdd}
+                    </button>
+                  )}
+                  <input
+                    ref={casePhotoRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    aria-label={t.item.gradingPhotoAdd}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void uploadCasePhoto(f);
+                      e.target.value = "";
+                    }}
+                  />
+                </div>
+                <dl className="space-y-2 text-sm">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingDate}</dt>
-                    <dd className="text-muted-foreground">{formatDate(item.grading.gradedAt, locale)}</dd>
+                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingService}</dt>
+                    <dd className="font-medium text-foreground">{item.grading.service}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingScore}</dt>
+                    <dd className="font-medium text-primary-text-strong neon-glow">{item.grading.score}</dd>
+                  </div>
+                  {item.grading.gradedAt && (
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingDate}</dt>
+                      <dd className="text-muted-foreground">{formatDate(item.grading.gradedAt, locale)}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            )}
+            {!gradingEdit && item.grading && !item.grading.caseImagePath && !casePhotoError && (
+              <p className="text-[10.5px] text-muted-foreground/70">{t.item.gradingPhotoHint}</p>
+            )}
+            {casePhotoError && <p role="alert" className="text-xs text-destructive-text">{casePhotoError}</p>}
+
+            {gradingEdit && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingService}</label>
+                    <input
+                      type="text"
+                      value={gradingForm.service}
+                      onChange={(e) => setGradingForm((f) => ({ ...f, service: e.target.value }))}
+                      className="retro-field w-full text-xs"
+                      placeholder="VGA, WATA, CGC…"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingScore}</label>
+                    <input
+                      type="text"
+                      value={gradingForm.score}
+                      onChange={(e) => setGradingForm((f) => ({ ...f, score: e.target.value }))}
+                      className="retro-field w-full text-xs"
+                      placeholder="85+, 9.0 A+…"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingDateOptional}</label>
+                  <input
+                    type="date"
+                    value={gradingForm.gradedAt}
+                    onChange={(e) => setGradingForm((f) => ({ ...f, gradedAt: e.target.value }))}
+                    className="retro-field w-full text-xs"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={saveGrading}
+                    disabled={gradingSaving || !gradingForm.service.trim() || !gradingForm.score.trim()}
+                    className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90"
+                  >
+                    {gradingSaving ? t.common.saving : t.common.save}
+                  </button>
+                  <button onClick={() => setGradingEdit(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
+                  {item.grading && (
+                    <button onClick={() => setConfirmGradingDel(true)} className="ml-auto text-xs text-destructive-text hover:underline">{t.common.remove}</button>
+                  )}
+                </div>
+              </div>
+            )}
+          </CardPanel>
+          )}
+        </div>
+      )}
+
+      {tab === "inhalt" && (
+        <div className="space-y-4">
+          {/* Tracklist */}
+          {Array.isArray(item.metadata?.tracklist) && (item.metadata.tracklist as TrackEntry[]).length > 0 && (
+            <CardPanel title={t.item.tracklist}>
+              <ol className="pl-8">
+                {(item.metadata.tracklist as TrackEntry[]).map((t, i) => (
+                  <li key={i} className="group relative flex items-center gap-2 text-xs py-1">
+                    <span className="absolute -left-8 w-6 text-right font-mono text-[10px] text-muted-foreground shrink-0 select-none">{t.pos || String(i + 1)}</span>
+                    <span className="flex-1 text-foreground truncate transition-colors duration-150 group-hover:text-primary-text-strong">{t.title}</span>
+                    {t.dur && <span className="font-mono text-[10px] text-muted-foreground shrink-0 transition-colors duration-150 group-hover:text-primary-text-strong">{t.dur}</span>}
+                  </li>
+                ))}
+              </ol>
+            </CardPanel>
+          )}
+
+          <CardPanel title={t.item.notes} bodyClassName="space-y-2">
+            <InlineEditableField label="" value={item.notes} type="textarea" placeholder={t.item.notesPlaceholder} onSave={(v) => saveField("notes", v)} />
+          </CardPanel>
+
+          {extraGroups.length > 0 && (
+            <CardPanel title={t.item.moreDetails}>
+              <dl className="space-y-4">
+                {extraGroups.map((group) => (
+                  <TagGroupDropdown key={group.id} group={group} selectedValueId={item.tags.find((tg) => tg.groupId === group.id)?.tagValueId} onSelect={setGroupTag} noValuesLabel={t.item.noValuesDefined} />
+                ))}
+              </dl>
+            </CardPanel>
+          )}
+        </div>
+      )}
+
+      {tab === "verwalten" && (
+        <div className="space-y-4">
+          {/* Cover management */}
+          <CardPanel title={t.item.cover} clip={false}>
+            <div className="flex gap-3 items-start">
+              <div ref={pickerRef} className="relative shrink-0">
+                <button type="button" onClick={searchCovers} title={t.item.clickToSearchCover}
+                  className="group relative w-16 h-20 rounded border border-border bg-muted flex items-center justify-center overflow-hidden hover:border-primary transition"
+                >
+                  {imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={imageUrl} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <CategoryIcon icon={category.icon} className="h-8 w-8 opacity-20" />
+                  )}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                </button>
+
+                {showCoverPicker && (
+                  <div className="absolute left-0 top-[88px] z-30 w-72 rounded-lg border border-border bg-card shadow-2xl p-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.coverSuggestions}</p>
+                      <button type="button" onClick={() => setShowCoverPicker(false)} className="text-muted-foreground hover:text-foreground text-xs">✕</button>
+                    </div>
+                    {coverLoading && (
+                      <div className="flex items-center justify-center py-6">
+                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                        <span className="ml-2 text-xs text-muted-foreground">{t.common.searching}</span>
+                      </div>
+                    )}
+                    {!coverLoading && coverResults.length === 0 && (
+                      <div className="py-4 text-center space-y-1">
+                        <p className="text-xs text-muted-foreground">{t.item.noCovers}</p>
+                        <button type="button" onClick={searchCovers} className="mt-1 text-[10px] text-primary-text-strong hover:underline">{t.item.searchAgain}</button>
+                      </div>
+                    )}
+                    {!coverLoading && coverResults.length > 0 && (
+                      <>
+                        <div className="grid grid-cols-4 gap-1.5 max-h-48 overflow-y-auto">
+                          <RegionGroups items={coverResults} renderItem={(r, i, showRegion) => (
+                            <button key={i} type="button" title={showRegion && regionMark(r.region) ? `${r.label} · ${regionMark(r.region)}` : r.label} onClick={() => { saveCoverUrl(r.url); setShowCoverPicker(false); }}
+                              className="group relative aspect-[3/4] rounded overflow-hidden border border-border hover:border-primary transition"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={r.url} alt={r.label} className="w-full h-full object-cover" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
+                              <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition" />
+                            </button>
+                          )} />
+                        </div>
+                        <p className="text-[9px] text-muted-foreground text-right">{t.item.source}: {[...new Set(coverResults.map((r) => r.source))].join(", ")}</p>
+                      </>
+                    )}
                   </div>
                 )}
-              </dl>
-            </div>
-          )}
-          {!gradingEdit && item.grading && !item.grading.caseImagePath && !casePhotoError && (
-            <p className="text-[10.5px] text-muted-foreground/70">{t.item.gradingPhotoHint}</p>
-          )}
-          {casePhotoError && <p role="alert" className="text-xs text-destructive-text">{casePhotoError}</p>}
+              </div>
 
-          {gradingEdit && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div className="space-y-1">
-                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingService}</label>
-                  <input
-                    type="text"
-                    value={gradingForm.service}
-                    onChange={(e) => setGradingForm((f) => ({ ...f, service: e.target.value }))}
-                    className="retro-field w-full text-xs"
-                    placeholder="VGA, WATA, CGC…"
-                  />
+              <div className="flex-1 space-y-2">
+                <input type="url" value={imageUrlDraft} onChange={(e) => setImageUrlDraft(e.target.value)} onBlur={() => { if ((imageUrlDraft || null) !== (imageUrl || null)) saveCoverUrl(imageUrlDraft || null); }} className="retro-field w-full" placeholder={t.item.coverUrlPlaceholder} />
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition disabled:opacity-50">
+                    {uploading ? t.item.uploading : t.item.uploadFile}
+                  </button>
+                  <button type="button" onClick={searchCovers} className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition">
+                    {t.forms.searchBtn}
+                  </button>
+                  {imageUrl && <button type="button" onClick={() => saveCoverUrl(null)} className="text-xs text-destructive-text hover:underline">{t.common.remove}</button>}
+                  {!imageUrl && item.externalSource && item.externalId && (
+                    <button type="button" onClick={handleRefetch} disabled={refetching}
+                      className="rounded border border-primary/40 px-3 py-1.5 text-xs text-primary-text-strong hover:bg-primary/10 transition disabled:opacity-50">
+                      {refetching ? "…" : t.item.restoreCover}
+                    </button>
+                  )}
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingScore}</label>
-                  <input
-                    type="text"
-                    value={gradingForm.score}
-                    onChange={(e) => setGradingForm((f) => ({ ...f, score: e.target.value }))}
-                    className="retro-field w-full text-xs"
-                    placeholder="85+, 9.0 A+…"
-                  />
-                </div>
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.item.gradingDateOptional}</label>
-                <input
-                  type="date"
-                  value={gradingForm.gradedAt}
-                  onChange={(e) => setGradingForm((f) => ({ ...f, gradedAt: e.target.value }))}
-                  className="retro-field w-full text-xs"
-                />
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={saveGrading}
-                  disabled={gradingSaving || !gradingForm.service.trim() || !gradingForm.score.trim()}
-                  className="retro-btn rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50 transition hover:opacity-90"
-                >
-                  {gradingSaving ? t.common.saving : t.common.save}
-                </button>
-                <button onClick={() => setGradingEdit(false)} className="text-xs text-muted-foreground hover:text-foreground transition">{t.common.cancel}</button>
-                {item.grading && (
-                  <button onClick={() => setConfirmGradingDel(true)} className="ml-auto text-xs text-destructive-text hover:underline">{t.common.remove}</button>
-                )}
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
               </div>
             </div>
-          )}
-        </div>
-        )}
+          </CardPanel>
 
-        <div className="rounded-xl border border-border bg-card p-5 space-y-2">
-          <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.notes}</h3>
-          <InlineEditableField label="" value={item.notes} type="textarea" placeholder={t.item.notesPlaceholder} onSave={(v) => saveField("notes", v)} />
-        </div>
-
-        {extraGroups.length > 0 && (
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.item.moreDetails}</h3>
-            <dl className="space-y-4">
-              {extraGroups.map((group) => (
-                <TagGroupDropdown key={group.id} group={group} selectedValueId={item.tags.find((tg) => tg.groupId === group.id)?.tagValueId} onSelect={setGroupTag} noValuesLabel={t.item.noValuesDefined} />
-              ))}
-            </dl>
+          <div className="rounded-xl border border-destructive/20 bg-card p-5 space-y-3">
+            <h3 className="font-heading text-[10px] text-destructive-text uppercase tracking-widest">{t.common.dangerZone}</h3>
+            <p className="text-xs text-muted-foreground">{t.item.deleteTitle}</p>
+            <button onClick={() => setConfirmDel(true)} className="rounded-md border border-destructive/40 px-3 py-1.5 text-xs text-destructive-text hover:bg-destructive/10 transition">
+              {t.item.deleteButton}
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="text-xs text-muted-foreground/60 flex gap-4">
         <span>{t.item.created}: {formatDate(item.createdAt, locale)}</span>
         <span>{t.item.updated}: {formatDate(item.updatedAt, locale)}</span>
-      </div>
-
-      <div className="rounded-xl border border-destructive/20 bg-card p-5 space-y-3">
-        <h3 className="font-heading text-[10px] text-destructive-text uppercase tracking-widest">{t.common.dangerZone}</h3>
-        <p className="text-xs text-muted-foreground">{t.item.deleteTitle}</p>
-        <button onClick={() => setConfirmDel(true)} className="rounded-md border border-destructive/40 px-3 py-1.5 text-xs text-destructive-text hover:bg-destructive/10 transition">
-          {t.item.deleteButton}
-        </button>
       </div>
 
       <DangerZone

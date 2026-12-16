@@ -7,6 +7,7 @@ import { safeReturnTarget } from "@/components/SessionExpiryGuard";
 import { AuthCard, AuthHeader } from "@/components/auth/AuthHeader";
 import Link from "next/link";
 import { useStandaloneTranslations } from "@/hooks/useStandaloneTranslations";
+import { SessionExpiredNotice } from "@/components/auth/SessionExpiredNotice";
 
 export default function LoginForm({
   canResetPassword = false,
@@ -65,18 +66,14 @@ export default function LoginForm({
         <AuthHeader slogan={t.auth.slogan} />
 
         {passwordWasReset && (
-          <p className="text-xs text-primary text-center" role="status">
+          <p className="text-xs text-primary-text-strong text-center" role="status">
             {t.auth.passwordWasReset}
           </p>
         )}
 
-        {/* A neutral sentence, not an error: nothing went wrong, the session
-            simply ran out. */}
-        {sessionExpired && (
-          <p className="text-xs text-status-warn-text text-center" role="status">
-            {t.auth.sessionExpired}
-          </p>
-        )}
+        {/* Not an error: nothing went wrong, the session simply ran out. Hidden
+            once a sign-in attempt fails, so only one message speaks at a time. */}
+        {sessionExpired && !error && <SessionExpiredNotice message={t.auth.sessionExpired} />}
 
         {accountDeleted && (
           <p className="text-xs text-status-warn-text text-center" role="status">

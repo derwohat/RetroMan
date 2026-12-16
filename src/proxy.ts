@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import type { NextFetchEvent, NextRequest } from "next/server";
+import type { NextAuthRequest, Session } from "next-auth";
 import { auth } from "@/lib/auth/config";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
 import { buildContentSecurityPolicy, generateNonce, hstsHeaderFor } from "@/lib/security/csp";
@@ -28,6 +29,12 @@ import { buildContentSecurityPolicy, generateNonce, hstsHeaderFor } from "@/lib/
 // /privacy is the plain-language explanation of what is stored, meant for
 // whoever was invited and has not signed in yet. It is static text and reads
 // nothing from the database.
+//
+// /api/health answers one thing to anyone, signed in or not: which version is
+// running and whether the database answers. Monitoring, the Docker host and the
+// dashboard that compares the running version with the newest release read it,
+// and none of them has a session. Nothing else leaves it, and an error detail
+// stays in the server log (lib/health/health.ts).
 const PUBLIC_PATHS = [
   "/login",
   "/privacy",
@@ -37,6 +44,7 @@ const PUBLIC_PATHS = [
   "/api/auth",
   "/api/setup",
   "/api/app-settings",
+  "/api/health",
 ];
 const MFA_PATHS   = ["/verify-mfa", "/api/auth/mfa/verify"];
 
@@ -91,50 +99,81 @@ function pass(req: NextRequest): NextResponse {
   return response;
 }
 
-async function guard(req: NextRequest): Promise<NextResponse> {
-  if (authBypassEnabled()) return pass(req);
-
+/**
+ * The checks for a guarded path, given the session the request carries.
+ */
+function admit(req: NextRequest, session: Session | null): NextResponse {
   const { nextUrl } = req;
-  const isPublic = matches(nextUrl.pathname, PUBLIC_PATHS);
   const isMfaPath = matches(nextUrl.pathname, MFA_PATHS);
 
-  if (!isPublic) {
-    const session = await auth();
-    if (!session?.user) {
-      return refuse(req, "/login");
+  if (!session?.user) {
+    return refuse(req, "/login");
+  }
+  // User logged in but TOTP not yet verified
+  if (session.user.mfaPending && !isMfaPath) {
+    return refuse(req, "/verify-mfa");
+  }
+  if (session.user.mustChangePassword && !nextUrl.pathname.startsWith("/change-password") && !isMfaPath) {
+    return refuse(req, "/change-password");
+  }
+  // Admin-only pages — redirect non-admins to dashboard.
+  //
+  // Compared on segment boundaries like the lists above, for the same reason
+  // read from the other side: a bare prefix also catches paths nobody meant,
+  // and a restriction list that overreaches locks people out of a route that
+  // was never administrative. /administration would have been an example.
+  if (matches(nextUrl.pathname, ["/admin"]) && session.user.role !== "ADMIN") {
+    // Signed in but not permitted is a 403, not an expired session — the
+    // guard in the browser must not send anyone to the sign-in page for it.
+    if (wantsData(nextUrl.pathname)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-    // User logged in but TOTP not yet verified
-    if (session.user.mfaPending && !isMfaPath) {
-      return refuse(req, "/verify-mfa");
-    }
-    if (session.user.mustChangePassword && !nextUrl.pathname.startsWith("/change-password") && !isMfaPath) {
-      return refuse(req, "/change-password");
-    }
-    // Admin-only pages — redirect non-admins to dashboard.
-    //
-    // Compared on segment boundaries like the lists above, for the same reason
-    // read from the other side: a bare prefix also catches paths nobody meant,
-    // and a restriction list that overreaches locks people out of a route that
-    // was never administrative. /administration would have been an example.
-    if (matches(nextUrl.pathname, ["/admin"]) && session.user.role !== "ADMIN") {
-      // Signed in but not permitted is a 403, not an expired session — the
-      // guard in the browser must not send anyone to the sign-in page for it.
-      if (wantsData(nextUrl.pathname)) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-      return NextResponse.redirect(new URL("/dashboard", nextUrl));
-    }
+    return NextResponse.redirect(new URL("/dashboard", nextUrl));
   }
 
   return pass(req);
 }
 
 /**
+ * The callback Auth.js's proxy wrapper takes. The event as second parameter is
+ * what makes `auth(...)` pick its proxy form over the route-handler form.
+ */
+type ProxyCheck = (signedIn: NextAuthRequest, event: NextFetchEvent) => NextResponse;
+
+async function guard(req: NextRequest, event: NextFetchEvent): Promise<Response> {
+  if (authBypassEnabled()) return pass(req);
+
+  // Public paths read no session and so re-issue no cookie. That keeps
+  // /api/auth/* out of it on purpose: signing in sets the cookie and signing
+  // out clears it, and a refreshed copy from here in the same answer would
+  // compete with that — a cleared cookie could come straight back.
+  if (matches(req.nextUrl.pathname, PUBLIC_PATHS)) return pass(req);
+
+  // The checks run inside Auth.js's request wrapper rather than after a bare
+  // `auth()` (Codebook docs/security.md, "Sitzungsdauer", Ergänzung
+  // 17.11.2026). Reading the session also moves its idle deadline and
+  // re-issues the cookie, but a bare `auth()` drops that cookie: the touch then
+  // only reached the browser when it happened to ask /api/auth/session, and
+  // someone working through page loads and API calls alone ran into the idle
+  // limit while busy. The wrapper adds the fresh cookie to every guarded answer.
+  //
+  // Only the session is taken from the wrapper. The request it hands over is a
+  // copy moved onto the NEXTAUTH_URL address, and a redirect built from that
+  // copy would send someone who came in over the other way in (the plain port
+  // beside the proxy, see cookieBinding.ts) to the configured name instead.
+  const check: ProxyCheck = (signedIn) => admit(req, signedIn.auth);
+  const response = await auth(check)(req, event);
+  // The wrapper always answers; should it ever not, refusing is the safe way
+  // to fail, never letting the request through unchecked.
+  return response ?? refuse(req, "/login");
+}
+
+/**
  * HSTS goes on every answer, redirects and errors included, but only when the
  * request came in encrypted (see hstsHeaderFor).
  */
-export async function proxy(req: NextRequest): Promise<NextResponse> {
-  const response = await guard(req);
+export async function proxy(req: NextRequest, event: NextFetchEvent): Promise<Response> {
+  const response = await guard(req, event);
   const hsts = hstsHeaderFor(req.headers.get("x-forwarded-proto"));
   if (hsts) response.headers.set("Strict-Transport-Security", hsts);
   return response;

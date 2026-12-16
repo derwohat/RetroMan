@@ -8,9 +8,12 @@ import { SaveButton, useSaveState } from "@/components/ui/SaveButton";
 import { errorText } from "@/lib/api/errorText";
 import { TagsTab } from "./_components/TagsTab";
 import { DEFAULT_REGION, REGIONS, isRegion, type Region } from "@/lib/region/region";
+import { CardPanel } from "@/components/ui/CardPanel";
+import { TabBar, type TabBarEntry } from "@/components/ui/TabBar";
+import { useTabParam } from "@/hooks/useTabParam";
+import { PROFILE_TABS, type TabId } from "@/lib/tabs/pageTabs";
 
 type Profile = { id: string; name: string; email: string; role: string; preferredLanguage: string; preferredRegion: string; mfaEnabled: boolean };
-type Tab = "profil" | "sicherheit" | "tags";
 
 const LANGUAGES = [
   { value: "de", label: "Deutsch" },
@@ -19,10 +22,9 @@ const LANGUAGES = [
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-      <h3 className="text-sm font-medium text-foreground">{title}</h3>
+    <CardPanel title={title} level={3}>
       {children}
-    </div>
+    </CardPanel>
   );
 }
 
@@ -38,7 +40,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 export default function ProfilePage() {
   const { t } = useTranslations();
-  const [activeTab, setActiveTab] = useState<Tab>("profil");
+  const [activeTab, setActiveTab] = useTabParam(PROFILE_TABS);
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState("");
@@ -222,82 +224,31 @@ export default function ProfilePage() {
     }
   }
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "profil",    label: t.profile.tabProfil },
+  // Split in lib/tabs/pageTabs.ts (artifact section G, variant G1): the
+  // former tab "Profil" carried four cards and lost export and privacy to
+  // "Daten".
+  const tabs: TabBarEntry<TabId<typeof PROFILE_TABS>>[] = [
+    { id: "profil",     label: t.profile.tabProfil },
+    { id: "daten",      label: t.profile.tabDaten },
     { id: "sicherheit", label: t.profile.tabSicherheit },
-    { id: "tags",      label: t.profile.tabTags },
+    { id: "tags",       label: t.profile.tabTags },
   ];
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-heading text-xs text-primary neon-glow uppercase tracking-widest">{t.profile.title}</h2>
+        <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">{t.profile.title}</h2>
         {profile && <p className="mt-1 text-sm text-muted-foreground">{profile.email}</p>}
       </div>
 
-      {/* Tab bar after ImmoMan (Codebook product-standards.md "Reiter-Leiste"):
-          full width of the content area; the active tab is the tinted brand
-          surface with a 1px brand edge inside (ring-inset, so it changes no
-          height) and brand text — no filled pill, no underline. The text uses
-          the -strong token: on the tint, --primary-text misses 4.5:1 in two
-          dark themes. It scrolls sideways when narrow instead of wrapping.
-          Sizes stay in rem so the tabs follow the user's font size setting
-          like every other control. The weight sits in the two branches, not
-          in the shared classes, so the two weights never compete. */}
-      <div className="overflow-x-auto">
-        <nav aria-label={t.profile.title} className="flex w-max min-w-full gap-1 rounded-lg border border-border bg-muted p-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              aria-current={activeTab === tab.id ? "page" : undefined}
-              className={`flex-none whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm transition-colors ${
-                activeTab === tab.id
-                  ? "bg-primary/10 font-semibold text-primary-text-strong ring-1 ring-inset ring-primary/55"
-                  : "font-medium text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-      </div>
+      {/* Shared tab bar (components/ui/TabBar.tsx), moved out of this page
+          unchanged so every page with tabs looks the same. */}
+      <TabBar label={t.profile.title} tabs={tabs} active={activeTab} onSelect={setActiveTab} />
 
       {/* ── PROFIL TAB ── */}
       {activeTab === "profil" && (
         <div className="max-w-xl space-y-8">
-          <Section title={t.profile.appearance}>
-            <p className="text-xs text-muted-foreground">{t.profile.appearanceHint}</p>
-            <div className="grid grid-cols-3 gap-3">
-              {([
-                { id: "retro80s", label: t.profile.themeRetro80s, hint: t.profile.themeRetro80sHint, swatches: ["#0d0b1e", "#ff2d95", "#00f5d4", "#161429"] },
-                { id: "retro90s", label: t.profile.themeRetro90s, hint: t.profile.themeRetro90sHint, swatches: ["#0e0e0e", "#e94560", "#f5a623", "#1a1a1a"] },
-                { id: "modern",   label: t.profile.themeModern,   hint: t.profile.themeModernHint,   swatches: ["#0f172a", "#6366f1", "#06b6d4", "#1e293b"] },
-              ] as const).map((th) => (
-                <button key={th.id} onClick={() => applyColorTheme(th.id)}
-                  className={`rounded-lg border-2 p-3 text-left transition ${colorTheme === th.id ? "border-primary" : "border-border hover:border-primary/50"}`}>
-                  <div className="flex gap-1 mb-2">
-                    {th.swatches.map((c, i) => <div key={i} className="h-4 flex-1 rounded" style={{ background: c }} />)}
-                  </div>
-                  <p className="text-xs font-medium text-foreground">{th.label}</p>
-                  <p className="text-[10px] text-muted-foreground">{th.hint}</p>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <button onClick={() => applyDarkMode(true)}
-                className={`rounded-md border px-3 py-1.5 text-xs transition ${isDark ? "border-primary bg-primary/10 text-primary-text" : "border-border text-muted-foreground hover:border-primary/50"}`}>
-                {t.profile.darkMode}
-              </button>
-              <button onClick={() => applyDarkMode(false)}
-                className={`rounded-md border px-3 py-1.5 text-xs transition ${!isDark ? "border-primary bg-primary/10 text-primary-text" : "border-border text-muted-foreground hover:border-primary/50"}`}>
-                {t.profile.lightMode}
-              </button>
-            </div>
-          </Section>
-
           <Section title={t.profile.personalData}>
             <form onSubmit={handleSave} className="space-y-4">
               <Field label={t.profile.name}>
@@ -327,20 +278,55 @@ export default function ProfilePage() {
             </form>
           </Section>
 
+          <Section title={t.profile.appearance}>
+            <p className="text-xs text-muted-foreground">{t.profile.appearanceHint}</p>
+            <div className="grid grid-cols-3 gap-3">
+              {([
+                { id: "retro80s", label: t.profile.themeRetro80s, hint: t.profile.themeRetro80sHint, swatches: ["#0d0b1e", "#ff2d95", "#00f5d4", "#161429"] },
+                { id: "retro90s", label: t.profile.themeRetro90s, hint: t.profile.themeRetro90sHint, swatches: ["#0e0e0e", "#e94560", "#f5a623", "#1a1a1a"] },
+                { id: "modern",   label: t.profile.themeModern,   hint: t.profile.themeModernHint,   swatches: ["#0f172a", "#6366f1", "#06b6d4", "#1e293b"] },
+              ] as const).map((th) => (
+                <button key={th.id} onClick={() => applyColorTheme(th.id)}
+                  className={`rounded-lg border-2 p-3 text-left transition ${colorTheme === th.id ? "border-primary" : "border-border hover:border-primary/50"}`}>
+                  <div className="flex gap-1 mb-2">
+                    {th.swatches.map((c, i) => <div key={i} className="h-4 flex-1 rounded" style={{ background: c }} />)}
+                  </div>
+                  <p className="text-xs font-medium text-foreground">{th.label}</p>
+                  <p className="text-[10px] text-muted-foreground">{th.hint}</p>
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <button onClick={() => applyDarkMode(true)}
+                className={`rounded-md border px-3 py-1.5 text-xs transition ${isDark ? "border-primary bg-primary/10 text-primary-text" : "border-border text-muted-foreground hover:border-primary/50"}`}>
+                {t.profile.darkMode}
+              </button>
+              <button onClick={() => applyDarkMode(false)}
+                className={`rounded-md border px-3 py-1.5 text-xs transition ${!isDark ? "border-primary bg-primary/10 text-primary-text" : "border-border text-muted-foreground hover:border-primary/50"}`}>
+                {t.profile.lightMode}
+              </button>
+            </div>
+          </Section>
+        </div>
+      )}
+
+      {/* ── DATEN TAB ── */}
+      {activeTab === "daten" && (
+        <div className="max-w-xl space-y-8">
           <Section title={t.profile.exportTitle}>
             <div className="space-y-4">
               <div>
                 <p className="text-xs text-muted-foreground mb-3">{t.profile.exportHint}</p>
                 <div className="flex flex-wrap gap-2">
-                  <a href="/api/export?format=json" download className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">{t.profile.exportJson}</a>
-                  <a href="/api/export?format=csv" download className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">{t.profile.exportCsv}</a>
+                  <a href="/api/export?format=json" download className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition">{t.profile.exportJson}</a>
+                  <a href="/api/export?format=csv" download className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition">{t.profile.exportCsv}</a>
                 </div>
               </div>
               <div className="border-t border-border pt-4">
                 <p className="text-xs text-muted-foreground mb-3">{t.profile.importHint}</p>
                 <div className="flex items-center gap-3 flex-wrap">
                   <button type="button" onClick={() => importFileRef.current?.click()} disabled={importing}
-                    className="retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50">
+                    className="retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition disabled:opacity-50">
                     {importing ? t.profile.importing : t.profile.importBtn}
                   </button>
                   <input ref={importFileRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
@@ -382,7 +368,7 @@ export default function ProfilePage() {
 
               <div className="border-t border-border pt-4">
                 <p className="text-xs text-muted-foreground mb-3">{t.profile.importTableHint}</p>
-                <Link href="/profile/import" className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
+                <Link href="/profile/import" className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition">
                   {t.profile.importTableBtn}
                 </Link>
               </div>
@@ -391,11 +377,11 @@ export default function ProfilePage() {
 
           <Section title={t.profile.gdprTitle}>
             <p className="text-xs text-muted-foreground">{t.profile.gdprHint}</p>
-            <a href="/api/export?format=gdpr" download className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary transition">
+            <a href="/api/export?format=gdpr" download className="inline-flex items-center retro-btn rounded-md border border-border px-4 py-2 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition">
               {t.profile.gdprDownload}
             </a>
             <p className="text-xs">
-              <a href="/privacy" className="text-muted-foreground underline hover:text-primary">{t.privacy.title}</a>
+              <a href="/privacy" className="text-muted-foreground underline hover:text-primary-text-strong">{t.privacy.title}</a>
             </p>
           </Section>
         </div>

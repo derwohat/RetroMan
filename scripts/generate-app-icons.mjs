@@ -9,7 +9,7 @@
 //    launchers crop to a circle, squircle or teardrop and only a circle of
 //    80% diameter is guaranteed to survive.
 import sharp from "sharp";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -123,24 +123,47 @@ for (const t of targets) {
 
 // favicon.ico, built by hand rather than with another dependency: an ICO
 // may carry a PNG verbatim, so the container is a 6-byte header plus one
-// 16-byte directory entry. Firefox asks for /favicon.ico before it reads
-// any link tag, and an .ico from July is what it kept showing.
+// 16-byte directory entry per image. Firefox asks for /favicon.ico before it
+// reads any link tag, and an .ico from July is what it kept showing.
+//
+// Four sizes, Codebook product-standards.md "favicon.ico für jede App": the
+// icon service of a self-hosted password manager (Vaultwarden) reads only
+// /favicon.ico, and picks the size it needs from it. Each size is rendered
+// from the tab geometry itself rather than shrunk from a larger image, so the
+// 16px one stays sharp; the 32px one is the same pipeline as icon-32.png.
+const FAVICON_SIZES = [16, 32, 48, 64];
 {
-  const png = await readFile(join(root, "public/icon-32.png"));
+  const images = [];
+  for (const size of FAVICON_SIZES) {
+    const png = await sharp(Buffer.from(tabMarkSvg(size)))
+      .resize(size, size)
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+    images.push({ size, png });
+  }
+
   const header = Buffer.alloc(6);
-  header.writeUInt16LE(0, 0); // reserved
-  header.writeUInt16LE(1, 2); // 1 = icon
-  header.writeUInt16LE(1, 4); // one image
-  const entry = Buffer.alloc(16);
-  entry[0] = 32;              // width
-  entry[1] = 32;              // height
-  entry[2] = 0;               // palette colours: 0 = truecolour
-  entry[3] = 0;               // reserved
-  entry.writeUInt16LE(1, 4);  // colour planes
-  entry.writeUInt16LE(32, 6); // bits per pixel
-  entry.writeUInt32LE(png.length, 8);
-  entry.writeUInt32LE(header.length + entry.length, 12);
+  header.writeUInt16LE(0, 0);             // reserved
+  header.writeUInt16LE(1, 2);             // 1 = icon
+  header.writeUInt16LE(images.length, 4); // number of images
+
+  const entries = [];
+  let offset = header.length + 16 * images.length;
+  for (const { size, png } of images) {
+    const entry = Buffer.alloc(16);
+    entry[0] = size;              // width (all sizes here are below 256)
+    entry[1] = size;              // height
+    entry[2] = 0;                 // palette colours: 0 = truecolour
+    entry[3] = 0;                 // reserved
+    entry.writeUInt16LE(1, 4);    // colour planes
+    entry.writeUInt16LE(32, 6);   // bits per pixel
+    entry.writeUInt32LE(png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += png.length;
+    entries.push(entry);
+  }
+
   const out = join(root, "public/favicon.ico");
-  await writeFile(out, Buffer.concat([header, entry, png]));
-  console.log(`${out.replace(root, ".")}  32x32  ${png.length} Bytes PNG im ICO-Container`);
+  await writeFile(out, Buffer.concat([header, ...entries, ...images.map((i) => i.png)]));
+  console.log(`${out.replace(root, ".")}  ${FAVICON_SIZES.map((s) => `${s}x${s}`).join(", ")}  je ein PNG im ICO-Container`);
 }

@@ -415,7 +415,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
       >
         {/* Header */}
         <div className="flex flex-none items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest flex min-w-0 flex-wrap items-center gap-1.5">
+          <h3 className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest flex min-w-0 flex-wrap items-center gap-1.5">
             {item ? t.forms.editItem : (
               <>
                 {t.forms.newItem}
@@ -435,7 +435,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                 type="button"
                 disabled={saving}
                 onClick={() => void save("WISHLIST")}
-                className="retro-btn rounded-md border border-border px-3 py-2 text-xs text-muted-foreground transition hover:border-primary hover:text-primary disabled:opacity-50"
+                className="retro-btn rounded-md border border-border px-3 py-2 text-xs text-muted-foreground transition hover:border-primary hover:text-primary-text-strong disabled:opacity-50"
               >
                 {t.forms.toWishlist}
               </button>
@@ -576,7 +576,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                     {!coverLoading && coverResults.length === 0 && (
                       <div className="py-4 text-center space-y-1">
                         <p className="text-xs text-muted-foreground">{t.forms.noCovers}</p>
-                        <button type="button" onClick={searchCovers} className="mt-1 text-[10px] text-primary hover:underline">{t.forms.searchAgain}</button>
+                        <button type="button" onClick={searchCovers} className="mt-1 text-[10px] text-primary-text-strong hover:underline">{t.forms.searchAgain}</button>
                       </div>
                     )}
                     {!coverLoading && coverResults.length > 0 && (
@@ -619,14 +619,14 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                     type="button"
                     onClick={() => fileRef.current?.click()}
                     disabled={uploading}
-                    className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50"
+                    className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition disabled:opacity-50"
                   >
                     {uploading ? t.forms.uploading : t.forms.uploadFile}
                   </button>
                   <button
                     type="button"
                     onClick={searchCovers}
-                    className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary transition"
+                    className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary-text-strong transition"
                   >
                     {t.forms.searchBtn}
                   </button>
@@ -641,7 +641,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
 
           {/* ── Allgemein ─────────────────────────────────────────────── */}
           <div className="space-y-3">
-            <p className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.forms.general}</p>
+            <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.forms.general}</p>
 
             {(collection.mediaType === "VIDEO" || collection.mediaType === "FILM" || collection.mediaType === "SERIE") && (
               <Field label={t.forms.mediaType}>
@@ -654,7 +654,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                       className={`rounded-full border px-3 py-1 text-xs transition ${
                         form.videoFormat === f
                           ? "border-primary bg-primary/10 text-primary-text"
-                          : "border-border text-muted-foreground hover:border-primary hover:text-primary"
+                          : "border-border text-muted-foreground hover:border-primary hover:text-primary-text-strong"
                       }`}
                     >
                       {f}
@@ -701,7 +701,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                   disabled={barcodeLoading || form.barcode.trim().length === 0}
                   title={t.forms.searchBarcode}
                   aria-label={t.forms.searchBarcode}
-                  className="tap-target grid shrink-0 place-items-center rounded border border-border px-2 text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50"
+                  className="tap-target grid shrink-0 place-items-center rounded border border-border px-2 text-muted-foreground hover:border-primary hover:text-primary-text-strong transition disabled:opacity-50"
                 >
                   {barcodeLoading ? (
                     <span className="h-4 w-4 inline-block animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -717,7 +717,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
                   disabled={barcodeLoading}
                   title={t.forms.scanBarcode}
                   aria-label={t.forms.scanBarcode}
-                  className="tap-target grid shrink-0 place-items-center rounded border border-border px-2 text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-50"
+                  className="tap-target grid shrink-0 place-items-center rounded border border-border px-2 text-muted-foreground hover:border-primary hover:text-primary-text-strong transition disabled:opacity-50"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12v.01M12 4h.01M4 4h4v4H4V4zm12 0h4v4h-4V4zM4 16h4v4H4v-4z" />
@@ -741,7 +741,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
 
           {/* ── Kauf ─────────────────────────────────────────────────── */}
           <div className="space-y-3">
-            <p className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.forms.purchase}</p>
+            <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.forms.purchase}</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label={t.forms.purchasePrice}>
@@ -790,7 +790,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
             if (collection.fields.length === 0 && extraGroups.length === 0) return null;
             return (
               <div className="space-y-3">
-                <p className="font-heading text-[10px] text-primary uppercase tracking-widest flex items-center gap-1.5">
+                <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest flex items-center gap-1.5">
                   <CategoryIcon icon={collection.icon ?? null} className="h-3.5 w-3.5" />
                   {collection.name}
                 </p>
@@ -818,7 +818,7 @@ export function ItemForm({ collection, collectionId, item, onClose, onSaved }: P
 
           {/* ── Notizen ──────────────────────────────────────────────── */}
           <div className="space-y-3">
-            <p className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.forms.notes}</p>
+            <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.forms.notes}</p>
             <Field label={t.forms.description}>
               <textarea
                 value={form.description} onChange={(e) => set("description", e.target.value)}

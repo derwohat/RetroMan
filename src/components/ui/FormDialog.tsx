@@ -77,7 +77,7 @@ function DialogHeader({
     >
       {/* grow, not flex-1: a zero basis never lets the row wrap, and on a
           phone the buttons would run over the title. */}
-      <h3 id={titleId} className="grow font-heading text-[10px] uppercase tracking-widest text-primary">
+      <h3 id={titleId} className="grow font-heading text-[10px] uppercase tracking-widest text-primary-text-strong">
         {title}
       </h3>
       <div className="ml-auto flex flex-none items-center gap-2">{children}</div>

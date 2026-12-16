@@ -92,7 +92,7 @@ function SortableValue({
           />
         ) : (
           <span
-            className="text-sm text-foreground cursor-pointer hover:text-primary transition-colors"
+            className="text-sm text-foreground cursor-pointer hover:text-primary-text-strong transition-colors"
             onClick={startEdit}
             title={t.adminTags.clickToEdit}
           >
@@ -569,7 +569,7 @@ export default function AdminTagsPage() {
       {/* Header */}
       <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="font-heading text-xs text-primary neon-glow uppercase tracking-widest">{t.adminTags.title}</h2>
+          <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">{t.adminTags.title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {t.adminTags.subtitle
               .replace("{count}", String(groups.length))
@@ -620,7 +620,7 @@ export default function AdminTagsPage() {
       {showCreateGroup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-2xl space-y-5">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.adminTags.createTitle}</h3>
+            <h3 className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.adminTags.createTitle}</h3>
             <form onSubmit={handleCreateGroup} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.adminTags.nameRequired}</label>
@@ -679,7 +679,7 @@ export default function AdminTagsPage() {
       {mergeAsk && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-card p-6 shadow-2xl">
-            <h3 className="font-heading text-[10px] uppercase tracking-widest text-primary">
+            <h3 className="font-heading text-[10px] uppercase tracking-widest text-primary-text-strong">
               {t.adminTags.mergeTitle}
             </h3>
             <p className="text-sm text-foreground">

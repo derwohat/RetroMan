@@ -45,7 +45,7 @@ export function CdWallView({ items, categoryIcon, visibleTags, chipGroups, size 
             </Link>
 
             <div className="p-1.5 space-y-0.5">
-              <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-[11px] font-medium text-foreground line-clamp-2 leading-tight hover:text-primary transition-colors">{item.title}</Link>
+              <Link href={`/collection/${item.collectionId}/${item.id}`} className="text-[11px] font-medium text-foreground line-clamp-2 leading-tight hover:text-primary-text-strong transition-colors">{item.title}</Link>
               {item.collectionStatus === "SOLD" && <SoldChip />}
               {fieldChips.length > 0 ? (
                 <p className="text-[10px] text-muted-foreground truncate">{fieldChips.join(" · ")}</p>

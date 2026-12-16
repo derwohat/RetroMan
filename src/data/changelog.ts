@@ -6,6 +6,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.22.0",
+    date: "16.12.2026",
+    changes: [
+      "**Reiter statt langer Seiten.** Wo eine Seite mehr als drei Karten trug, sind sie jetzt auf Reiter verteilt, höchstens drei je Reiter. **Eintrag:** Übersicht (Allgemein, Kauf, Kategorie-Felder), Wert (Wunschliste oder Verkauf, Grading), Inhalt (Trackliste, Notizen, weitere Details) und Verwalten (Cover, Löschen); die Kopfkarte mit Cover und Titel bleibt über den Reitern. **Statistik:** Bestand und Verlauf, die Kennzahlen bleiben oben. **Admin-Einstellungen:** Allgemein und Dienste (Mailversand, Quellen). **Profil:** Profil, Daten (Export, Import, Datenschutz), Sicherheit, Meine Tags. Der Reiter steht in der Adresse (`?tab=…`): Neuladen und Links bleiben auf ihm, „Zurück“ verlässt die Seite statt durch die Reiter zu blättern. Was in einem Reiter noch nicht gespeichert ist, geht beim Wechsel verloren.",
+      "**Einladung erneut senden.** In der Benutzerverwaltung steht unter „Nie angemeldet“, wie es um die Einladung steht: „offen · bis …“, „abgelaufen“ oder „nicht zugestellt“. Daneben schickt „Erneut senden“ eine neue Einladung; der alte Link gilt danach nicht mehr, und scheitert der Versand, gilt auch der neue nicht. Der Knopf erscheint nur mit eingerichtetem Mailserver, höchstens dreimal in zehn Minuten je Konto. Wer über eine Einladung kommt, liest „Willkommen bei RetroMan“ und legt sein Passwort fest, statt ein „neues Passwort“ zu vergeben.",
+      "**Die eingestellte Leerlaufzeit gilt auch im Browser.** Das Anmelde-Cookie lief bisher pauschal sieben Tage, auch wenn der Server die Sitzung nach der eingestellten Leerlaufzeit längst nicht mehr annahm. Jetzt läuft es nach genau dieser Zeit ab und verlängert sich mit jeder Anfrage. Die Höchstdauer einer Sitzung prüft weiter der Server.",
+      "**Lesbarer und einheitlicher (Man-Suite-Standards):** Karten tragen ihre Überschrift in einem Band in Markenfarbe. Text in Markenfarbe erreicht jetzt in allen sechs Themes den nötigen Kontrast (vorher in vier Themes darunter), ebenso der Hinweis auf eine neue Version. Die Anmeldeseite zeigt „Sitzung abgelaufen“ als Hinweiskarte mit Uhr. Das Favicon hat Größen von 16 bis 64 Pixeln.",
+      "**Mail „Passwort zurücksetzen“ nennt den Benutzernamen**, für alle, die ihn vergessen haben. Die Seite selbst antwortet für bekannte und unbekannte Adressen gleich. **Korrigiert:** Die Anrede konnte als sichtbares „<strong>Hallo …</strong>“ ankommen.",
+      "**Neue Version schneller erkannt.** Die Prüfung auf eine neue Version bricht eine hängende Anfrage nach zehn Sekunden ab; vorher konnte eine einzige hängende Anfrage während eines Updates den Hinweis blockieren, bis der Tab neu geladen wurde. Neu ist auch `/api/health`: Die Adresse nennt ohne Anmeldung die laufende Version und ob die Datenbank antwortet, für Überwachung und Docker-Host. Mehr sagt sie nicht; Fehlerdetails bleiben im Server-Protokoll.",
+      "**Monatlicher Versions-Check (16.12.2026):** Next.js 16.5.2, nodemailer 10.6.7, effect 3.22.6 und cross-spawn 7.1.2, damit sind die bekannten Lücken in den Laufzeitpaketen geschlossen (`npm audit`: 0). ESLint 10 und next-auth 5 stabil bleiben bewusst aus, Begründung in `docs/Versionspflege.md`.",
+      "**Technik:** Keine Migration. Neue Endpunkte `POST /api/admin/users/[id]/invitation` (nur Admin) und `GET /api/health` (öffentlich). `.env.example` lässt die Geheimnisse leer, damit `docker compose up` ohne sie abbricht statt mit einem öffentlich lesbaren Platzhalter zu starten. Neue Tests für Kontraste, Mail-Aufbau, Favicon, Versionsprüfung, Sitzungs-Cookie, Einladungen und die Reiter-Aufteilung, alle in der CI.",
+    ],
+  },
+  {
     version: "1.21.0",
     date: "03.12.2026",
     changes: [

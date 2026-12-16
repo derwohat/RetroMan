@@ -85,7 +85,7 @@ export default function SearchPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-heading text-xs text-primary neon-glow uppercase tracking-widest">Suche</h2>
+        <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">Suche</h2>
         {query && <p className="mt-1 text-sm text-muted-foreground">Ergebnisse für „{query}"</p>}
       </div>
       <Suspense fallback={<p className="text-center text-muted-foreground text-sm py-20 animate-pulse">Suche läuft…</p>}>

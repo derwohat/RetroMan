@@ -43,6 +43,9 @@
   --color-primary: var(--primary);
   --color-primary-text: var(--primary-text);
   --color-primary-text-strong: var(--primary-text-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-edge: var(--brand-edge);
+  --color-brand-edge-soft: var(--brand-edge-soft);
   --color-status-ok: var(--status-ok);
   --color-status-ok-text: var(--status-ok-text);
   --color-status-warn: var(--status-warn);
@@ -91,6 +94,26 @@
      --primary-text. Own token, so the nav row and selected buttons stay as they
      are. Every theme block sets it, for the same fall-through reason as above. */
   --primary-text-strong: #b8146a;
+  /* Brand surfaces for the card heading band (Codebook product-standards.md
+     "Karten-Überschrift: das Kopfband", Fassung F) and the "session expired"
+     notice on the sign-in page (same file, "Hinweis Sitzung abgelaufen").
+     --brand-soft is the brand at 12 % on the card, --brand-edge the 2 px band
+     line and the notice's left edge: the brand itself on the light themes, its
+     text variant on the dark ones (.dark below). --brand-edge-soft is the
+     notice's fine outline, the edge at 30 % on the card. Defined once, not per
+     theme block: all theme blocks sit on the same <html>, so var() resolves
+     against that theme's --primary and --card. Measured 16.12.2026: text on
+     --brand-soft 9.05-14.93:1, --brand-edge on it 3.57-6.90:1 (3:1 for lines). */
+  --brand-soft: color-mix(in srgb, var(--primary) 12%, var(--card));
+  --brand-edge: var(--primary);
+  --brand-edge-soft: color-mix(in srgb, var(--brand-edge) 30%, var(--card));
+  /* The update notice in the sidebar foot (Codebook product-standards.md,
+     "Form: Gefüllte Karte in der Markenfarbe"): brand text on a brand tint.
+     10 %, not the 12 % of --brand-soft: with --primary-text-strong as the text
+     the 12 % tint left Retro 80s light at 4.48:1. Measured 16.12.2026 (artifact
+     section E, variant E1): text 4.64-7.21:1, the close cross at 70 % opacity
+     3.08-4.63:1. */
+  --update-surface: color-mix(in srgb, var(--primary) 10%, var(--card));
   /* Status colours (green = ok, amber = warning). Two values each: -text is for
      coloured TEXT and reaches 4.5:1 on its own 10 % tint over page, card and
      muted surface; the plain one is for edge, tint and symbol and reaches 3:1 on
@@ -155,6 +178,8 @@
   --primary-foreground: #0d0b1e;
   --primary-text: #ff2d95;
   --primary-text-strong: #f864b1;
+  /* Dark themes draw the brand edge in the brand's text variant (see :root). */
+  --brand-edge: var(--primary-text);
   --status-ok: #00c950;
   --status-ok-text: #05df72;
   --status-warn: #fe9a00;
@@ -892,13 +917,14 @@ input[type="checkbox"]:checked {
 
 /* ─── Version banner ─────────────────────────────────────── */
 /* Codebook product-standards.md, "Form: Gefüllte Karte in der Markenfarbe":
-   replaces the earlier warning-tone version. Derived from --primary via
-   color-mix so every theme (retro80s/90s, modern, light/dark) gets a fitting
-   surface without its own token. */
+   replaces the earlier warning-tone version. The text, and with it the close
+   cross, is the text variant of the brand: the brand itself on its own tint
+   missed 4.5:1 in three themes (down to 2.89:1 in Modern dark). Surface and
+   values: --update-surface above. Edge and button stay the full brand. */
 .version-banner-card {
-  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  background: var(--update-surface);
   border-left: 3px solid var(--primary);
-  color: var(--primary);
+  color: var(--primary-text-strong);
 }
 
 /* "Wanderndes Licht": a directional sweep reads as a hint, a blink reads as

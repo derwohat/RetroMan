@@ -53,6 +53,18 @@ export async function createResetToken(
 }
 
 /**
+ * Withdraws every outstanding link of this user. For a link that was issued
+ * but never delivered: nobody holds it, and left alone it would make the user
+ * list report an invitation as open that never arrived.
+ */
+export async function revokeOpenTokens(userId: string): Promise<void> {
+  await prisma.passwordResetToken.updateMany({
+    where: { userId, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+}
+
+/**
  * Validates and burns a token in one step. Returns the user it belonged to, or
  * null for anything not currently redeemable — unknown, already used, expired.
  * The caller cannot tell those apart, and does not need to.

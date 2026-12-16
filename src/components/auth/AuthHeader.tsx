@@ -35,7 +35,7 @@ export function AuthHeader({
   return (
     <div>
       <Wordmark className="text-center text-[28px] font-bold leading-tight tracking-tight">
-        <span className="text-primary">Retro</span>
+        <span className="text-primary-text-strong">Retro</span>
         <span className="text-foreground">Man</span>
       </Wordmark>
       <p className="slogan-glow mt-1 text-center text-sm italic tracking-widest">{slogan}</p>

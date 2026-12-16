@@ -29,7 +29,7 @@ rücken mit ihrer Version auf; erledigte und begonnene Punkte werden nie umnumme
 | Weg zu Version 1.0 | 0.9–1.0 | erledigt, 21.09.–20.10.2026 |
 | Im Alltag | 1.1–1.4 | erledigt, 26.–30.10.2026 |
 | Feinschliff und Pflege | 1.5–1.14 | erledigt, 04.11.–01.12.2026 <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(30.11.2026, 1.12)</span> <span style="color:red">(01.12.2026, 1.14)</span> |
-| Geplant | 1.15–1.21 | alles erledigt oder gestrichen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(01.12.2026, 1.18)</span> <span style="color:red">(03.12.2026, 1.18 gestrichen, 1.21)</span> |
+| Geplant | 1.15–1.22 | alles erledigt oder gestrichen <span style="color:red">(13.11.2026, 09:27)</span> <span style="color:red">(27.11.2026, 15:12)</span> <span style="color:red">(30.11.2026)</span> <span style="color:red">(01.12.2026, 1.18)</span> <span style="color:red">(03.12.2026, 1.18 gestrichen, 1.21)</span> <span style="color:red">(16.12.2026, 1.22)</span> |
 
 ## Erledigt
 
@@ -388,6 +388,12 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   begrenzt, weil Next Anfragen im Proxy nur bis 10 MB puffert und darüber still abschneidet. Das Foto fällt mit Wertung, Eintrag und Konto-Löschung weg; **neu aufgeräumt wird auch
   beim Löschen einer Sammlung**: Dort blieben bisher alle Bilddateien der Einträge auf dem Server liegen (Fund beim Lesen). Bereits verwaiste Dateien werden nicht bereinigt.
 - Grundlage: `PLAN.md:249`.
+
+### 1.22 — Reiter, Einladung erneut senden, Sitzungsdauer <span style="color:red">(16.12.2026, neu)</span> <span style="color:red">(erledigt 16.12.2026, v1.22.0)</span>
+
+- [x] Anlass: Update-Rundlauf über die Man-Suite-Standards (Codebook, Brandbook) und der monatliche Versions-Check, beide am 16.12.2026.
+- **Entschieden am 16.12.2026 (Dennis)** <span style="color:red">(16.12.2026)</span>: im Artifact A1 (Kopfband in Markenfarbe), B (Hinweis „Sitzung abgelaufen“), C (Reset-Mail), D (Markenfarbe als Schrift), E1 (Update-Hinweis), F2 (Wortknopf „Erneut senden“ am Status) und G1 (Reiter-Aufteilung); als neue Funktionen „Einladung erneut senden“, „Sitzungsdauer“ und „Reiter bei mehr als drei Karten“. Passkeys nicht. Die Health-Route aus einer anderen Sitzung geht mit.
+- **Umgesetzt** <span style="color:red">(16.12.2026)</span>: Reiter auf Eintrag, Statistik, Admin-Einstellungen und Profil (`src/lib/tabs/pageTabs.ts`); Einladungsstatus und erneutes Senden (`src/lib/invitation.ts`, `POST /api/admin/users/[id]/invitation`); Cookie läuft nach der eingestellten Leerlaufzeit ab (`src/lib/auth/config.ts`, `src/proxy.ts`); `/api/health`; Next.js 16.5.2 und Paketpflege. Keine Migration.
 
 ### 1.21 — Eintrag auf die Wunschliste zurücksetzen <span style="color:red">(03.12.2026, neu)</span> <span style="color:red">(erledigt 03.12.2026, v1.21.0)</span>
 

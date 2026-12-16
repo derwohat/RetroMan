@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-16",
   "items": [
     {
       "phase": "Grundbau",
@@ -549,6 +549,20 @@
       "change": {
         "type": "added",
         "date": "2026-12-03"
+      }
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.22",
+      "kind": "milestone",
+      "status": "done",
+      "short": "Reiter, Einladung erneut senden, Sitzungsdauer",
+      "long": "Lange Seiten sind jetzt in Reiter geteilt, höchstens drei Karten je Reiter: der Eintrag, die Statistik, das Profil und die Einstellungen. Wer eine Einladung nicht bekommen hat, bekommt sie auf Knopfdruck neu, und die Benutzerverwaltung zeigt, ob sie noch gilt. Die Anmeldung läuft nach der eingestellten Zeit ohne Nutzung wirklich ab. Dazu lesbarere Farben, ein Hinweis bei abgelaufener Sitzung und die monatliche Pflege der Bausteine.",
+      "date": "2026-12-16",
+      "source": "docs/Roadmap.md 1.22 (Update-Rundlauf und Versions-Check am 16.12.2026, entschieden am 16.12.2026); Version 1.22.0, src/lib/tabs/pageTabs.ts, src/lib/invitation.ts",
+      "change": {
+        "type": "added",
+        "date": "2026-12-16"
       }
     }
   ]

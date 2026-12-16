@@ -2,17 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
 import { hashPassword } from "@/lib/auth/password";
-import { appBaseUrl, mailIsConfigured, sendMail } from "@/lib/mailer";
-import { createResetToken, INVITE_TTL_MS } from "@/lib/passwordReset";
-import {
-  htmlText,
-  renderMailHtml,
-  renderMailText,
-  type MailContent,
-} from "@/lib/mail/layout";
-import { translations } from "@/lib/i18n";
+import { mailIsConfigured } from "@/lib/mailer";
+import { sendInvitation } from "@/lib/invitation";
+import { invitationState } from "@/lib/invitationState";
 import { randomBytes } from "crypto";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
+import { actingUserId } from "@/lib/auth/adminGuards";
 
 function genPassword() {
   return randomBytes(8).toString("base64url").slice(0, 12);
@@ -44,10 +39,26 @@ export async function GET() {
       // The list decides from this whether to offer "Entsperren" at all. A
       // button that does nothing on most rows teaches people to ignore it.
       lockedUntil: true,
+      // Only the dates of the latest link, never its hash: enough to tell an
+      // open invitation from one that ran out.
+      passwordResets: {
+        select: { expiresAt: true, usedAt: true },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
     },
     orderBy: { createdAt: "asc" },
   });
-  return NextResponse.json(users);
+  const now = new Date();
+  return NextResponse.json({
+    users: users.map(({ passwordResets, ...user }) => ({
+      ...user,
+      invitation: invitationState({ ...user, latestToken: passwordResets[0] ?? null }, now),
+    })),
+    // The list offers "Erneut senden" only where a mail can actually go out;
+    // without a server the key (one-time password) stays the way in.
+    mailConfigured: mailIsConfigured(),
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -104,34 +115,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ user, tempPassword }, { status: 201 });
   }
 
-  const token = await createResetToken(user.id, INVITE_TTL_MS);
-  const link = `${appBaseUrl()}/reset-password?token=${encodeURIComponent(token)}`;
-  const t = translations.de.auth;
-  const content: MailContent = {
-    preview: t.inviteMailPreview,
-    heading: t.inviteMailHeading,
-    paragraphs: [
-      htmlText("<strong>{greeting}</strong>", {
-        greeting: t.inviteMailGreeting.replace("{name}", user.name),
-      }),
-      t.inviteMailIntro,
-    ],
-    facts: [
-      { label: t.inviteMailUsernameLabel, value: user.username, mono: true },
-      { label: t.inviteMailValidityLabel, value: t.inviteMailValidityValue },
-    ],
-    button: { label: t.inviteMailButton, url: link },
-    note: t.inviteMailNote,
-  };
-
-  const outcome = await sendMail({
-    to: user.email,
-    subject: t.inviteMailSubject,
-    text: renderMailText(content),
-    html: renderMailHtml(content),
-    trigger: "invitation",
-    userId: user.id,
-  });
+  const outcome = await sendInvitation(user, await actingUserId());
 
   if (outcome.status !== "sent") {
     // The mail did not go out, so the invitation link is in nobody's hands.

@@ -281,7 +281,7 @@ function SortableCollection({
       >
         <DragHandle
           {...attributes} {...listeners}
-          className="shrink-0 cursor-grab text-muted-foreground hover:text-primary transition active:cursor-grabbing touch-none"
+          className="shrink-0 cursor-grab text-muted-foreground hover:text-primary-text-strong transition active:cursor-grabbing touch-none"
         />
 
         <CategoryIcon icon={col.icon} className="h-4 w-4 shrink-0 text-foreground" />
@@ -340,7 +340,7 @@ function SortableCollection({
         <div className="border-t border-border bg-muted/20 px-4 pb-4 pt-3 space-y-4">
           {/* Fields list */}
           <div className="border-t border-border/50 pt-3 space-y-3">
-            <p className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.collections.fields}</p>
+            <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.collections.fields}</p>
             {col.fields.length === 0 ? (
               <p className="text-xs text-muted-foreground">{t.collections.noFields}</p>
             ) : (
@@ -430,7 +430,7 @@ function SortableCollection({
             ) : (
               <button
                 onClick={() => setShowAdd(true)}
-                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition"
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary-text-strong transition"
               >
                 {t.collections.addFieldShort}
               </button>
@@ -439,7 +439,7 @@ function SortableCollection({
 
           {/* Tag-Gruppen */}
           <div className="border-t border-border/50 pt-3 space-y-3">
-            <p className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.collections.tagGroups}</p>
+            <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.collections.tagGroups}</p>
 
             {col.tagGroups.length === 0 && (
               <p className="text-xs text-muted-foreground">{t.collections.noTagGroups}</p>
@@ -484,7 +484,7 @@ function SortableCollection({
 
           {/* Grading */}
           <div className="border-t border-border/50 pt-3 space-y-3">
-            <p className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.collections.grading}</p>
+            <p className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.collections.grading}</p>
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -705,7 +705,7 @@ export default function CollectionSettingsPage() {
     <div className="space-y-6 max-w-2xl">
       <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="font-heading text-xs text-primary neon-glow uppercase tracking-widest">{t.collections.title}</h2>
+          <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">{t.collections.title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{collections.length} {t.collections.title} · {t.collections.countSuffix}</p>
         </div>
         <button
@@ -758,7 +758,7 @@ export default function CollectionSettingsPage() {
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-2xl space-y-5">
-            <h3 className="font-heading text-[10px] text-primary uppercase tracking-widest">{t.collections.newCollection}</h3>
+            <h3 className="font-heading text-[10px] text-primary-text-strong uppercase tracking-widest">{t.collections.newCollection}</h3>
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.collections.name}</label>
@@ -793,7 +793,7 @@ export default function CollectionSettingsPage() {
               {colForm.mediaType === "CUSTOM" && (
                 <div className="space-y-1.5">
                   <label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t.collections.customMediaTypeLabel} <span className="text-primary">*</span>
+                    {t.collections.customMediaTypeLabel} <span className="text-primary-text-strong">*</span>
                   </label>
                   <input
                     required

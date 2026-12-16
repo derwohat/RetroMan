@@ -22,6 +22,8 @@ type User = {
   lastLoginAt: string | null;
   /** Set while an account is locked out after failed sign-ins. */
   lockedUntil: string | null;
+  /** Where the invitation stands, for accounts that never signed in (lib/invitationState.ts). */
+  invitation: { state: "open"; expiresAt: string } | { state: "expired" } | { state: "undelivered" } | null;
 };
 
 function formatDate(iso: string | null): string {
@@ -55,13 +57,20 @@ export default function AdminUsersPage() {
   // the API refuses both (Codebook docs/user-management.md, self-protection),
   // and a button whose only outcome is a refusal is a trap, not a safeguard.
   const [ownId, setOwnId] = useState<string | null>(null);
+  const [mailConfigured, setMailConfigured] = useState(false);
+  // The row whose invitation is on its way, so its button cannot fire twice.
+  const [resending, setResending] = useState<string | null>(null);
   // Counted on the server and fetched when the dialog opens, so a long
   // user list does not fire one request per row.
   const deleteImpact = useDeleteImpact(deleteTarget ? { type: "admin:user", id: deleteTarget.id } : null);
 
   const loadUsers = useCallback(async () => {
     const res = await fetch("/api/admin/users");
-    if (res.ok) setUsers(await res.json());
+    if (res.ok) {
+      const data: { users: User[]; mailConfigured: boolean } = await res.json();
+      setUsers(data.users);
+      setMailConfigured(data.mailConfigured);
+    }
     setLoading(false);
   }, []);
 
@@ -109,7 +118,7 @@ export default function AdminUsersPage() {
     const { user, tempPassword, invitedByMail, mailFailed, mailError } = await res.json();
     setUsers((prev) => [
       ...prev,
-      { ...user, deletedAt: null, deletionRequestedAt: null, mfaEnabled: false, lastLoginAt: null, lockedUntil: null },
+      { ...user, deletedAt: null, deletionRequestedAt: null, mfaEnabled: false, lastLoginAt: null, lockedUntil: null, invitation: null },
     ]);
     setShowCreate(false);
     setForm(EMPTY_FORM);
@@ -139,6 +148,35 @@ export default function AdminUsersPage() {
     if (res.ok) {
       const { tempPassword } = await res.json();
       setResult({ kind: "password", name, password: tempPassword });
+      loadUsers();
+    }
+  }
+
+  // Codebook docs/operations.md, "Die Einladung ist ein Link, kein Passwort",
+  // point 4. The server withdraws the old link before it sends the new one.
+  async function handleResendInvitation(user: User) {
+    setResending(user.id);
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/invitation`, { method: "POST" });
+      if (res.ok) {
+        setResult({ kind: "invited", name: user.name, email: user.email });
+      } else {
+        const data: { error?: string; mailError?: string } = await res.json().catch(() => ({}));
+        const known: Record<string, string> = {
+          MailFailed: t.adminUsers.resendFailed,
+          MailNotConfigured: t.adminUsers.resendNoMail,
+          RateLimited: t.adminUsers.resendRateLimited,
+          AlreadySignedIn: t.adminUsers.resendAlreadySignedIn,
+        };
+        const base = (data.error && known[data.error]) || `${t.common.error} (${res.status})`;
+        // The server's own words, where it gave any: they say what to fix.
+        alert(data.mailError ? `${base}\n\n${data.mailError}` : base);
+      }
+    } catch (err) {
+      console.error("[admin/users] Einladung nicht erneut gesendet", err);
+      alert(t.common.error);
+    } finally {
+      setResending(null);
       loadUsers();
     }
   }
@@ -206,11 +244,43 @@ export default function AdminUsersPage() {
     loadUsers();
   }
 
+  function invitationLine(user: User) {
+    const invitation = user.invitation;
+    if (!invitation) return null;
+    const [text, tone] =
+      invitation.state === "open"
+        ? [t.adminUsers.invitationOpen.replace("{date}", formatDate(invitation.expiresAt)), "text-muted-foreground"]
+        : invitation.state === "expired"
+          ? [t.adminUsers.invitationExpired, "text-status-warn-text"]
+          : [t.adminUsers.invitationUndelivered, "text-destructive-text"];
+    return (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span className={`text-[10px] ${tone}`}>{text}</span>
+        {/* Artifact section F, variant F2: the button sits where the admin
+            reads that the invitation did not arrive. Only with a mail server;
+            without one the key in the action bar stays the way in. */}
+        {mailConfigured && !user.deletedAt && (
+          <button
+            type="button"
+            onClick={() => handleResendInvitation(user)}
+            disabled={resending === user.id}
+            className="rounded border border-primary/55 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-text-strong transition hover:bg-primary/15 disabled:opacity-50"
+          >
+            {resending === user.id ? t.adminUsers.resendSending : t.adminUsers.resendInvitation}
+          </button>
+        )}
+      </span>
+    );
+  }
+
   function loginStatus(user: User) {
     if (!user.lastLoginAt) {
       return (
-        <span className="rounded-full border border-status-warn/40 bg-status-warn/10 px-2 py-0.5 text-[10px] font-medium text-status-warn-text">
-          {t.adminUsers.neverLoggedIn}
+        <span className="flex flex-col items-start gap-1">
+          <span className="rounded-full border border-status-warn/40 bg-status-warn/10 px-2 py-0.5 text-[10px] font-medium text-status-warn-text">
+            {t.adminUsers.neverLoggedIn}
+          </span>
+          {invitationLine(user)}
         </span>
       );
     }
@@ -237,7 +307,7 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="font-heading text-xs text-primary neon-glow uppercase tracking-widest">
+          <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">
             {t.adminUsers.title}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{users.length} {t.adminUsers.countLabel}</p>
@@ -536,7 +606,7 @@ export default function AdminUsersPage() {
             </p>
           )}
           <div className="rounded-md border border-primary/30 bg-primary/5 p-4 text-center">
-            <code className="font-mono text-xl text-primary tracking-widest select-all">
+            <code className="font-mono text-xl text-primary-text-strong tracking-widest select-all">
               {result.password}
             </code>
           </div>

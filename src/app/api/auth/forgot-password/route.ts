@@ -40,7 +40,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const user = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" }, deletedAt: null },
-    select: { id: true, email: true, name: true },
+    select: { id: true, email: true, name: true, username: true },
   });
   if (!user) return done;
 
@@ -62,7 +62,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       }),
       t.resetMailIntro,
     ],
-    facts: [{ label: t.resetMailValidityLabel, value: t.resetMailValidityValue }],
+    // Codebook operations.md "Gestaltete Mails", point 6: whoever forgot the
+    // user name learns it here, in the mail to the account's own address. The
+    // page's answer stays the same for known and unknown addresses.
+    facts: [
+      { label: t.resetMailUsernameLabel, value: user.username, mono: true },
+      { label: t.resetMailValidityLabel, value: t.resetMailValidityValue },
+    ],
     button: { label: t.resetMailButton, url: link },
     note: t.resetMailIgnore,
   };
