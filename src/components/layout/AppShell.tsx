@@ -6,17 +6,23 @@ import { signOut } from "next-auth/react";
 import { AppHeader } from "./AppHeader";
 import { AppSidebar } from "./AppSidebar";
 import { ChangelogModal } from "./ChangelogModal";
-import { SessionExpiryGuard } from "@/components/SessionExpiryGuard";
-
-const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+import { SessionExpiryGuard, expiredLoginTarget } from "@/components/SessionExpiryGuard";
+import { createActivitySignal } from "@/lib/auth/activitySignal";
 
 export function AppShell({
   children,
   role,
+  idleSeconds,
 }: {
   children: React.ReactNode;
   /** Read on the server, so the sidebar is complete in the first paint. */
   role: "USER" | "ADMIN" | null;
+  /**
+   * The admin's "Abmelden nach Untätigkeit" setting, read on the server (the
+   * same clamped value the session cookie lives for). Until 1.22.1 the
+   * browser used a fixed 30 minutes, whatever the setting said.
+   */
+  idleSeconds: number;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [changelogForceOpen, setChangelogForceOpen] = useState(false);
@@ -39,20 +45,41 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [sidebarOpen]);
 
+  // Security: closes the screen of a person who walked away, so their data
+  // does not stay on view. The server ends the session on its own; this only
+  // makes the page follow instead of waiting for the next click. Browser
+  // input restarts this timer, requests restart the server's window;
+  // whichever runs out first, the person lands on the same sign-in page with
+  // the notice saying why. The same input tells the server, at most once a
+  // minute, that someone is working (lib/auth/activitySignal.ts), so both
+  // count the same thing.
   useEffect(() => {
+    const signalActivity = createActivitySignal();
     let timer: ReturnType<typeof setTimeout>;
+    function endSession() {
+      const target = expiredLoginTarget(window.location.pathname + window.location.search);
+      signOut({ redirectTo: target }).catch((error: unknown) => {
+        // Without a working sign-out the page must still not stay open.
+        console.error("[session] sign-out after inactivity failed", error);
+        window.location.replace(target);
+      });
+    }
     function reset() {
       clearTimeout(timer);
-      timer = setTimeout(() => signOut({ callbackUrl: "/login" }), IDLE_TIMEOUT_MS);
+      timer = setTimeout(endSession, idleSeconds * 1000);
+    }
+    function onActivity() {
+      reset();
+      signalActivity();
     }
     const events = ["mousemove", "keydown", "click", "touchstart", "scroll"] as const;
-    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    events.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
     reset();
     return () => {
       clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, reset));
+      events.forEach((e) => window.removeEventListener(e, onActivity));
     };
-  }, []);
+  }, [idleSeconds]);
 
   return (
     <div className="flex h-viewport flex-col bg-background grid-bg">

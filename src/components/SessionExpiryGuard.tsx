@@ -26,6 +26,16 @@ export function safeReturnTarget(raw: string | null): string {
   return raw;
 }
 
+/**
+ * Where an ended session lands: the sign-in page with the notice saying why,
+ * and the page it ended on as the way back. Shared by this guard and the
+ * inactivity timer in AppShell, so both endings look the same.
+ */
+export function expiredLoginTarget(back: string): string {
+  const query = new URLSearchParams({ abgelaufen: "1", redirect: safeReturnTarget(back) });
+  return `/login?${query.toString()}`;
+}
+
 function isSessionCall(url: string): boolean {
   // next-auth answers its own endpoints with 200 and an error code, never a
   // 401 that means "expired" — and signing in must not bounce to itself.
@@ -59,9 +69,8 @@ export function SessionExpiryGuard() {
 
       redirecting = true;
       const back = window.location.pathname + window.location.search;
-      const query = new URLSearchParams({ abgelaufen: "1", redirect: safeReturnTarget(back) });
       // replace, not assign: the expired page should not come back with Back.
-      window.location.replace(`/login?${query.toString()}`);
+      window.location.replace(expiredLoginTarget(back));
       return response;
     };
 
