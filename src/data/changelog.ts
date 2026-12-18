@@ -6,6 +6,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.23.0",
+    date: "18.12.2026",
+    changes: [
+      "**Ruhigere Kartenköpfe.** Das farbige Band über jeder Karte ist leiser geworden: die Tönung zarter, die Linie darunter nur noch 1 Pixel fein, das Band selbst niedriger. Die Überschriften bleiben in der Pixelschrift.",
+      "**Speichern erscheint erst, wenn es etwas zu speichern gibt.** In Profil › Persönliche Daten ist der Knopf „Speichern“ nicht mehr unter den Feldern, sondern erscheint hinter der Überschrift, sobald du Name, Sprache oder Region änderst. Solange etwas ungespeichert ist, wird das Band bernsteinfarben. Stellst du den Wert zurück, verschwindet der Knopf wieder. Nach dem Speichern steht kurz „Gespeichert“ mit Haken, und die Überschrift leuchtet einmal grün.",
+      "**Technik:** Höhen der Kartenköpfe in Pixeln statt in `rem`, damit sie bei jeder Schriftgröße gleich hoch bleiben. Neu `src/components/ui/useDirty.ts` mit Tests. Keine Migration, keine neue Abhängigkeit.",
+    ],
+  },
+  {
     version: "1.22.2",
     date: "16.12.2026",
     changes: [

@@ -94,8 +94,8 @@ jobs:
       # heading band (contrast in all six themes), the mail layout (markup only
       # from htmlText, the user name in the reset mail), the labels of the mail
       # history, the favicon sizes and the timeout of the version check.
-      - name: Test brand colours, mail layout and history labels, favicon and version check
-        run: node --test src/components/ui/brandColors.test.mjs src/lib/mail/layout.test.mjs src/lib/mail/triggerLabel.test.mjs scripts/favicon-ico.test.mjs src/lib/version/liveVersion.test.mjs
+      - name: Test brand colours, save state, mail layout and history labels, favicon and version check
+        run: node --test src/components/ui/brandColors.test.mjs src/components/ui/useDirty.test.mjs src/lib/mail/layout.test.mjs src/lib/mail/triggerLabel.test.mjs scripts/favicon-ico.test.mjs src/lib/version/liveVersion.test.mjs
 
       # Session cookie and token run for exactly the idle window and are
       # re-issued on every guarded request; the invitation status in the user

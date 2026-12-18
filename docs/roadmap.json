@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-12-16",
+  "asOf": "2026-12-18",
   "items": [
     {
       "phase": "Grundbau",
@@ -591,6 +591,20 @@
       "change": {
         "type": "added",
         "date": "2026-12-16"
+      }
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.23",
+      "kind": "milestone",
+      "status": "done",
+      "short": "Ruhigere Kartenköpfe, Speichern erscheint bei Änderung",
+      "long": "Die farbigen Köpfe der Karten sind leiser geworden, wie in den anderen Man-Suite-Apps. Im Profil erscheint der Speichern-Knopf bei „Persönliche Daten“ erst, wenn man etwas geändert hat, und bestätigt danach kurz mit „Gespeichert“.",
+      "date": "2026-12-18",
+      "source": "docs/Roadmap.md 1.23 (Update-Rundlauf, entschieden am 18.12.2026, Variante A); Version 1.23.0, src/components/ui/CardPanel.tsx, src/components/ui/useDirty.ts",
+      "change": {
+        "type": "added",
+        "date": "2026-12-18"
       }
     }
   ]

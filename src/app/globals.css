@@ -46,6 +46,7 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-edge: var(--brand-edge);
   --color-brand-edge-soft: var(--brand-edge-soft);
+  --color-warn-soft: var(--warn-soft);
   --color-status-ok: var(--status-ok);
   --color-status-ok-text: var(--status-ok-text);
   --color-status-warn: var(--status-warn);
@@ -107,6 +108,13 @@
   --brand-soft: color-mix(in srgb, var(--primary) 12%, var(--card));
   --brand-edge: var(--primary);
   --brand-edge-soft: color-mix(in srgb, var(--brand-edge) 30%, var(--card));
+  /* The card band while it holds unsaved changes (Codebook product-standards.md
+     "Karte mit Kopfband: Speichern erscheint bei Änderung", variant 3C "Amber"):
+     the warning tone at 12 % on the card, its line --status-warn at 55 %. The
+     warning tone is the app's own "changed, not final yet" colour; it follows
+     the theme through var(), so it is defined once like --brand-soft. Title on
+     it 9.9-15.1:1 in all six themes (brandColors.test.mjs). */
+  --warn-soft: color-mix(in srgb, var(--status-warn) 12%, var(--card));
   /* The update notice in the sidebar foot (Codebook product-standards.md,
      "Form: Gefüllte Karte in der Markenfarbe"): brand text on a brand tint.
      10 %, not the 12 % of --brand-soft: with --primary-text-strong as the text
@@ -742,6 +750,23 @@ select.inline-field-idle {
   75%  { transform: scaleX(1); opacity: 1; }
   100% { transform: scaleX(1); opacity: 0; }
 }
+
+/* Receipt of a card that saves itself (Codebook "Karte mit Kopfband: Speichern
+   erscheint bei Änderung", rule 4): the title turns green ONCE, between 18 % and
+   72 % of the 1.5 s the chip stays. Colour only: no measure moves. Under reduced
+   motion the title simply stands green for as long as the receipt applies, the
+   same substitute as .quittung above. */
+@media (prefers-reduced-motion: no-preference) {
+  .quittung-titel { animation: quittung-titel 1.5s ease both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quittung-titel { color: var(--status-ok-text); }
+}
+@keyframes quittung-titel {
+  0%, 18%  { color: var(--foreground); }
+  30%, 66% { color: var(--status-ok-text); }
+  72%, 100% { color: var(--foreground); }
+}
 /* ─── Checkboxes ─────────────────────────────────────────── */
 input[type="checkbox"] {
   appearance: none;
@@ -995,6 +1020,22 @@ input[type="checkbox"]:checked {
   }
   .tap-target {
     min-width: 44px;
+  }
+
+  /* The "Save" chip of a card band stays 28 px (Codebook "Karte mit Kopfband:
+     Speichern erscheint bei Änderung", rule 6): the 44 px floor above would lift
+     the 37 px band. The thumb gets an invisible 44 px area instead, moved
+     DOWNWARD because the card is overflow-hidden and would cut the upper half. */
+  .save-chip {
+    min-height: 0;
+  }
+  .save-chip::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    top: -3px;
+    height: 44px;
   }
 
   /* Codebook product-standards.md, "Mobile Ansicht, Ergänzung", rule 2. The

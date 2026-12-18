@@ -1,24 +1,54 @@
-import { useId, type ReactNode } from "react";
+"use client";
+
+import { useId, type FormEvent, type ReactNode } from "react";
+import { useTranslations } from "@/components/LanguageProvider";
 
 /**
  * A card with a heading band (Codebook product-standards.md "Karten-Überschrift:
- * das Kopfband", Fassung F; chosen for RetroMan as variant A1 "Pixel-Titel im
- * Markenband" on 16.12.2026). The band is the brand at 12 % on the card with a
- * 2 px brand line underneath; the title keeps RetroMan's pixel font but stands in
- * the text colour, so it reads in every theme (the old magenta 10 px title fell
- * to 3.27:1 in Modern dark).
+ * das Kopfband", Fassung "Hauch", 17.12.2026; chosen for RetroMan as variant A
+ * on 18.12.2026). The band is the brand tint at 45 % on the card with a 1 px
+ * brand line at 35 % underneath (bg-clip-padding keeps the tint from running
+ * under the line). The title keeps RetroMan's pixel font, a deliberate deviation
+ * from the standard's Geist 15 px / 600 (variant A1 "Pixel-Titel im Markenband",
+ * 16.12.2026), but sits on the standard's 20 px line, so the band is 37 px high
+ * with and without an action.
  *
  * One component on purpose: where every card writes its own band, the measures
  * drift apart again. Explanatory text belongs in the body, never in the band.
+ *
+ * A card that saves itself passes `save` (Codebook "Karte mit Kopfband: Speichern
+ * erscheint bei Änderung", variant 3C "Amber"): while something is unsaved the
+ * band is tinted in the warning tone and a "Save" chip stands behind the title;
+ * after saving the chip reads "Saved" and the title turns green once. With
+ * `save` the card is the <form>, so the chip is a real submit and the browser
+ * checks required/min/max first.
  */
 export const CARD_PANEL_CLASS = "rounded-xl border border-border bg-card";
-export const CARD_BAND_CLASS =
-  "flex flex-wrap items-center justify-between gap-3 border-b-2 border-brand-edge bg-brand-soft px-5 py-3";
+// The heights are px, NOT rem: the font-size setting sets the root size (13/15/17
+// px), so py-2 / leading-5 / h-7 came out as 7.5 / 18.75 / 26.25 px and the band
+// was 34.75 px instead of 37 (measured 18.12.2026). Same reason as .retro-btn in
+// globals.css. The title's font size still follows the setting; its LINE does not.
+export const CARD_BAND_LAYOUT_CLASS =
+  "flex flex-wrap items-center justify-between gap-3 border-b bg-clip-padding px-5 py-[8px] transition-colors duration-300 motion-reduce:transition-none";
+/** Calm band: the brand "Hauch". */
+export const CARD_BAND_TINT_CLASS = "border-brand-edge/35 bg-brand-soft/45";
+/** Band while the card holds unsaved changes: the app's warning tone. */
+export const CARD_BAND_DIRTY_CLASS = "border-status-warn/55 bg-warn-soft";
+export const CARD_BAND_CLASS = `${CARD_BAND_LAYOUT_CLASS} ${CARD_BAND_TINT_CLASS}`;
 export const CARD_TITLE_CLASS =
-  "flex min-w-0 items-center gap-1.5 font-heading text-xs leading-normal uppercase tracking-[0.08em] text-foreground";
+  "flex min-w-0 items-center gap-1.5 font-heading text-xs leading-[20px] uppercase tracking-[0.08em] text-foreground";
 export const CARD_BODY_CLASS = "px-5 pb-5 pt-4";
+export const SAVE_CHIP_CLASS =
+  "save-chip relative -my-[4px] -ml-[4px] inline-flex h-[28px] items-center gap-1.5 whitespace-nowrap rounded-md border bg-card pl-2 pr-2.5 font-sans text-xs font-semibold uppercase tracking-[0.05em]";
 
 type HeadingLevel = 2 | 3;
+
+export interface CardSave {
+  /** The form differs from the saved state (see useDirty). */
+  dirty: boolean;
+  /** "saved" runs for the acknowledgement; see useSaveState in SaveButton.tsx. */
+  state: "idle" | "saving" | "saved";
+}
 
 export interface CardPanelProps {
   title: ReactNode;
@@ -29,6 +59,10 @@ export interface CardPanelProps {
   /** Heading level of the title; 2 by default, 3 where the page already uses h2 for sections. */
   level?: HeadingLevel;
   as?: "div" | "section";
+  /** With `save` the whole card is the <form>; this is its submit handler. */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  /** Turns on "Save appears on change" for a card that saves itself. */
+  save?: CardSave;
   /** Extra classes for the outer card (grid placement, width). */
   className?: string;
   /** Spacing of the body's children; "space-y-4" by default. */
@@ -43,41 +77,123 @@ export interface CardPanelProps {
   children: ReactNode;
 }
 
+const ICON_PROPS = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+  className: "h-4 w-4 shrink-0",
+} as const;
+
+/** Lucide "save". */
+function SaveIcon(): ReactNode {
+  return (
+    <svg {...ICON_PROPS} strokeWidth={2}>
+      <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+      <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+      <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+    </svg>
+  );
+}
+
+/** Lucide "check". */
+function CheckIcon(): ReactNode {
+  return (
+    <svg {...ICON_PROPS} strokeWidth={2.4}>
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+function SaveChip({ save }: { save: CardSave }): ReactNode {
+  const { t } = useTranslations();
+  // Typing during the acknowledgement brings "Save" back at once.
+  if (save.dirty) {
+    return (
+      <button
+        type="submit"
+        disabled={save.state === "saving"}
+        className={`${SAVE_CHIP_CLASS} border-primary-text text-primary-text-strong hover:bg-update-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60`}
+      >
+        <SaveIcon />
+        {t.common.save}
+      </button>
+    );
+  }
+  if (save.state === "saved") {
+    return (
+      <button
+        type="submit"
+        disabled
+        className={`${SAVE_CHIP_CLASS} min-w-[118px] justify-center border-status-ok-text text-status-ok-text`}
+      >
+        <CheckIcon />
+        {t.common.saved}
+      </button>
+    );
+  }
+  return null;
+}
+
 export function CardPanel({
   title,
   status,
   actions,
   level = 2,
   as = "div",
+  onSubmit,
+  save,
   className,
   bodyClassName = "space-y-4",
   clip = true,
   "data-testid": testId,
   children,
 }: CardPanelProps): ReactNode {
+  const { t } = useTranslations();
   const titleId = useId();
-  const Outer = as;
   const Heading = level === 2 ? "h2" : "h3";
+  const acknowledged = save?.state === "saved" && !save.dirty;
   // Inner radius = the card's 12 px minus its 1 px border.
   const outerClass = [CARD_PANEL_CLASS, clip ? "overflow-hidden" : "", className ?? ""].filter(Boolean).join(" ");
-  const bandClass = clip ? CARD_BAND_CLASS : `${CARD_BAND_CLASS} rounded-t-[11px]`;
+  const bandClass = [
+    CARD_BAND_LAYOUT_CLASS,
+    save?.dirty ? CARD_BAND_DIRTY_CLASS : CARD_BAND_TINT_CLASS,
+    clip ? "" : "rounded-t-[11px]",
+  ].filter(Boolean).join(" ");
+  const titleClass = acknowledged ? `${CARD_TITLE_CLASS} quittung-titel` : CARD_TITLE_CLASS;
+  // A screen reader hears no tint: the words carry the state.
+  const liveMessage = save?.dirty ? t.common.unsavedTitle : acknowledged ? t.common.saved : "";
 
-  return (
-    <Outer
-      aria-labelledby={titleId}
-      data-testid={testId}
-      className={outerClass}
-    >
-      <div className={bandClass}>
+  const content = (
+    <>
+      <div className={bandClass} data-card-band="">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Heading id={titleId} className={CARD_TITLE_CLASS}>
+          <Heading id={titleId} className={titleClass}>
             {title}
           </Heading>
           {status}
+          {save ? <SaveChip save={save} /> : null}
         </div>
-        {actions}
+        {actions ? <div className="-my-[6px] flex items-center">{actions}</div> : null}
       </div>
       <div className={`${CARD_BODY_CLASS} ${bodyClassName}`}>{children}</div>
+      {save ? <span aria-live="polite" className="sr-only">{liveMessage}</span> : null}
+    </>
+  );
+
+  if (save) {
+    return (
+      <form aria-labelledby={titleId} data-testid={testId} className={outerClass} onSubmit={onSubmit}>
+        {content}
+      </form>
+    );
+  }
+  const Outer = as;
+  return (
+    <Outer aria-labelledby={titleId} data-testid={testId} className={outerClass}>
+      {content}
     </Outer>
   );
 }

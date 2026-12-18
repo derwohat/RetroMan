@@ -389,6 +389,12 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   beim Löschen einer Sammlung**: Dort blieben bisher alle Bilddateien der Einträge auf dem Server liegen (Fund beim Lesen). Bereits verwaiste Dateien werden nicht bereinigt.
 - Grundlage: `PLAN.md:249`.
 
+### 1.23 — Kopfband „Hauch“ und Speichern erscheint bei Änderung <span style="color:red">(18.12.2026, neu)</span> <span style="color:red">(erledigt 18.12.2026, v1.23.0)</span>
+
+- [x] Anlass: Update-Rundlauf über die Man-Suite-Standards (Codebook „Karten-Überschrift: das Kopfband“, Fassung „Hauch“, und „Karte mit Kopfband: Speichern erscheint bei Änderung“).
+- **Entschieden am 18.12.2026 (Dennis)** <span style="color:red">(18.12.2026)</span>: im Artifact Variante A: Hauch auf allen Karten, Chip nur an „Persönliche Daten“, „Passwort ändern“ behält seinen Knopf (die Änderung beendet alle Sitzungen, eine Quittung wäre nie zu sehen). Das neue Verhalten des Chips war mit Dennis abgesprochen.
+- **Umgesetzt** <span style="color:red">(18.12.2026)</span>: Band mit Fläche zu 45 %, Linie 1 px zu 35 %, Pixel-Titel auf 20-px-Zeile, 37 px hoch (`src/components/ui/CardPanel.tsx`, 26 Karten); Speichern-Chip, Amber-Band (`--warn-soft`) und Quittung an Profil › Persönliche Daten (`src/components/ui/useDirty.ts`, `src/app/(app)/profile/page.tsx`). Höhen in px, weil die Einstellung „Schriftgröße“ die Wurzelgröße ändert (mit rem 34,75 statt 37 px). Im Browser gemessen: alle 19 Bänder 37 px in sechs Themes und drei Schriftgrößen. Keine Migration.
+
 ### 1.22 — Reiter, Einladung erneut senden, Sitzungsdauer <span style="color:red">(16.12.2026, neu)</span> <span style="color:red">(erledigt 16.12.2026, v1.22.0)</span>
 
 - [x] Anlass: Update-Rundlauf über die Man-Suite-Standards (Codebook, Brandbook) und der monatliche Versions-Check, beide am 16.12.2026.

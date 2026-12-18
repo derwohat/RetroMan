@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, type FormEvent } from "react";
+import { useState, useEffect, useRef, useCallback, type FormEvent } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useTranslations } from "@/components/LanguageProvider";
-import { SaveButton, useSaveState } from "@/components/ui/SaveButton";
+import { useSaveState } from "@/components/ui/SaveButton";
+import { useDirty } from "@/components/ui/useDirty";
 import { errorText } from "@/lib/api/errorText";
 import { TagsTab } from "./_components/TagsTab";
 import { DEFAULT_REGION, REGIONS, isRegion, type Region } from "@/lib/region/region";
@@ -48,6 +49,10 @@ export default function ProfilePage() {
   const [region, setRegion] = useState<Region>(DEFAULT_REGION);
   const profileSave = useSaveState();
   const [saveError, setSaveError] = useState("");
+  // "Changed" = the three fields differ from the last saved state, by value
+  // (Codebook "Karte mit Kopfband: Speichern erscheint bei Änderung").
+  const profileDirty = useDirty({ name, lang, region });
+  const markProfileClean = profileDirty.markClean;
 
   const [pwCurrent, setPwCurrent] = useState("");
   const [pwNew, setPwNew] = useState("");
@@ -72,16 +77,30 @@ export default function ProfilePage() {
   const [importError, setImportError] = useState("");
   const importFileRef = useRef<HTMLInputElement>(null);
 
+  /**
+   * Set the form fields and the "saved" baseline in ONE step, after loading and
+   * after saving: React batches both into a single render, so the card never
+   * shows "changed" for a moment.
+   */
+  const applyProfile = useCallback((d: Profile): void => {
+    const nextRegion = isRegion(d.preferredRegion) ? d.preferredRegion : DEFAULT_REGION;
+    setProfile(d);
+    setName(d.name);
+    setLang(d.preferredLanguage);
+    setRegion(nextRegion);
+    markProfileClean({ name: d.name, lang: d.preferredLanguage, region: nextRegion });
+  }, [markProfileClean]);
+
   useEffect(() => {
     fetch("/api/me")
       .then((r) => r.ok ? r.json() : null)
       .then((d: Profile | null) => {
-        if (d) { setProfile(d); setName(d.name); setLang(d.preferredLanguage); if (isRegion(d.preferredRegion)) setRegion(d.preferredRegion); }
+        if (d) applyProfile(d);
       });
     const storedTheme = localStorage.getItem("colorTheme") as "retro80s" | "retro90s" | "modern" | null;
     if (storedTheme) setColorTheme(storedTheme);
     setIsDark(localStorage.getItem("theme") !== "light");
-  }, []);
+  }, [applyProfile]);
 
   function applyColorTheme(theme: "retro80s" | "retro90s" | "modern") {
     setColorTheme(theme);
@@ -97,6 +116,8 @@ export default function ProfilePage() {
 
   async function handleSave(e: FormEvent) {
     e.preventDefault();
+    // Enter in the name field submits the form even when the chip is not there.
+    if (!profileDirty.dirty) return;
     setSaveError("");
     try {
       await profileSave.run(async () => {
@@ -106,7 +127,7 @@ export default function ProfilePage() {
           body: JSON.stringify({ name, preferredLanguage: lang, preferredRegion: region }),
         });
         if (!res.ok) throw new Error(await errorText(res, t.common.error));
-        setProfile((await res.json()) as Profile);
+        applyProfile((await res.json()) as Profile);
       });
     } catch (error) {
       // The failure case is not animated and does not vanish; it stays
@@ -249,34 +270,39 @@ export default function ProfilePage() {
       {/* ── PROFIL TAB ── */}
       {activeTab === "profil" && (
         <div className="max-w-xl space-y-8">
-          <Section title={t.profile.personalData}>
-            <form onSubmit={handleSave} className="space-y-4">
-              <Field label={t.profile.name}>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="retro-field w-full" required />
-              </Field>
-              <Field label={t.profile.email} hint={t.profile.emailHint}>
-                <input type="email" value={profile?.email ?? ""} disabled className="retro-field w-full opacity-50 cursor-not-allowed" />
-              </Field>
-              <Field label={t.profile.language}>
-                <select value={lang} onChange={(e) => setLang(e.target.value)} className="retro-field w-full">
-                  {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-                </select>
-              </Field>
-              <Field label={t.region.title} hint={t.region.profileHint}>
-                <select
-                  value={region}
-                  onChange={(e) => { if (isRegion(e.target.value)) setRegion(e.target.value); }}
-                  className="retro-field w-full"
-                >
-                  {REGIONS.map((r) => <option key={r} value={r}>{r} · {t.region.zones[r]}</option>)}
-                </select>
-              </Field>
-              <div className="flex items-center gap-3">
-                <SaveButton state={profileSave.state} label={t.profile.save} />
-                {saveError && <span className="text-xs text-destructive-text">{saveError}</span>}
-              </div>
-            </form>
-          </Section>
+          {/* The card is the form: the chip in the band is a real submit, so the
+              browser checks `required` first. It appears only while something is
+              unsaved (Codebook "Karte mit Kopfband: Speichern erscheint bei
+              Änderung"); the error stays in the body and the chip stays. */}
+          <CardPanel
+            title={t.profile.personalData}
+            level={3}
+            bodyClassName="space-y-4"
+            onSubmit={handleSave}
+            save={{ dirty: profileDirty.dirty, state: profileSave.state }}
+          >
+            {saveError && <p role="alert" className="text-xs text-destructive-text">{saveError}</p>}
+            <Field label={t.profile.name}>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="retro-field w-full" required />
+            </Field>
+            <Field label={t.profile.email} hint={t.profile.emailHint}>
+              <input type="email" value={profile?.email ?? ""} disabled className="retro-field w-full opacity-50 cursor-not-allowed" />
+            </Field>
+            <Field label={t.profile.language}>
+              <select value={lang} onChange={(e) => setLang(e.target.value)} className="retro-field w-full">
+                {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+              </select>
+            </Field>
+            <Field label={t.region.title} hint={t.region.profileHint}>
+              <select
+                value={region}
+                onChange={(e) => { if (isRegion(e.target.value)) setRegion(e.target.value); }}
+                className="retro-field w-full"
+              >
+                {REGIONS.map((r) => <option key={r} value={r}>{r} · {t.region.zones[r]}</option>)}
+              </select>
+            </Field>
+          </CardPanel>
 
           <Section title={t.profile.appearance}>
             <p className="text-xs text-muted-foreground">{t.profile.appearanceHint}</p>
