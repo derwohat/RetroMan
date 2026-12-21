@@ -6,6 +6,17 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.24.0",
+    date: "21.12.2026",
+    changes: [
+      "**Oberfläche nach dem Man-Suite-Standard vereinheitlicht:** Karten mit Kopfband und Speichern-Chip, Tabellen als eigene Karte, Werkzeugleisten einheitlich 32 Pixel hoch, alle Seiten gleich breit. Anmeldeseite mit gleicher Karte und fester Zeile „Passwort vergessen?“.",
+      "**Einstellungen mit Untermenü.** Profil, System, Sammlungen, Tags, Quellen, Benachrichtigungen, Darstellung und Benutzer stehen als Punkte unter „Einstellungen“; „Benachrichtigungen“ und „Darstellung“ sind feste Punkte. Die Reiter der Systemseite sind entfallen: „Dienste“ heißt jetzt „Quellen“, der Mailversand liegt unter „Benachrichtigungen“, die Farbwelt unter „Darstellung“. Das Profil ist so breit wie die Einstellungsseiten.",
+      "**Neuer Schalter „verwenden“ beim Mailversand.** Der Weg ist eine klappbare Karte mit „eingerichtet / nicht eingerichtet“. Ein ausgeschalteter Weg sendet nichts, die Einrichtung bleibt gespeichert; dann entfallen auch der Link „Passwort vergessen?“ und die Einladung per Mail. Ist der Weg an, aber nicht eingerichtet, warnt die Karte, dass nichts rausgeht. Bestehende Einrichtungen bleiben an.",
+      "**Speichern erscheint bei Änderung** jetzt auch bei „Passwort ändern“, bei jedem Quellen-Schlüssel (speichert und prüft danach den Schlüssel, das Ergebnis steht im Kartenkopf) und bei der neuen Karte „Sitzungsdauer“, die nicht mehr beim Verlassen des Feldes speichert.",
+      "**Technik:** Neue Spalte `AppSettings.mailEnabled` (Migration `20261221120000_add_mail_enabled`, Standard „an“), neue Seiten `/admin/sources`, `/admin/notifications` und `/settings/appearance`. Neu `src/lib/harmonisierung.test.mjs` mit Wächtertests (in CI). Keine neue Abhängigkeit.",
+    ],
+  },
+  {
     version: "1.23.0",
     date: "18.12.2026",
     changes: [

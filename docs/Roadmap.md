@@ -389,6 +389,13 @@ alle anderen Seiten und Schnittstellen serverseitig gesperrt. Grundlage: `PLAN.m
   beim Löschen einer Sammlung**: Dort blieben bisher alle Bilddateien der Einträge auf dem Server liegen (Fund beim Lesen). Bereits verwaiste Dateien werden nicht bereinigt.
 - Grundlage: `PLAN.md:249`.
 
+### 1.24 — Man-Suite-Harmonisierung der Oberfläche <span style="color:red">(21.12.2026, neu)</span> <span style="color:red">(erledigt 21.12.2026, v1.24.0)</span>
+
+- [x] Anlass: Harmonisierung der Oberfläche über alle Man-Suite-Apps, von Dennis am 21.12.2026 entschieden (Codebook v2.32.0, Brandbook v1.41.0).
+- **Umgesetzt** <span style="color:red">(21.12.2026)</span>: Kopfband 46 px mit Aktion, Chip oder Schalter, sonst 37 px (`CardPanel`, 28-px-Knöpfe); Speichern-Chip an „Passwort ändern“, Quellen-Karten (speichern, dann Schlüssel prüfen) und der neuen Karte „Sitzungsdauer“; Tabellen als Panel mit 3-px-Kante und Kopfzeile im Sidebar-Ton (Benutzer, Sammlung); Werkzeugleiste der Sammlungsseite 32 px, Umschalter als Segment; Einstellungen als Untermenü (Profil, System, Sammlungen, Tags, Quellen, Benachrichtigungen, Darstellung, Benutzer), der Elternpunkt ist ein Knopf, der gemerkte Zustand entscheidet allein; Profil und Einstellungsseiten gleich breit (`max-w-2xl`); Anmeldekarte 360 px mit Überschrift „Anmelden“ und fester Zeile „Passwort vergessen?“.
+- **Neue Funktion, mit Dennis abgesprochen** <span style="color:red">(21.12.2026)</span>: Schalter „verwenden“ am Mailversand (`AppSettings.mailEnabled`, Migration, Standard an). Ein ausgeschalteter Weg sendet nichts und bleibt gespeichert; Passwort-vergessen-Link und Einladung per Mail richten sich nach „eingerichtet und verwendet“. Keine Matrix „Wer bekommt was“ (nur KONTOR).
+- **Ausnahmen (im Codebook vermerkt)**: Karte-in-Karte bei der Vorschau-Tabelle im Tabellen-Import; sortierbare Listenzeilen in „Sammlungen“ und „Tags“ ohne Band; Artikel-Detailseite bleibt bei `max-w-3xl`; Titel der Bänder bleiben in der Pixelschrift.
+
 ### 1.23 — Kopfband „Hauch“ und Speichern erscheint bei Änderung <span style="color:red">(18.12.2026, neu)</span> <span style="color:red">(erledigt 18.12.2026, v1.23.0)</span>
 
 - [x] Anlass: Update-Rundlauf über die Man-Suite-Standards (Codebook „Karten-Überschrift: das Kopfband“, Fassung „Hauch“, und „Karte mit Kopfband: Speichern erscheint bei Änderung“).

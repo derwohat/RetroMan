@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
 import { hashPassword } from "@/lib/auth/password";
-import { mailIsConfigured } from "@/lib/mailer";
+import { mailIsUsable } from "@/lib/mailer";
 import { sendInvitation } from "@/lib/invitation";
 import { invitationState } from "@/lib/invitationState";
 import { randomBytes } from "crypto";
@@ -57,7 +57,7 @@ export async function GET() {
     })),
     // The list offers "Erneut senden" only where a mail can actually go out;
     // without a server the key (one-time password) stays the way in.
-    mailConfigured: mailIsConfigured(),
+    mailConfigured: await mailIsUsable(),
   });
 }
 
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
   // password, and the invited person chooses their own. Where there is none,
   // the admin-set one-time password stays the only way; no product may depend
   // on a mail server existing.
-  const perMail = mailIsConfigured();
+  const perMail = await mailIsUsable();
 
   // Either way the account is created with a password nobody knows. In the
   // mail case that is the point: the only way in is the link. In the fallback

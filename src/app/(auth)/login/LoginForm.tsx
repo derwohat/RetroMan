@@ -81,9 +81,15 @@ export default function LoginForm({
           </p>
         )}
 
+        {/* Same build in every Man-Suite app (Codebook "Die Anmeldekarte sitzt
+            mittig", Harmonisierung 21.12.2026): heading, two fields with plain
+            labels, the button, the error under it, then a fixed row for
+            "Passwort vergessen?". */}
+        <h2 className="font-heading text-sm font-semibold text-foreground">{t.auth.signIn}</h2>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="username" className="text-xs text-muted-foreground uppercase tracking-wider">{t.auth.username}</label>
+            <label htmlFor="username" className="block text-sm font-medium text-foreground">{t.auth.username}</label>
             <input
               id="username" type="text" required autoComplete="username"
               autoCapitalize="none" autoCorrect="off" spellCheck={false}
@@ -93,15 +99,13 @@ export default function LoginForm({
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="text-xs text-muted-foreground uppercase tracking-wider">{t.auth.password}</label>
+            <label htmlFor="password" className="block text-sm font-medium text-foreground">{t.auth.password}</label>
             <input
               id="password" type="password" required autoComplete="current-password"
               value={password} onChange={(e) => setPassword(e.target.value)}
               className="retro-field w-full rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
-
-          {error && <p className="text-xs text-destructive-text">{error}</p>}
 
           <button
             type="submit" disabled={loading}
@@ -110,13 +114,17 @@ export default function LoginForm({
             {loading ? t.auth.signingIn : t.auth.signIn}
           </button>
 
-          {canResetPassword && (
-            <div className="text-center">
+          {error && <p role="alert" className="text-xs text-destructive-text">{error}</p>}
+
+          {/* A fixed row: without a reset route it stays empty, so the card does
+              not change height from one install to the next. */}
+          <div className="min-h-5 text-center">
+            {canResetPassword && (
               <Link href="/forgot-password" className="auth-secondary-link text-xs">
                 {t.auth.forgotPassword}
               </Link>
-            </div>
-          )}
+            )}
+          </div>
         </form>
 
         {/* Readable before signing in: what is stored about whoever is invited. */}

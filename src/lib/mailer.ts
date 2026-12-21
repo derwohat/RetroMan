@@ -34,9 +34,11 @@ interface MailMessage {
   userId?: string | null;
 }
 
-// Three outcomes, not two: an interface that cannot distinguish "no server
-// configured" from "sent" reports success for mail that went nowhere.
-export type MailStatus = "sent" | "notConfigured" | "failed";
+// Four outcomes, not two: an interface that cannot distinguish "no server
+// configured" from "sent" reports success for mail that went nowhere. "disabled"
+// is the third kind of nothing: the server is set up, but the administrator
+// switched the route off ("verwenden", Codebook "Benachrichtigungskanäle").
+export type MailStatus = "sent" | "notConfigured" | "failed" | "disabled";
 
 export interface MailOutcome {
   status: MailStatus;
@@ -89,6 +91,29 @@ function getTransporter(): Transporter | null {
 
 export function mailIsConfigured(): boolean {
   return Boolean(env("SMTP_HOST"));
+}
+
+/**
+ * Whether the administrator lets the app send mail ("verwenden"). A missing
+ * settings row counts as on, like the column default. Read from the database on
+ * every call, so the switch takes effect without a restart.
+ */
+export async function mailIsEnabled(): Promise<boolean> {
+  const row = await prisma.appSettings.findUnique({
+    where: { id: "singleton" },
+    select: { mailEnabled: true },
+  });
+  return row?.mailEnabled ?? true;
+}
+
+/**
+ * "Set up" and "in use" are two separate answers (see the notification route
+ * card); a mail goes out only where both hold. Everything that offers a
+ * mail-based way (password reset, invitation by mail) asks this, so with the
+ * route off the app falls back to what it does without a mail server.
+ */
+export async function mailIsUsable(): Promise<boolean> {
+  return mailIsConfigured() && (await mailIsEnabled());
 }
 
 export interface MailState {
@@ -176,6 +201,15 @@ async function recordAttempt(message: MailMessage, outcome: MailOutcome): Promis
 }
 
 export async function sendMail(message: MailMessage): Promise<MailOutcome> {
+  // Switched off: nothing leaves, the settings stay as they are. Recorded like
+  // every other attempt, so the history says why a mail never arrived.
+  if (mailIsConfigured() && !(await mailIsEnabled())) {
+    const outcome: MailOutcome = { status: "disabled" };
+    console.info(`[mailer] Mail route switched off — not sending to ${message.to} (${message.trigger}).`);
+    await recordAttempt(message, outcome);
+    return outcome;
+  }
+
   const client = getTransporter();
 
   if (!client) {

@@ -76,7 +76,7 @@ const landingPage = readFileSync(new URL("../app/(auth)/reset-password/page.tsx"
 const landingForm = readFileSync(new URL("../app/(auth)/reset-password/ResetPasswordForm.tsx", import.meta.url), "utf8");
 
 test("the list offers 'Erneut senden' at the status, and only with a mail server (F2)", () => {
-  assert.match(route, /mailConfigured: mailIsConfigured\(\)/);
+  assert.match(route, /mailConfigured: await mailIsUsable\(\)/);
   assert.match(page, /\{mailConfigured && !user\.deletedAt && \(/);
   assert.match(page, /onClick=\{\(\) => handleResendInvitation\(user\)\}/);
   assert.match(page, /fetch\(`\/api\/admin\/users\/\$\{user\.id\}\/invitation`, \{ method: "POST" \}\)/);

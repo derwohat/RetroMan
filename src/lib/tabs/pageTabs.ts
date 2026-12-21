@@ -39,15 +39,16 @@ export const STATS_TABS = [
   { id: "verlauf", cards: ["addedLast12", "byYear"] },
 ] as const satisfies readonly TabSpec[];
 
-/** Admin settings. "Quellen" is a list of services and counts as one card. */
-export const ADMIN_SETTINGS_TABS = [
-  { id: "allgemein", cards: ["appSettings", "database"] },
-  { id: "dienste", cards: ["mail", "sources"] },
-] as const satisfies readonly TabSpec[];
+// Admin settings have no tabs any more: Codebook "Einstellungen aufteilen",
+// Harmonisierung 21.12.2026 — collected settings use the sidebar submenu only
+// (System, Quellen, Benachrichtigungen, Darstellung are entries of "Einstellungen").
 
-/** Own profile. The former tab "Profil" carried four cards and is split in two. */
+/**
+ * Own profile ("Mein Konto": tabs stay for the areas of one specialist page).
+ * "appearance" moved to the settings entry "Darstellung".
+ */
 export const PROFILE_TABS = [
-  { id: "profil", cards: ["personalData", "appearance"] },
+  { id: "profil", cards: ["personalData"] },
   { id: "daten", cards: ["export", "gdpr"] },
   { id: "sicherheit", cards: ["changePassword", "mfa"] },
   { id: "tags", cards: ["tags"] },

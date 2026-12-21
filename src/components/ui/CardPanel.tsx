@@ -10,8 +10,13 @@ import { useTranslations } from "@/components/LanguageProvider";
  * brand line at 35 % underneath (bg-clip-padding keeps the tint from running
  * under the line). The title keeps RetroMan's pixel font, a deliberate deviation
  * from the standard's Geist 15 px / 600 (variant A1 "Pixel-Titel im Markenband",
- * 16.12.2026), but sits on the standard's 20 px line, so the band is 37 px high
- * with and without an action.
+ * 16.12.2026), but sits on the standard's 20 px line.
+ *
+ * Height (Codebook "Karten-Überschrift: das Kopfband", Harmonisierung
+ * 21.12.2026): a card that carries an action or can carry the Save chip has a
+ * 46 px band, any other 37 px. The chip counts while it is not there, so the
+ * card does not jump when it appears. Chip and button in the band are 28 px
+ * and sit with about 9 px of air, not with a negative margin.
  *
  * One component on purpose: where every card writes its own band, the measures
  * drift apart again. Explanatory text belongs in the body, never in the band.
@@ -22,6 +27,11 @@ import { useTranslations } from "@/components/LanguageProvider";
  * after saving the chip reads "Saved" and the title turns green once. With
  * `save` the card is the <form>, so the chip is a real submit and the browser
  * checks required/min/max first.
+ *
+ * A card that folds passes `collapse`: the title becomes the button that opens
+ * and closes it (aria-expanded) with a chevron in front. The body stays in the
+ * DOM while shut (`hidden`), so a form keeps what was typed into it. A shut card
+ * is only its band, so the line under the band is left out.
  */
 export const CARD_PANEL_CLASS = "rounded-xl border border-border bg-card";
 // The heights are px, NOT rem: the font-size setting sets the root size (13/15/17
@@ -29,7 +39,10 @@ export const CARD_PANEL_CLASS = "rounded-xl border border-border bg-card";
 // was 34.75 px instead of 37 (measured 18.12.2026). Same reason as .retro-btn in
 // globals.css. The title's font size still follows the setting; its LINE does not.
 export const CARD_BAND_LAYOUT_CLASS =
-  "flex flex-wrap items-center justify-between gap-3 border-b bg-clip-padding px-5 py-[8px] transition-colors duration-300 motion-reduce:transition-none";
+  "flex flex-wrap items-center justify-between gap-3 bg-clip-padding px-5 py-[8px] transition-colors duration-300 motion-reduce:transition-none";
+/** 46 px with an action or the Save chip, 37 px without (px, not rem: see above). */
+export const CARD_BAND_TALL_CLASS = "min-h-[46px]";
+export const CARD_BAND_SHORT_CLASS = "min-h-[37px]";
 /** Calm band: the brand "Hauch". */
 export const CARD_BAND_TINT_CLASS = "border-brand-edge/35 bg-brand-soft/45";
 /** Band while the card holds unsaved changes: the app's warning tone. */
@@ -38,8 +51,18 @@ export const CARD_BAND_CLASS = `${CARD_BAND_LAYOUT_CLASS} ${CARD_BAND_TINT_CLASS
 export const CARD_TITLE_CLASS =
   "flex min-w-0 items-center gap-1.5 font-heading text-xs leading-[20px] uppercase tracking-[0.08em] text-foreground";
 export const CARD_BODY_CLASS = "px-5 pb-5 pt-4";
+/**
+ * A button in a band: 28 px like the Save chip (the band has 9 px of air above
+ * and below), same type (12 px, 600), same rounding and padding. Only the fill
+ * differs: the primary button is filled, the other one outlined. `band-btn`
+ * keeps the 28 px on touch screens (a 44 px tap area stands behind it).
+ */
+export const BAND_BUTTON_CLASS =
+  "band-btn relative inline-flex h-[28px] items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 font-sans text-xs font-semibold uppercase tracking-[0.05em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
+export const BAND_BUTTON_PRIMARY_CLASS = `${BAND_BUTTON_CLASS} bg-primary text-primary-foreground hover:opacity-90`;
+export const BAND_BUTTON_OUTLINE_CLASS = `${BAND_BUTTON_CLASS} border border-border bg-card text-foreground hover:border-primary-text`;
 export const SAVE_CHIP_CLASS =
-  "save-chip relative -my-[4px] -ml-[4px] inline-flex h-[28px] items-center gap-1.5 whitespace-nowrap rounded-md border bg-card pl-2 pr-2.5 font-sans text-xs font-semibold uppercase tracking-[0.05em]";
+  "save-chip relative inline-flex h-[28px] items-center gap-1.5 whitespace-nowrap rounded-md border bg-card pl-2 pr-2.5 font-sans text-xs font-semibold uppercase tracking-[0.05em]";
 
 type HeadingLevel = 2 | 3;
 
@@ -48,6 +71,12 @@ export interface CardSave {
   dirty: boolean;
   /** "saved" runs for the acknowledgement; see useSaveState in SaveButton.tsx. */
   state: "idle" | "saving" | "saved";
+  /**
+   * The chip's word where the card is an act rather than a form: "Passwort
+   * ändern" names what happens (it ends every session), "Save" would not.
+   * Defaults to the usual "Save".
+   */
+  label?: string;
 }
 
 export interface CardPanelProps {
@@ -63,6 +92,10 @@ export interface CardPanelProps {
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   /** Turns on "Save appears on change" for a card that saves itself. */
   save?: CardSave;
+  /** The card folds: whether it is open and what a click on the title does. */
+  collapse?: { open: boolean; onToggle: () => void };
+  /** No padding in the body, for a list that runs across the full card width. */
+  flush?: boolean;
   /** Extra classes for the outer card (grid placement, width). */
   className?: string;
   /** Spacing of the body's children; "space-y-4" by default. */
@@ -107,6 +140,14 @@ function CheckIcon(): ReactNode {
   );
 }
 
+function ChevronIcon({ open }: { open: boolean }): ReactNode {
+  return (
+    <svg {...ICON_PROPS} strokeWidth={2.4} className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? "rotate-90" : ""}`}>
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+
 function SaveChip({ save }: { save: CardSave }): ReactNode {
   const { t } = useTranslations();
   // Typing during the acknowledgement brings "Save" back at once.
@@ -118,7 +159,7 @@ function SaveChip({ save }: { save: CardSave }): ReactNode {
         className={`${SAVE_CHIP_CLASS} border-primary-text text-primary-text-strong hover:bg-update-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60`}
       >
         <SaveIcon />
-        {t.common.save}
+        {save.label ?? t.common.save}
       </button>
     );
   }
@@ -145,6 +186,8 @@ export function CardPanel({
   as = "div",
   onSubmit,
   save,
+  collapse,
+  flush = false,
   className,
   bodyClassName = "space-y-4",
   clip = true,
@@ -153,12 +196,16 @@ export function CardPanel({
 }: CardPanelProps): ReactNode {
   const { t } = useTranslations();
   const titleId = useId();
+  const bodyId = useId();
   const Heading = level === 2 ? "h2" : "h3";
   const acknowledged = save?.state === "saved" && !save.dirty;
   // Inner radius = the card's 12 px minus its 1 px border.
   const outerClass = [CARD_PANEL_CLASS, clip ? "overflow-hidden" : "", className ?? ""].filter(Boolean).join(" ");
+  const folded = collapse ? !collapse.open : false;
   const bandClass = [
     CARD_BAND_LAYOUT_CLASS,
+    folded ? "" : "border-b",
+    save || actions ? CARD_BAND_TALL_CLASS : CARD_BAND_SHORT_CLASS,
     save?.dirty ? CARD_BAND_DIRTY_CLASS : CARD_BAND_TINT_CLASS,
     clip ? "" : "rounded-t-[11px]",
   ].filter(Boolean).join(" ");
@@ -171,14 +218,27 @@ export function CardPanel({
       <div className={bandClass} data-card-band="">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Heading id={titleId} className={titleClass}>
-            {title}
+            {collapse ? (
+              <button
+                type="button"
+                onClick={collapse.onToggle}
+                aria-expanded={collapse.open}
+                aria-controls={bodyId}
+                className="inline-flex items-center gap-2 text-left uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <ChevronIcon open={collapse.open} />
+                {title}
+              </button>
+            ) : (
+              title
+            )}
           </Heading>
           {status}
           {save ? <SaveChip save={save} /> : null}
         </div>
-        {actions ? <div className="-my-[6px] flex items-center">{actions}</div> : null}
+        {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
       </div>
-      <div className={`${CARD_BODY_CLASS} ${bodyClassName}`}>{children}</div>
+      <div id={bodyId} hidden={folded} className={`${flush ? "" : CARD_BODY_CLASS} ${bodyClassName}`}>{children}</div>
       {save ? <span aria-live="polite" className="sr-only">{liveMessage}</span> : null}
     </>
   );

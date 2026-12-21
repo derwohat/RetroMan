@@ -49,7 +49,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
     return (
       <th
         onClick={sortable && sk ? () => toggleSort(sk) : undefined}
-        className={`px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground whitespace-nowrap select-none ${sortable ? "cursor-pointer hover:text-foreground" : ""} ${active ? "text-primary-text-strong" : ""}`}
+        className={`h-[34px] px-3 py-0 text-left text-[10px] uppercase tracking-wider text-muted-foreground whitespace-nowrap select-none ${sortable ? "cursor-pointer hover:text-foreground" : ""} ${active ? "text-primary-text-strong" : ""}`}
       >
         {label}
         {active && <span className="ml-1">{sortAsc ? "↑" : "↓"}</span>}
@@ -64,9 +64,9 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
   return (
     <div className="table-cards overflow-x-auto rounded-xl border border-l-[3px] border-border border-l-primary bg-card shadow-sm">
       <table className="w-full min-w-[600px] text-sm">
-        <thead className="border-b border-border bg-sidebar">
+        <thead className="border-b border-primary bg-sidebar">
             <tr>
-              <th className="w-10 px-3 py-2" />
+              <th className="h-[34px] w-10 px-3 py-0" />
               <Th label="Titel"      sortable sk="title" />
               <Th label="Jahr"       sortable sk="year" />
               <Th label="Zustand"    sortable sk="condition" />
@@ -82,7 +82,7 @@ export function TableView({ items, categoryIcon, visibleTags, fields, chipGroups
               return (
                 <tr
                   key={item.id}
-                  className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"} ${item.collectionStatus === "SOLD" ? "opacity-60" : ""}`}
+                  className={`border-b border-border/60 last:border-0 hover:bg-muted/30 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"} ${item.collectionStatus === "SOLD" ? "opacity-60" : ""}`}
                 >
                   {/* Thumbnail */}
                   <td className="px-3 py-2" data-card-media>

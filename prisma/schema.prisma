@@ -181,6 +181,12 @@ model AppSettings {
   // that are already open, which are exactly the ones it is meant for.
   sessionIdleMinutes   Int   @default(60)
   sessionAbsoluteHours Int   @default(12)
+  // "Verwenden" switch of the mail route (Codebook "Benachrichtigungskanäle",
+  // Harmonisierung 21.12.2026). Separate from "set up": the server details
+  // come from the environment, this only says whether the app may send. Off
+  // keeps everything as it is and sends nothing. On by default, so a route
+  // that was already set up keeps working after the upgrade.
+  mailEnabled          Boolean @default(true)
   updatedAt         DateTime @updatedAt
 }
 

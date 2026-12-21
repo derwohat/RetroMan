@@ -6,7 +6,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  ADMIN_SETTINGS_TABS,
   ITEM_TABS,
   MAX_CARDS_PER_TAB,
   PROFILE_TABS,
@@ -18,7 +17,6 @@ import {
 const PAGES = {
   item: ITEM_TABS,
   stats: STATS_TABS,
-  adminSettings: ADMIN_SETTINGS_TABS,
   profile: PROFILE_TABS,
 };
 
@@ -68,7 +66,6 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const pageSources = {
   item: [read("../../app/(app)/collection/[collectionId]/[itemId]/page.tsx"), "ITEM_TABS"],
   stats: [read("../../app/(app)/stats/page.tsx"), "STATS_TABS"],
-  adminSettings: [read("../../app/(app)/admin/settings/page.tsx"), "ADMIN_SETTINGS_TABS"],
   profile: [read("../../app/(app)/profile/page.tsx"), "PROFILE_TABS"],
 };
 

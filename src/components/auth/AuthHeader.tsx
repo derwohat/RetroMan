@@ -62,7 +62,7 @@ export function AuthCard({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AuthGrooves />
-      <div className="relative z-10 w-full max-w-sm space-y-5 rounded-xl border border-border bg-card p-6 shadow-xl">
+      <div className="relative z-10 w-full max-w-[360px] space-y-5 rounded-xl border border-border bg-card p-6 shadow-xl">
         {children}
       </div>
     </>

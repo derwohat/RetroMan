@@ -112,6 +112,12 @@ jobs:
       - name: Test page tabs
         run: node --test src/lib/tabs/pageTabs.test.mjs
 
+      # Man-Suite harmonisation of 21.12.2026: settings as a submenu, the
+      # mail route as a foldable card with its "verwenden" switch (off sends
+      # nothing), the sign-in card, bands, tables and toolbar.
+      - name: Test harmonisation guards
+        run: node --test src/lib/harmonisierung.test.mjs
+
       - name: Validate Prisma schema
         run: npx prisma validate
         env:

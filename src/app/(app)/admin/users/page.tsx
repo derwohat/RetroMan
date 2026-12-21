@@ -3,6 +3,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "@/components/LanguageProvider";
 import { BreakAtDots } from "@/components/ui/BreakAtDots";
+import {
+  BAND_BUTTON_PRIMARY_CLASS,
+  CARD_BAND_LAYOUT_CLASS,
+  CARD_BAND_TALL_CLASS,
+  CARD_BAND_TINT_CLASS,
+  CARD_TITLE_CLASS,
+} from "@/components/ui/CardPanel";
 import { DangerZone } from "@/components/ui/DangerZone";
 import { FormDialog, NoticeDialog } from "@/components/ui/FormDialog";
 import { errorText } from "@/lib/api/errorText";
@@ -305,21 +312,6 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">
-            {t.adminUsers.title}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{users.length} {t.adminUsers.countLabel}</p>
-        </div>
-        <button
-          onClick={() => { setForm(EMPTY_FORM); setFormError(""); setShowCreate(true); }}
-          className="flex items-center gap-2 retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider transition hover:opacity-90"
-        >
-          {t.adminUsers.newUser}
-        </button>
-      </div>
-
       {/* Never-logged-in banner */}
       {neverLoggedInCount > 0 && (
         <div className="flex items-center gap-2 rounded-r-lg border-l-[3px] border-status-warn bg-status-warn/8 px-4 py-3">
@@ -338,12 +330,32 @@ export default function AdminUsersPage() {
           <p className="text-sm text-muted-foreground">{t.adminUsers.empty}</p>
         </div>
       ) : (
-        <div className="table-cards overflow-x-auto rounded-xl border border-l-[3px] border-border border-l-primary bg-card shadow-sm">
+        // "Die Tabelle ist die Karte" (Codebook "Tabellen-Panel mit Markenkante",
+        // Harmonisierung 21.12.2026): one frame, one 3 px edge, the title and the
+        // action in the band of the panel. On a phone the panel dissolves into
+        // one card per row and the band stands alone above them.
+        <div className="space-y-3 md:space-y-0 md:overflow-hidden md:rounded-xl md:border md:border-l-[3px] md:border-border md:border-l-primary md:bg-card md:shadow-sm">
+          <div className={`${CARD_BAND_LAYOUT_CLASS} ${CARD_BAND_TALL_CLASS} ${CARD_BAND_TINT_CLASS} rounded-xl border md:rounded-none md:border-0 md:border-b`} data-card-band="">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <h2 className={CARD_TITLE_CLASS}>{t.adminUsers.title}</h2>
+              <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] text-muted-foreground tabular-nums">
+                {users.length} {t.adminUsers.countLabel}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setForm(EMPTY_FORM); setFormError(""); setShowCreate(true); }}
+              className={BAND_BUTTON_PRIMARY_CLASS}
+            >
+              {t.adminUsers.newUser}
+            </button>
+          </div>
+        <div className="table-cards overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-sidebar">
+            <thead className="border-b border-primary bg-sidebar">
               <tr>
                 {[t.adminUsers.colName, t.adminUsers.colEmail, t.adminUsers.colRole, t.adminUsers.colStatus, t.adminUsers.colMfa, t.adminUsers.colLastLogin, t.adminUsers.colActions].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                  <th key={h} className="h-[34px] px-4 py-0 text-left text-xs uppercase tracking-wider text-muted-foreground">
                     {h}
                   </th>
                 ))}
@@ -494,6 +506,7 @@ export default function AdminUsersPage() {
               ))}
             </tbody>
           </table>
+        </div>
         </div>
       )}
 

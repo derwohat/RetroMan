@@ -80,14 +80,14 @@ export function CollectionRegionButton({ collectionId }: { collectionId: string 
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         title={t.region.popoverTitle}
-        className={`h-9 flex items-center gap-1.5 rounded-md border px-3 text-xs transition ${open ? "border-primary text-primary-text-strong" : "border-border text-muted-foreground hover:border-primary hover:text-primary-text-strong"}`}
+        className={`h-[32px] flex items-center gap-1.5 rounded-md border px-3 text-xs transition ${open ? "border-primary text-primary-text-strong" : "border-border text-muted-foreground hover:border-primary hover:text-primary-text-strong"}`}
       >
         <span>{t.region.title}</span>
         <span className="font-semibold text-foreground">{state.effective}</span>
         <span aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-20 w-60 rounded-lg border border-border bg-card shadow-xl p-3 space-y-1">
+        <div className="absolute right-0 top-9 z-20 w-60 rounded-lg border border-border bg-card shadow-xl p-3 space-y-1">
           <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">{t.region.popoverTitle}</p>
           {options.map((o) => (
             <label key={o.value || "profile"} className="flex cursor-pointer items-center gap-2 py-1">

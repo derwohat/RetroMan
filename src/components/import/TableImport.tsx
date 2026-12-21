@@ -406,8 +406,7 @@ export function TableImport(): ReactNode {
     return (
       <div className="space-y-6">
         {header}
-        <div className="space-y-3 rounded-xl border border-border bg-card p-6">
-          <h3 className="text-sm font-medium text-foreground">{ti.doneTitle}</h3>
+        <CardPanel as="section" title={ti.doneTitle} level={3} bodyClassName="space-y-3">
           <ul className="space-y-1 text-sm text-foreground">
             <li>{done.created === 1 ? ti.doneCreatedOne : fill(ti.doneCreated, { n: done.created })}</li>
             {done.skippedDuplicates > 0 && <li>{fill(ti.doneSkipped, { n: done.skippedDuplicates })}</li>}
@@ -421,7 +420,7 @@ export function TableImport(): ReactNode {
             ))}
             <button type="button" className={secondaryBtn} onClick={startOver}>{ti.doneAgain}</button>
           </div>
-        </div>
+        </CardPanel>
       </div>
     );
   }
@@ -661,17 +660,17 @@ export function TableImport(): ReactNode {
           {ti.onlyProblems}
         </label>
 
-        <div className="max-h-[640px] overflow-auto rounded-lg border border-border">
+        <div className="max-h-[640px] overflow-auto rounded-lg border border-l-[3px] border-border border-l-primary">
           <table className="w-full border-collapse text-xs">
             <thead>
               <tr>
-                <th className="sticky top-0 z-10 w-8 bg-muted px-2 py-1.5" />
-                <th className="sticky top-0 z-10 min-w-[16rem] bg-muted px-2 py-1.5 text-left font-medium text-muted-foreground">{ti.colStatus}</th>
-                <th className="sticky top-0 z-10 bg-muted px-2 py-1.5 text-left font-medium text-muted-foreground">{ti.colLine}</th>
+                <th className="sticky top-0 z-10 h-[34px] w-8 border-b border-primary bg-sidebar px-2 py-0" />
+                <th className="sticky top-0 z-10 h-[34px] min-w-[16rem] border-b border-primary bg-sidebar px-2 py-0 text-left font-medium text-muted-foreground">{ti.colStatus}</th>
+                <th className="sticky top-0 z-10 h-[34px] border-b border-primary bg-sidebar px-2 py-0 text-left font-medium text-muted-foreground">{ti.colLine}</th>
                 {mappedColumns.map((i) => {
                   const tg = targets[i];
                   const label = tg.kind === "fixed" ? ti.fixed[tg.key] : tg.kind === "none" ? "" : tg.name;
-                  return <th key={i} className="sticky top-0 z-10 whitespace-nowrap bg-muted px-2 py-1.5 text-left font-medium text-muted-foreground">{label}{tg.kind === "new" && <span className="ml-1 text-[10px] font-normal text-primary-text">{ti.statusNew}</span>}</th>;
+                  return <th key={i} className="sticky top-0 z-10 h-[34px] whitespace-nowrap border-b border-primary bg-sidebar px-2 py-0 text-left font-medium text-muted-foreground">{label}{tg.kind === "new" && <span className="ml-1 text-[10px] font-normal text-primary-text">{ti.statusNew}</span>}</th>;
                 })}
               </tr>
             </thead>

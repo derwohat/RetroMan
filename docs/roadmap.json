@@ -22,7 +22,7 @@
     },
     "footer": "Quelle: die Planung im Projekt (docs/Roadmap.md), der ursprüngliche Bauplan vom Juni 2026 (PLAN.md, im Projektverlauf), die Neuerungen in der App (src/data/changelog.ts) und die veröffentlichten Versionen (Git-Tags)."
   },
-  "asOf": "2026-12-18",
+  "asOf": "2026-12-21",
   "items": [
     {
       "phase": "Grundbau",
@@ -606,6 +606,21 @@
         "type": "added",
         "date": "2026-12-18"
       }
+    },
+    {
+      "phase": "Geplant",
+      "version": "1.24",
+      "kind": "milestone",
+      "status": "done",
+      "short": "Oberfläche nach dem Man-Suite-Standard, Schalter „verwenden“ beim Mailversand",
+      "long": "Karten, Tabellen, Werkzeugleisten und Anmeldeseite sehen jetzt aus wie in den anderen Man-Suite-Apps, und alle Seiten sind gleich breit. Die Einstellungen sind ein Untermenü, Benachrichtigungen und Darstellung haben feste Plätze. Der Mailversand lässt sich mit einem Schalter „verwenden“ ausschalten, ohne die Einrichtung zu verlieren.",
+      "date": "2026-12-21",
+      "source": "docs/Roadmap.md 1.24 (Harmonisierung, entschieden am 21.12.2026); Version 1.24.0, src/components/ui/CardPanel.tsx, src/components/admin/MailProbe.tsx",
+      "change": {
+        "type": "added",
+        "date": "2026-12-21"
+      }
     }
   ]
 }
+

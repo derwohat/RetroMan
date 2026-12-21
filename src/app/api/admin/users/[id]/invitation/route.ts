@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
 import { prisma } from "@/lib/db/prisma";
-import { mailIsConfigured } from "@/lib/mailer";
+import { mailIsUsable } from "@/lib/mailer";
 import { sendInvitation } from "@/lib/invitation";
 import { INVITE_TTL_MS } from "@/lib/passwordReset";
 import { rateLimit } from "@/lib/rateLimit";
@@ -52,7 +52,7 @@ export async function POST(
   }
   // Without a mail server there is nothing to send; the list offers the
   // one-time password instead, and says why.
-  if (!mailIsConfigured()) {
+  if (!(await mailIsUsable())) {
     return NextResponse.json({ error: "MailNotConfigured" }, { status: 409 });
   }
 

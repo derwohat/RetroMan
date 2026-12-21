@@ -12,7 +12,7 @@ import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { useTranslations } from "@/components/LanguageProvider";
 import { DangerZone } from "@/components/ui/DangerZone";
 import { DateField } from "@/components/ui/DateField";
-import { CardPanel } from "@/components/ui/CardPanel";
+import { BAND_BUTTON_OUTLINE_CLASS, CardPanel } from "@/components/ui/CardPanel";
 import { TabBar } from "@/components/ui/TabBar";
 import { useTabParam } from "@/hooks/useTabParam";
 import { ITEM_TABS } from "@/lib/tabs/pageTabs";
@@ -1190,7 +1190,7 @@ export default function ItemDetailPage() {
             bodyClassName="space-y-3"
             actions={
               !gradingEdit && (
-                <button onClick={openGradingEdit} className="text-[10px] text-foreground underline-offset-2 hover:underline">
+                <button onClick={openGradingEdit} className={BAND_BUTTON_OUTLINE_CLASS}>
                   {item.grading ? t.common.edit : t.collection.add}
                 </button>
               )
@@ -1437,13 +1437,12 @@ export default function ItemDetailPage() {
             </div>
           </CardPanel>
 
-          <div className="rounded-xl border border-destructive/20 bg-card p-5 space-y-3">
-            <h3 className="font-heading text-[10px] text-destructive-text uppercase tracking-widest">{t.common.dangerZone}</h3>
+          <CardPanel title={t.common.dangerZone} bodyClassName="space-y-3">
             <p className="text-xs text-muted-foreground">{t.item.deleteTitle}</p>
             <button onClick={() => setConfirmDel(true)} className="rounded-md border border-destructive/40 px-3 py-1.5 text-xs text-destructive-text hover:bg-destructive/10 transition">
               {t.item.deleteButton}
             </button>
-          </div>
+          </CardPanel>
         </div>
       )}
 

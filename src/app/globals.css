@@ -1026,10 +1026,12 @@ input[type="checkbox"]:checked {
      Speichern erscheint bei Änderung", rule 6): the 44 px floor above would lift
      the 37 px band. The thumb gets an invisible 44 px area instead, moved
      DOWNWARD because the card is overflow-hidden and would cut the upper half. */
-  .save-chip {
+  .save-chip,
+  .band-btn {
     min-height: 0;
   }
-  .save-chip::after {
+  .save-chip::after,
+  .band-btn::after {
     content: "";
     position: absolute;
     left: -4px;
@@ -1173,4 +1175,22 @@ input[type="checkbox"]:checked {
     animation: none;
     opacity: calc(var(--groove-peak) * 0.45);
   }
+}
+
+/* Autofill keeps the field's own tone (Codebook "Karte mit Kopfband: Speichern
+   erscheint bei Änderung", rule 4, Harmonisierung 21.12.2026): the browser's
+   yellow or pale blue is painted over with the neutral field colour, the text
+   stays in the text colour. The inset shadow is the only lever the browser
+   leaves; the long transition keeps it from re-tinting the field afterwards.
+   Applies to every field, the sign-in card included. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--muted) inset;
+  box-shadow: 0 0 0 1000px var(--muted) inset;
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition: background-color 600000s ease-out 0s;
 }

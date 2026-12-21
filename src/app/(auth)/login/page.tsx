@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
-import { mailIsConfigured } from "@/lib/mailer";
+import { mailIsUsable } from "@/lib/mailer";
 import LoginForm from "./LoginForm";
 
 export default async function LoginPage({
@@ -20,7 +20,7 @@ export default async function LoginPage({
   // link pointing there would be a dead end.
   return (
     <LoginForm
-      canResetPassword={mailIsConfigured()}
+      canResetPassword={await mailIsUsable()}
       passwordWasReset={reset === "done" || pwchanged === "1"}
     />
   );

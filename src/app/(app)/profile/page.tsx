@@ -31,7 +31,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
+    <div className="max-w-xl space-y-1.5">
       <label className="text-xs text-muted-foreground uppercase tracking-wider">{label}</label>
       {children}
       {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
@@ -60,6 +60,7 @@ export default function ProfilePage() {
   const [pwSaving, setPwSaving] = useState(false);
   const [pwMsg, setPwMsg] = useState("");
   const [pwError, setPwError] = useState("");
+  const pwDirty = pwCurrent !== "" || pwNew !== "" || pwConfirm !== "";
 
   const [mfaQr, setMfaQr] = useState<string | null>(null);
   const [mfaToken, setMfaToken] = useState("");
@@ -68,9 +69,6 @@ export default function ProfilePage() {
   const [mfaError, setMfaError] = useState("");
   const [mfaDisableToken, setMfaDisableToken] = useState("");
   const [showDisable, setShowDisable] = useState(false);
-
-  const [colorTheme, setColorTheme] = useState<"retro80s" | "retro90s" | "modern">("retro80s");
-  const [isDark, setIsDark] = useState(true);
 
   const [importing, setImporting] = useState(false);
   const [importMsg, setImportMsg] = useState("");
@@ -97,22 +95,7 @@ export default function ProfilePage() {
       .then((d: Profile | null) => {
         if (d) applyProfile(d);
       });
-    const storedTheme = localStorage.getItem("colorTheme") as "retro80s" | "retro90s" | "modern" | null;
-    if (storedTheme) setColorTheme(storedTheme);
-    setIsDark(localStorage.getItem("theme") !== "light");
   }, [applyProfile]);
-
-  function applyColorTheme(theme: "retro80s" | "retro90s" | "modern") {
-    setColorTheme(theme);
-    localStorage.setItem("colorTheme", theme);
-    document.documentElement.setAttribute("data-theme", theme);
-  }
-
-  function applyDarkMode(dark: boolean) {
-    setIsDark(dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
-    document.documentElement.classList.toggle("dark", dark);
-  }
 
   async function handleSave(e: FormEvent) {
     e.preventDefault();
@@ -255,8 +238,11 @@ export default function ProfilePage() {
     { id: "tags",       label: t.profile.tabTags },
   ];
 
+  // One outer edge for the header, the tab bar and the cards (Codebook "Gleiche
+  // Außenkante je Seite", Harmonisierung 21.12.2026): the page is 2xl wide as a
+  // whole, like every other settings page, the cards run full, only the fields keep their own maximum.
   return (
-    <div className="space-y-6">
+    <div className="max-w-2xl space-y-6">
       {/* Header */}
       <div>
         <h2 className="font-heading text-xs text-primary-text-strong neon-glow uppercase tracking-widest">{t.profile.title}</h2>
@@ -269,7 +255,7 @@ export default function ProfilePage() {
 
       {/* ── PROFIL TAB ── */}
       {activeTab === "profil" && (
-        <div className="max-w-xl space-y-8">
+        <div className="space-y-8">
           {/* The card is the form: the chip in the band is a real submit, so the
               browser checks `required` first. It appears only while something is
               unsaved (Codebook "Karte mit Kopfband: Speichern erscheint bei
@@ -283,7 +269,7 @@ export default function ProfilePage() {
           >
             {saveError && <p role="alert" className="text-xs text-destructive-text">{saveError}</p>}
             <Field label={t.profile.name}>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="retro-field w-full" required />
+              <input type="text" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} className="retro-field w-full" required />
             </Field>
             <Field label={t.profile.email} hint={t.profile.emailHint}>
               <input type="email" value={profile?.email ?? ""} disabled className="retro-field w-full opacity-50 cursor-not-allowed" />
@@ -303,42 +289,12 @@ export default function ProfilePage() {
               </select>
             </Field>
           </CardPanel>
-
-          <Section title={t.profile.appearance}>
-            <p className="text-xs text-muted-foreground">{t.profile.appearanceHint}</p>
-            <div className="grid grid-cols-3 gap-3">
-              {([
-                { id: "retro80s", label: t.profile.themeRetro80s, hint: t.profile.themeRetro80sHint, swatches: ["#0d0b1e", "#ff2d95", "#00f5d4", "#161429"] },
-                { id: "retro90s", label: t.profile.themeRetro90s, hint: t.profile.themeRetro90sHint, swatches: ["#0e0e0e", "#e94560", "#f5a623", "#1a1a1a"] },
-                { id: "modern",   label: t.profile.themeModern,   hint: t.profile.themeModernHint,   swatches: ["#0f172a", "#6366f1", "#06b6d4", "#1e293b"] },
-              ] as const).map((th) => (
-                <button key={th.id} onClick={() => applyColorTheme(th.id)}
-                  className={`rounded-lg border-2 p-3 text-left transition ${colorTheme === th.id ? "border-primary" : "border-border hover:border-primary/50"}`}>
-                  <div className="flex gap-1 mb-2">
-                    {th.swatches.map((c, i) => <div key={i} className="h-4 flex-1 rounded" style={{ background: c }} />)}
-                  </div>
-                  <p className="text-xs font-medium text-foreground">{th.label}</p>
-                  <p className="text-[10px] text-muted-foreground">{th.hint}</p>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <button onClick={() => applyDarkMode(true)}
-                className={`rounded-md border px-3 py-1.5 text-xs transition ${isDark ? "border-primary bg-primary/10 text-primary-text" : "border-border text-muted-foreground hover:border-primary/50"}`}>
-                {t.profile.darkMode}
-              </button>
-              <button onClick={() => applyDarkMode(false)}
-                className={`rounded-md border px-3 py-1.5 text-xs transition ${!isDark ? "border-primary bg-primary/10 text-primary-text" : "border-border text-muted-foreground hover:border-primary/50"}`}>
-                {t.profile.lightMode}
-              </button>
-            </div>
-          </Section>
         </div>
       )}
 
       {/* ── DATEN TAB ── */}
       {activeTab === "daten" && (
-        <div className="max-w-xl space-y-8">
+        <div className="space-y-8">
           <Section title={t.profile.exportTitle}>
             <div className="space-y-4">
               <div>
@@ -415,30 +371,32 @@ export default function ProfilePage() {
 
       {/* ── SICHERHEIT TAB ── */}
       {activeTab === "sicherheit" && (
-        <div className="max-w-xl space-y-8">
-          <Section title={t.profile.changePassword}>
-            <form onSubmit={handlePasswordChange} className="space-y-4">
-              {([t.profile.currentPassword, t.profile.newPassword, t.profile.confirmPassword] as const).map((label, i) => {
-                const val = [pwCurrent, pwNew, pwConfirm][i];
-                const setter = [setPwCurrent, setPwNew, setPwConfirm][i];
-                // Only "new-password" makes iOS offer a strong password and keep it
-                // afterwards; on the current one it would offer to overwrite it.
-                const complete = i === 0 ? "current-password" : "new-password";
-                return (
-                  <Field key={label} label={label}>
-                    <input type="password" autoComplete={complete} value={val} onChange={(e) => setter(e.target.value)} className="retro-field w-full" required />
-                  </Field>
-                );
-              })}
-              {pwError && <p className="text-xs text-destructive-text">{pwError}</p>}
-              <div className="flex items-center gap-3">
-                <button type="submit" disabled={pwSaving} className="retro-btn rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition">
-                  {pwSaving ? t.profile.changingPassword : t.profile.changePasswordBtn}
-                </button>
-                {pwMsg && <span className="text-xs text-status-ok-text">{pwMsg}</span>}
-              </div>
-            </form>
-          </Section>
+        <div className="space-y-8">
+          {/* One card, one form, one chip: it appears as soon as a field is
+              filled (Codebook "Speichern erscheint bei Änderung"; the changed
+              state of this card is "a field is not empty", no password is ever
+              kept as a comparison state). */}
+          <CardPanel
+            title={t.profile.changePassword}
+            level={3}
+            bodyClassName="space-y-4"
+            onSubmit={handlePasswordChange}
+            save={{ dirty: pwDirty, state: pwSaving ? "saving" : "idle", label: t.profile.changePasswordBtn }}
+          >
+            {([t.profile.currentPassword, t.profile.newPassword, t.profile.confirmPassword] as const).map((label, i) => {
+              const val = [pwCurrent, pwNew, pwConfirm][i];
+              const setter = [setPwCurrent, setPwNew, setPwConfirm][i];
+              return (
+                <Field key={label} label={label}>
+                  {/* "new-password" on all three: a password manager must not fill
+                      the card, or it would offer to save before anyone typed. */}
+                  <input type="password" autoComplete="new-password" value={val} onChange={(e) => setter(e.target.value)} className="retro-field w-full" required />
+                </Field>
+              );
+            })}
+            {pwError && <p role="alert" className="text-xs text-destructive-text">{pwError}</p>}
+            {pwMsg && <p role="status" className="text-xs text-status-ok-text">{pwMsg}</p>}
+          </CardPanel>
 
           <Section title={t.profile.mfaTitle}>
             <p className="text-xs text-muted-foreground">
@@ -494,9 +452,7 @@ export default function ProfilePage() {
 
       {/* ── TAGS TAB ── */}
       {activeTab === "tags" && (
-        <div className="max-w-3xl">
-          <TagsTab />
-        </div>
+        <TagsTab />
       )}
     </div>
   );
@@ -526,8 +482,7 @@ function AccountDeleteSection({ onDeleted }: { onDeleted: () => void }) {
   }
 
   return (
-    <div className="rounded-xl border border-destructive/30 bg-card p-6 space-y-3">
-      <h3 className="text-sm font-medium text-destructive-text">{t.profile.deleteAccountTitle}</h3>
+    <CardPanel title={t.profile.deleteAccountTitle} level={3} bodyClassName="space-y-3">
       <p className="text-xs text-muted-foreground">{t.profile.deleteAccountHint}</p>
       {step === "idle" && (
         <button onClick={() => setStep("confirm")}
@@ -553,6 +508,6 @@ function AccountDeleteSection({ onDeleted }: { onDeleted: () => void }) {
           </div>
         </form>
       )}
-    </div>
+    </CardPanel>
   );
 }

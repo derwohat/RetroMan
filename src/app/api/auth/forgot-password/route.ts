@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { rateLimit } from "@/lib/rateLimit";
 import { clientAddress } from "@/lib/clientAddress";
 import { createResetToken } from "@/lib/passwordReset";
-import { appBaseUrl, mailIsConfigured, sendMail } from "@/lib/mailer";
+import { appBaseUrl, mailIsUsable, sendMail } from "@/lib/mailer";
 import {
   htmlText,
   renderMailHtml,
@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   // registered users. Man-Suite Codebook docs/security.md, Baustein 1.
   const done = NextResponse.json({ done: true });
 
-  if (!email || !mailIsConfigured()) return done;
+  if (!email || !(await mailIsUsable())) return done;
 
   const user = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" }, deletedAt: null },

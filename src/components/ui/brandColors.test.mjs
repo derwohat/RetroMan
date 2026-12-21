@@ -180,12 +180,19 @@ test("CardPanel builds the Hauch band from the brand tokens and titles in the te
   const source = readFileSync(join(ROOT, "src/components/ui/CardPanel.tsx"), "utf8");
   // 1 px line at 35 %, tint at 45 %, no tint under the line, 8 px padding.
   assert.match(source, /CARD_BAND_TINT_CLASS = "border-brand-edge\/35 bg-brand-soft\/45"/);
-  assert.match(source, /CARD_BAND_LAYOUT_CLASS =[\s\S]*?border-b bg-clip-padding px-5 py-\[8px\]/);
+  assert.match(source, /CARD_BAND_LAYOUT_CLASS =[\s\S]*?bg-clip-padding px-5 py-\[8px\]/);
+  // The line under the band belongs to an open card; a folded one is only its band.
+  assert.match(source, /folded \? "" : "border-b"/);
   assert.doesNotMatch(source, /border-b-2/, "the 2 px line is the old Fassung F");
   // Pixel title kept (deliberate deviation), on the standard's 20 px line.
   assert.match(source, /CARD_TITLE_CLASS =[\s\S]*?font-heading text-xs leading-\[20px\][\s\S]*?text-foreground"/);
-  // The action reaches into the padding, so the band stays 37 px with a button.
-  assert.match(source, /-my-\[6px\] flex items-center/);
+  // Harmonisierung 21.12.2026: 46 px with an action or the chip, 37 px without;
+  // the action sits with air in the band, no negative margin any more.
+  assert.match(source, /CARD_BAND_TALL_CLASS = "min-h-\[46px\]"/);
+  assert.match(source, /CARD_BAND_SHORT_CLASS = "min-h-\[37px\]"/);
+  assert.match(source, /save \|\| actions \? CARD_BAND_TALL_CLASS : CARD_BAND_SHORT_CLASS/);
+  assert.match(source, /<div className="flex items-center gap-2">\{actions\}<\/div>/);
+  assert.doesNotMatch(source, /-my-\[/, "no negative margin in the band");
   // px, not rem: the font-size setting would otherwise change the band height.
   assert.doesNotMatch(source.match(/CARD_BAND_LAYOUT_CLASS =[^;]*;/)?.[0] ?? "", /\bpy-2\b/);
   // The amber band and the chip, behind the title, a real submit in a real form.
@@ -197,10 +204,10 @@ test("CardPanel builds the Hauch band from the brand tokens and titles in the te
 
 test("the chip keeps 28 px on touch screens and gets a 44 px tap area moved downward", () => {
   const coarse = CSS.slice(CSS.indexOf("@media (pointer: coarse) {\n  button,"));
-  assert.match(coarse, /\.save-chip \{\s*min-height: 0;/);
-  assert.match(coarse, /\.save-chip::after \{[^}]*top: -3px;[^}]*height: 44px;/);
+  assert.match(coarse, /\.save-chip,\s*\.band-btn \{\s*min-height: 0;/);
+  assert.match(coarse, /\.save-chip::after,\s*\.band-btn::after \{[^}]*top: -3px;[^}]*height: 44px;/);
   const source = readFileSync(join(ROOT, "src/components/ui/CardPanel.tsx"), "utf8");
-  assert.match(source, /SAVE_CHIP_CLASS =[\s\S]*?\bsave-chip relative -my-\[4px\] -ml-\[4px\] inline-flex h-\[28px\]/);
+  assert.match(source, /SAVE_CHIP_CLASS =[\s\S]*?\bsave-chip relative inline-flex h-\[28px\]/);
 });
 
 test("the receipt turns the title green once, and stands green under reduced motion", () => {

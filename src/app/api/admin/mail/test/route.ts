@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { authBypassEnabled } from "@/lib/auth/devBypass";
-import { mailIsConfigured, sendMail } from "@/lib/mailer";
+import { mailIsConfigured, mailIsEnabled, sendMail } from "@/lib/mailer";
 import { renderMailHtml, renderMailText, type MailContent } from "@/lib/mail/layout";
 import { rateLimit } from "@/lib/rateLimit";
 
@@ -55,6 +55,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   // button; this is the same answer for anyone calling the endpoint directly.
   if (!mailIsConfigured()) {
     return NextResponse.json({ error: "NotConfigured" }, { status: 409 });
+  }
+  // Switched off ("verwenden"): the route sends nothing, a test included.
+  if (!(await mailIsEnabled())) {
+    return NextResponse.json({ error: "Disabled" }, { status: 409 });
   }
 
   const limit = rateLimit(`mail:test:${adminId}`, TEST_LIMIT, TEST_WINDOW_MS);

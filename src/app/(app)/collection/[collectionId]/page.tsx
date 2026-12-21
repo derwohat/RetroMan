@@ -171,8 +171,8 @@ export default function CollectionPage() {
         <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
           {/* Size slider — only for grid views */}
           {SLIDER_VIEWS.includes(activeView) && (
-            <div className="flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-muted px-2">
-              <button onClick={() => handleSizeChange(Math.max(1, sizeLevel - 1))} className="tap-target grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Kleiner">
+            <div className="flex h-[32px] items-center gap-1.5 rounded-md border border-border bg-muted px-2">
+              <button onClick={() => handleSizeChange(Math.max(1, sizeLevel - 1))} className="tap-target grid h-[30px] w-[30px] shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Kleiner">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
                 </svg>
@@ -186,7 +186,7 @@ export default function CollectionPage() {
                 onChange={(e) => handleSizeChange(Number(e.target.value))}
                 className="w-16 h-1 accent-primary cursor-pointer"
               />
-              <button onClick={() => handleSizeChange(Math.min(5, sizeLevel + 1))} className="tap-target grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Größer">
+              <button onClick={() => handleSizeChange(Math.min(5, sizeLevel + 1))} className="tap-target grid h-[30px] w-[30px] shrink-0 place-items-center text-muted-foreground hover:text-foreground transition" title="Größer">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/>
                 </svg>
@@ -195,17 +195,22 @@ export default function CollectionPage() {
           )}
 
           {/* View switcher */}
-          <div className="flex min-h-9 items-center gap-0.5 rounded-md border border-border bg-muted px-1">
+          {/* All heights in px, not rem: the font-size setting changes the root size.
+              Segment of 32 px with the brand "Hauch" as its surface and a 1 px line; the
+              active entry is white with a 1 px brand edge and brand text (Codebook
+              "Reiter-Leiste", Harmonisierung 21.12.2026). The segment changes the
+              view of the same data, a tab changes the content: hence two looks. */}
+          <div className="flex h-[32px] items-center gap-0.5 rounded-md border border-brand-edge/35 bg-brand-soft/45 p-px">
             {availableViews.map((view) => (
               <button
                 key={view}
                 title={t.views[view]}
                 onClick={() => handleViewChange(view)}
-                className={`tap-target flex items-center justify-center w-8 h-7 rounded text-sm transition ${
+                className={`tap-target flex items-center justify-center w-8 h-[28px] rounded text-sm transition ${
                   // Same look as the active tab in the profile (Codebook "Reiter-Leiste"): the tinted brand
                   // surface with a 1px brand edge inside, not a filled brand block. Height stays 36px so it
                   // lines up with the other controls in this row.
-                  activeView === view ? "bg-primary/10 text-primary-text-strong ring-1 ring-inset ring-primary/55" : "text-muted-foreground hover:text-foreground"
+                  activeView === view ? "bg-card text-primary-text-strong ring-1 ring-inset ring-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {VIEW_ICONS[view]}
@@ -215,7 +220,7 @@ export default function CollectionPage() {
 
           {/* Sold entries are hidden by default (1.19); only offered where there are some. */}
           {soldCount > 0 && activeTab === "own" && (
-            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-muted px-3 text-xs text-foreground">
+            <label className="flex h-[32px] cursor-pointer items-center gap-2 rounded-md border border-border bg-muted px-3 text-xs text-foreground">
               <input type="checkbox" checked={showSold} onChange={(e) => handleShowSold(e.target.checked)} className="accent-primary" />
               {t.collection.showSold} ({soldCount})
             </label>
@@ -230,7 +235,7 @@ export default function CollectionPage() {
               <button
                 onClick={() => setShowTagPanel((p) => !p)}
                 title={t.collection.visibleFields}
-                className={`h-9 flex items-center gap-1.5 rounded-md border px-3 text-xs transition ${showTagPanel ? "border-primary text-primary-text-strong" : "border-border text-muted-foreground hover:border-primary hover:text-primary-text-strong"}`}
+                className={`h-[32px] flex items-center gap-1.5 rounded-md border px-3 text-xs transition ${showTagPanel ? "border-primary text-primary-text-strong" : "border-border text-muted-foreground hover:border-primary hover:text-primary-text-strong"}`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
@@ -241,7 +246,7 @@ export default function CollectionPage() {
                 )}
               </button>
               {showTagPanel && (
-                <div className="absolute right-0 top-10 z-20 w-56 rounded-lg border border-border bg-card shadow-xl p-3 space-y-2">
+                <div className="absolute right-0 top-9 z-20 w-56 rounded-lg border border-border bg-card shadow-xl p-3 space-y-2">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t.collection.showAsChip}</p>
                   {collection?.fields.map((field) => (
                     <label key={field.fieldKey} className="flex items-center gap-2 cursor-pointer">
@@ -257,7 +262,7 @@ export default function CollectionPage() {
           {/* Add button */}
           <button
             onClick={() => setShowForm(true)}
-            className="h-9 flex items-center gap-2 rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground uppercase tracking-wider transition hover:opacity-90"
+            className="h-[32px] flex items-center gap-2 rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground uppercase tracking-wider transition hover:opacity-90"
           >
             {t.collection.add}
           </button>
